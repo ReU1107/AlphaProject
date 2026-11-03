@@ -82,9 +82,9 @@ namespace Alpha::Animation
 				
 				if (visitor->BeginTreeNode(track->GetTargetName().c_str()))
 				{
-					PlotCurve(visitor, L"Translation X", track->GetTranslation()->GetCurve(0));
-					PlotCurve(visitor, L"Translation Y", track->GetTranslation()->GetCurve(1));
-					PlotCurve(visitor, L"Translation Z", track->GetTranslation()->GetCurve(2));
+					PlotCurve(visitor, "Translation X", track->GetTranslation()->GetCurve(0));
+					PlotCurve(visitor, "Translation Y", track->GetTranslation()->GetCurve(1));
+					PlotCurve(visitor, "Translation Z", track->GetTranslation()->GetCurve(2));
 
 					visitor->EndTreeNode();
 				}

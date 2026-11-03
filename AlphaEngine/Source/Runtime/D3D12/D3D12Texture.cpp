@@ -3,6 +3,8 @@
 #include "D3D12Util.h"
 #include "RHI/Definitions.h"
 
+#include "Core/String/StringUtil.h"
+
 #if RHI_D3D12
 
 namespace
@@ -172,7 +174,7 @@ namespace Alpha
 				}
 			}
 			
-			if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), L"テクスチャの作成に失敗しました"))
+			if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), "テクスチャの作成に失敗しました"))
 			{
 				return false;
 			}
@@ -187,16 +189,16 @@ namespace Alpha
 
 	void D3D12Texture::Upload(void* map_ptr, const void* data)
 	{
-		uint8_t* dst_base = static_cast<uint8_t*>(map_ptr);
-		const uint8_t* src_base = static_cast<const uint8_t*>(data);
+		UInt8* dst_base = static_cast<UInt8*>(map_ptr);
+		const UInt8* src_base = static_cast<const UInt8*>(data);
 
-		uint64_t current_offset = 0;
+		UInt64 current_offset = 0;
 
 		// 全サブリソース（ミップマップ等）をループ
 		for (const auto& layout : m_layouts)
 		{
-			uint8_t* dst_sub = dst_base + layout.footprint.Offset;
-			const uint8_t* src_sub = src_base + current_offset;
+			UInt8* dst_sub = dst_base + layout.footprint.Offset;
+			const UInt8* src_sub = src_base + current_offset;
 
 			const UInt32 src_row_pitch = static_cast<UInt32>(layout.row_size_in_bytes);
 			const UInt32 dst_row_pitch = layout.footprint.Footprint.RowPitch;
@@ -207,7 +209,7 @@ namespace Alpha
 				memcpy(dst_sub + (y * dst_row_pitch), src_sub + (y * src_row_pitch), src_row_pitch);
 			}
 
-			current_offset += (static_cast<uint64_t>(src_row_pitch) * layout.row_count);
+			current_offset += (static_cast<UInt64>(src_row_pitch) * layout.row_count);
 		}
 
 
@@ -215,7 +217,9 @@ namespace Alpha
 
 	void D3D12Texture::SetName(StringView name)
 	{
-		m_resource->SetName(name.c_str());
+		std::wstring wide_name = StringUtil::ConveretToUtf16(name);
+
+		m_resource->SetName(wide_name.c_str());
 	}
 }
 

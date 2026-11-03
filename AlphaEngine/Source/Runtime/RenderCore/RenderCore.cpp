@@ -52,7 +52,7 @@ namespace Alpha
 		RHI::Args rhi_args = {};
 		m_rhi->Initialize(rhi_args);
 
-		m_command_queue = CreateCommandQueue(L"RenderCore::GraphicsQueue", ERHICommandType::Direct);
+		m_command_queue = CreateCommandQueue("RenderCore::GraphicsQueue", ERHICommandType::Direct);
 
 		m_swap_chain = std::make_unique<SwapChain>();
 		{
@@ -360,7 +360,7 @@ namespace Alpha
 			desc.access_type = ERHIResourceAccessType::Staging;
 			break;
 		default:
-			ALPHA_LOG_INFO(L"未定義のバッファプリセットタイプが指定されました");
+			ALPHA_LOG_INFO("未定義のバッファプリセットタイプが指定されました");
 			break;
 		}
 
@@ -548,8 +548,8 @@ namespace Alpha
 
 		Shader::Args desc = {};
 		desc.rhi = m_rhi.get();
-		desc.file_path = file_path.c_str();
-		desc.entry_points.push_back(entry_point.c_str());
+		desc.file_path = file_path;
+		desc.entry_points.emplace_back(entry_point);
 		desc.type = shader_type;
 		shader->Initialize(desc);
 
@@ -567,7 +567,7 @@ namespace Alpha
 
 		Shader::Args desc = {};
 		desc.rhi = m_rhi.get();
-		desc.file_path = file_path.c_str();
+		desc.file_path = file_path;
 		desc.entry_points.assign(entry_points.begin(), entry_points.end());
 		desc.type = ERHIShaderType::Library;
 		shader->Initialize(desc);

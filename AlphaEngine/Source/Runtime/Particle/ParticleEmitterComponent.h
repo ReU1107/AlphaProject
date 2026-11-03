@@ -3,6 +3,11 @@
 
 namespace Alpha::Particle
 {
+    /*
+    * 現状はこのコンポーネントでエフェクトを生成してるけど
+    * AssetSystemにエフェクトアセットを作ってそれを参照する形にする
+    */
+
     enum class SourceShape
     {
         // 0D / 1D

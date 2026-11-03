@@ -20,7 +20,7 @@ namespace Alpha::Animation
 		void AddKeyframe(const Keyframe& keyframe);
 
 		// 総キーフレーム数取得
-		uint64_t GetKeyframeCount() const;
+		UInt64 GetKeyframeCount() const;
 
 		const TArray<Keyframe>& GetKeyframes() const { return m_keyframes; }
 

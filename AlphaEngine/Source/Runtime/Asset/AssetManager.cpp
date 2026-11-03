@@ -21,31 +21,31 @@
 
 namespace Alpha
 {
-	static String BuildInWhiteTexture = L"Alpha://White";
-	static String BuildInBlackTexture = L"Alpha://Black";
-	static String BuildInNormalTexture = L"Alpha://Normal";
-	static String BuildInMaterial = L"Alpha://Material";
-	static String BuildInMaterialTable = L"Alpha://MaterialTable";
-	static String BuildInCube = L"Alpha://Cube";
-	static String BuildInSphere = L"Alpha://Sphere";
+	static String BuildInWhiteTexture = "Alpha://White";
+	static String BuildInBlackTexture = "Alpha://Black";
+	static String BuildInNormalTexture = "Alpha://Normal";
+	static String BuildInMaterial = "Alpha://Material";
+	static String BuildInMaterialTable = "Alpha://MaterialTable";
+	static String BuildInCube = "Alpha://Cube";
+	static String BuildInSphere = "Alpha://Sphere";
 
 	bool AssetManager::Initialize(const Args& args)
 	{
 		// 新しくローダーを作成したら追加してください↓
 
-		RegisterLoader(L".pmx", new PMXLoader());
-		RegisterLoader(L".vmd", new VMDLoader());
+		RegisterLoader(".pmx", new PMXLoader());
+		RegisterLoader(".vmd", new VMDLoader());
 
 		auto wic = new WICLoader();
 
-		RegisterLoader(L".png", wic);
-		RegisterLoader(L".tga", wic);
-		RegisterLoader(L".jpg", wic);
-		RegisterLoader(L".bmp", wic);
-		RegisterLoader(L".jpeg", wic);
-		RegisterLoader(L".dds", new DDSLoader());
+		RegisterLoader(".png", wic);
+		RegisterLoader(".tga", wic);
+		RegisterLoader(".jpg", wic);
+		RegisterLoader(".bmp", wic);
+		RegisterLoader(".jpeg", wic);
+		RegisterLoader(".dds", new DDSLoader());
 
-		RegisterLoader(L".hlsl", new HLSLLoader());
+		RegisterLoader(".hlsl", new HLSLLoader());
 
 		// BuildIn用のハンドル生成
 		{
@@ -54,7 +54,7 @@ namespace Alpha
 			texture->SetWidth(1);
 			texture->SetHeight(1);
 			uint32_t white = 0xFFFFFFFF;
-			texture->SetPixels(reinterpret_cast<uint8_t*>(&white));
+			texture->SetPixels(reinterpret_cast<UInt8*>(&white));
 			RegisterAsset(BuildInWhiteTexture, texture);
 		}
 
@@ -64,7 +64,7 @@ namespace Alpha
 			texture->SetWidth(1);
 			texture->SetHeight(1);
 			uint32_t normal = 0xFFFF8080;
-			texture->SetPixels(reinterpret_cast<uint8_t*>(&normal));
+			texture->SetPixels(reinterpret_cast<UInt8*>(&normal));
 			RegisterAsset(BuildInNormalTexture, texture);
 		}
 
@@ -74,7 +74,7 @@ namespace Alpha
 			texture->SetWidth(1);
 			texture->SetHeight(1);
 			uint32_t black = 0;
-			texture->SetPixels(reinterpret_cast<uint8_t*>(&black));
+			texture->SetPixels(reinterpret_cast<UInt8*>(&black));
 			RegisterAsset(BuildInBlackTexture, texture);
 		}
 
@@ -161,7 +161,7 @@ namespace Alpha
 		if (m_loaders.count(extension))
 			return;
 
-		m_loaders.insert({ extension,loader });
+		m_loaders.insert({ String(extension), loader });
 	}
 
 	void AssetManager::RegisterAsset(StringView name, TShared<AssetHandle> handle)
@@ -170,7 +170,7 @@ namespace Alpha
 		if (found != m_assets.cend())
 			return;
 
-		m_assets.insert({ name,handle });
+		m_assets.insert({ String(name), handle });
 	}
 
 	String AssetManager::GetWhiteTexturePath() const
@@ -214,13 +214,13 @@ namespace Alpha
 		if (found != m_assets.cend())
 			return found->second;
 
-		std::filesystem::path path(file_path.c_str());
+		std::filesystem::path path(file_path);
 
-		auto loader = m_loaders.find(path.extension().wstring().c_str());
+		auto loader = m_loaders.find(path.extension().string().c_str());
 		if (loader != m_loaders.cend())
 		{
 			auto handle = loader->second->AsyncLoad(file_path);
-			m_assets.insert({ file_path,handle });
+			m_assets.insert({ String(file_path), handle });
 			return handle;
 		}
 

@@ -41,9 +41,9 @@ namespace Alpha::Animation
 
 	void Graph::Accept(IVisitor* visitor)
 	{
-		if (visitor->BeginTreeNode(L"Graph"))
+		if (visitor->BeginTreeNode("Graph"))
 		{
-			if (visitor->BeginTreeNode(L"Nodes"))
+			if (visitor->BeginTreeNode("Nodes"))
 			{
 				for (const auto& node : m_nodes)
 					node->Accept(visitor);

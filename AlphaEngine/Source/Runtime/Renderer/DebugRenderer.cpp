@@ -24,8 +24,8 @@ namespace Alpha::Renderer
 
 		m_lines.reserve(args.max_line_num);
 
-		auto vs = args.render_core->CreateShader(L"Asset/Shader/LineVS.hlsl", ERHIShaderType::Vertex);
-		auto ps = args.render_core->CreateShader(L"Asset/Shader/LinePS.hlsl", ERHIShaderType::Pixel);
+		auto vs = args.render_core->CreateShader("Asset/Shader/LineVS.hlsl", ERHIShaderType::Vertex);
+		auto ps = args.render_core->CreateShader("Asset/Shader/LinePS.hlsl", ERHIShaderType::Pixel);
 
 		auto pipeline_layout = args.render_core->CreatePipelineLayout([](PipelineLayout& layout) {
 				layout.AddRootCBV(1);
@@ -36,8 +36,8 @@ namespace Alpha::Renderer
 		m_line_pipelie = args.render_core->CreateGraphicsPipeline(
 			{
 				.vertex_layout = VertexLayout()
-					.AddElement(L"POSITION", EVertexElementType::Float3, 0)
-					.AddElement(L"COLOR", EVertexElementType::Float4, 0),
+					.AddElement("POSITION", EVertexElementType::Float3, 0)
+					.AddElement("COLOR", EVertexElementType::Float4, 0),
 				.pipeline_layout = pipeline_layout,
 				.vertex_shader = vs,
 				.pixel_shader = ps,
@@ -159,10 +159,10 @@ namespace Alpha::Renderer
 
 		m_line_buffer->Reset(ctx.current_frame_index);
 
-		uint64_t vertex_num = m_lines.size() * 2;
-		uint64_t vertex_size = sizeof(LineVertex) * vertex_num;
+		UInt64 vertex_num = m_lines.size() * 2;
+		UInt64 vertex_size = sizeof(LineVertex) * vertex_num;
 
-		uint64_t offset = 0;
+		UInt64 offset = 0;
 		auto vertices = reinterpret_cast<LineVertex*>(m_line_buffer->Allocate(vertex_size, &offset));
 
 

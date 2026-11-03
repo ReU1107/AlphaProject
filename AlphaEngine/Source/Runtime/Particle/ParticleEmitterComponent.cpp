@@ -2,6 +2,101 @@
 
 #include "Core/Math/MathUtil.h"
 
+#include <entt/entt.hpp>
+#include "Core/Reflection.h"
+
+
+namespace
+{
+    using namespace Alpha;
+    using namespace Alpha::Particle;
+
+    const bool registered_particle_emitter_component = []()
+    {
+        entt::meta_factory<SourceShape>{}
+        .type("SourceShape")
+            .data<SourceShape::Point>("Point")
+            .data<SourceShape::Line>("Line")
+            .data<SourceShape::Circle>("Circle")
+            .data<SourceShape::Box>("Box")
+            .data<SourceShape::Sphere>("Sphere")
+            .data<SourceShape::Mesh>("Mesh");
+
+        entt::meta_factory<EmitDistribution>{}
+        .type("EmitDistribution")
+            .data<EmitDistribution::Center>("Center")
+            .data<EmitDistribution::Vertex>("Vertex")
+            .data<EmitDistribution::Edge>("Edge")
+            .data<EmitDistribution::Surface>("Surface")
+            .data<EmitDistribution::Volume>("Volume");
+
+        entt::meta_factory<ParticleEmitterComponent>{}
+        .type("ParticleEmitterComponent")
+            .func<&AddComponent<ParticleEmitterComponent>>("AddComponent")
+
+            .data<&ParticleEmitterComponent::max_particle_count>("MaxParticleCount")
+
+            .data<&ParticleEmitterComponent::emission_rate>("EmissionRate")
+            .custom<PropertyMetadata>(
+                PropertyMetadata{
+                    .widget = EPropertyWidget::SliderInput,
+                    .min = 0.0f,
+                    .max = 1000.0f,
+                    .step = 1.0f 
+                }
+            )
+
+            .data<&ParticleEmitterComponent::lifetime>("Lifetime")
+            .custom<PropertyMetadata>(
+                PropertyMetadata{
+                    .widget = EPropertyWidget::SliderInput,
+                    .min = 0.01f,
+                    .max = 60.0f,
+                    .step = 0.1f
+                }
+            )
+
+            .data<&ParticleEmitterComponent::duration>("Duration")
+
+            .data<&ParticleEmitterComponent::initial_velocity>("InitialVelocity")
+
+            .data<&ParticleEmitterComponent::velocity_random>("VelocityRandom")
+
+            .data<&ParticleEmitterComponent::start_color>("StartColor")
+            .custom<PropertyMetadata>(
+                PropertyMetadata{
+                    .widget = EPropertyWidget::Color,
+                }
+            )
+            .data<&ParticleEmitterComponent::end_color>("EndColor")
+            .custom<PropertyMetadata>(
+                PropertyMetadata{
+                    .widget = EPropertyWidget::Color,
+                }
+            )
+
+            .data<&ParticleEmitterComponent::source_shape>("SourceShape")
+
+            .data<&ParticleEmitterComponent::distribution>("Distribution")
+
+            .data<&ParticleEmitterComponent::shape_params>("ShapeParams")
+            .custom<PropertyMetadata>(
+                PropertyMetadata{
+                    .widget = EPropertyWidget::Drag,
+                }
+            )
+
+
+            .data<&ParticleEmitterComponent::start_size>("StartSize")
+
+            .data<&ParticleEmitterComponent::end_size>("EndSize")
+
+            .data<&ParticleEmitterComponent::random_seed>("RandomSeed");
+
+        return true;
+    }();
+}
+
 namespace Alpha::Particle
 {
     void ParticleEmitterComponent::SetShapePoint()

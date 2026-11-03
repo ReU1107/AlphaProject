@@ -85,7 +85,7 @@ namespace Alpha
 
 
         {
-            auto handle = ctx.profiler->Begin(L"VertexComputePass", ctx.command_list);
+            auto handle = ctx.profiler->Begin("VertexComputePass", ctx.command_list);
 
             m_vertex_compute_pass->Execute(ctx, render_scene.GetDynamicVertexAllocator()->GetBuffer(), vertex_count);
 
@@ -93,7 +93,7 @@ namespace Alpha
         }
 
         {
-            auto handle = ctx.profiler->Begin(L"BuildAccelerationStructures", ctx.command_list);
+            auto handle = ctx.profiler->Begin("BuildAccelerationStructures", ctx.command_list);
 
             BuildAccelerationStructures(ctx, render_scene);
 
@@ -275,22 +275,24 @@ namespace Alpha
             light.radius = light_com.GetRadius();
             light.color = light_com.GetColor();
             light.intensity = light_com.GetIntensity();
-            light.type = light_com.type;
 
-            if (light_com.type == 2)
+            if (light_com.type == ELightType::Directional)
             {
                 // Directional
                 light.direction = Matrix4x4Forward(world_matrix);
+                light.type = 2;
             }
-            else if (light_com.type == 1)
+            else if (light_com.type == ELightType::Spot)
             {
                 // Spot
                 light.direction = Matrix4x4Forward(world_matrix);
+                light.type = 1;
             }
             else
             {
                 // Point
                 light.direction = float3(0.0f, 0.0f, 0.0f);
+                light.type = 0;
             }
             light.inner_cone = light_com.GetInnerCone();
             light.outer_cone = light_com.GetOuterCone();

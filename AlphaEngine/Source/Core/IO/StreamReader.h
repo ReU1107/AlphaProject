@@ -6,7 +6,7 @@
 
 namespace Alpha
 {
-	enum class SeekPosition : uint8_t
+	enum class SeekPosition : UInt8
 	{
 		Begin,	// 一番前
 		Current,// 現在

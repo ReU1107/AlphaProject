@@ -81,10 +81,10 @@ namespace Alpha::Animation
 		// 各ステートの名前（Walk, Run等）でノードを作成
 		if (visitor->BeginTreeNode(GetName()))
 		{
-			visitor->SliderFloat(L"PlayRate", &m_play_rate, 0.01f, 5.0f);
+			visitor->SliderFloat("PlayRate", &m_play_rate, 0.01f, 5.0f);
 
 			// 遷移条件（Transitions）のリストもツリーに含める
-			if (visitor->BeginTreeNode(L"Transitions"))
+			if (visitor->BeginTreeNode("Transitions"))
 			{
 				for (auto& transition : m_transitions)
 				{

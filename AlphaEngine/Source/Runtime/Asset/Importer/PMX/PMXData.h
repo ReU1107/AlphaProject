@@ -6,7 +6,7 @@
 namespace Alpha
 {
 	// インデックスサイズ
-	enum class PMXIndexSize : uint8_t
+	enum class PMXIndexSize : UInt8
 	{
 		Int8 = 1,
 		Int16 = 2,
@@ -18,10 +18,10 @@ namespace Alpha
 	{
 		char signature[4]{};				// PMX
 		float version{};					// バージョン
-		uint8_t indexSizeTableCount{};	// ここから先のデータサイズ 常に8
-		uint8_t encoding{};				// エンコード方式( 0:UTF16 1:UTF8)
-		uint8_t additionalUVCount{};	// 追加UV数 (0～4)
-		uint8_t indexSizeTable[6]{};	// 上2つは固定で欲しい情報なので別変数として
+		UInt8 indexSizeTableCount{};	// ここから先のデータサイズ 常に8
+		UInt8 encoding{};				// エンコード方式( 0:UTF16 1:UTF8)
+		UInt8 additionalUVCount{};	// 追加UV数 (0～4)
+		UInt8 indexSizeTable[6]{};	// 上2つは固定で欲しい情報なので別変数として
 	};
 
 	// PMXモデルの説明
@@ -34,7 +34,7 @@ namespace Alpha
 	};
 
 	// ウェイト変形方式
-	enum class PMXWeightType : uint8_t
+	enum class PMXWeightType : UInt8
 	{
 		BDEF1,	// BoneDefomation(ボーン変形) 
 		BDEF2,
@@ -75,7 +75,7 @@ namespace Alpha
 	};
 
 	// 描画フラグ
-	enum class PMXRenderFlag : uint8_t
+	enum class PMXRenderFlag : UInt8
 	{
 		Both = 0x01,				// 両面描画
 		GroundShadow = 0x02,		// 地面影
@@ -86,7 +86,7 @@ namespace Alpha
 	EnumClassFlags(PMXRenderFlag);
 
 	// スフィアモード
-	enum class PMXSphereMode : uint8_t
+	enum class PMXSphereMode : UInt8
 	{
 		None = 0,		// 無効
 		Sph = 1,		// 乗算
@@ -95,7 +95,7 @@ namespace Alpha
 	};
 
 	// 共有トゥーンフラグ
-	enum class PMXShareToonFlag : uint8_t
+	enum class PMXShareToonFlag : UInt8
 	{
 		Individual = 0,	// 個別
 		Share = 1		// 共有
@@ -152,7 +152,7 @@ namespace Alpha
 	EnumClassFlags(PMXBoneFlag);
 
 	// 角度制限フラグ
-	enum class PMXLimitFlag : uint8_t
+	enum class PMXLimitFlag : UInt8
 	{
 		OFF = 0,
 		ON = 1
@@ -209,7 +209,7 @@ namespace Alpha
 	};
 
 	// モーフ操作パネル
-	enum class PMXMorphOperation : uint8_t
+	enum class PMXMorphOperation : UInt8
 	{
 		None = 0,		// 
 		Eyebrow = 1,	// 眉(左下)
@@ -219,7 +219,7 @@ namespace Alpha
 	};
 
 	// モーフ種類
-	enum class PMXMorphType : uint8_t
+	enum class PMXMorphType : UInt8
 	{
 		Group = 0,			// グループ
 		Vertex = 1,			// 頂点
@@ -257,7 +257,7 @@ namespace Alpha
 
 	};
 
-	enum class PMXOffsetOperation : uint8_t
+	enum class PMXOffsetOperation : UInt8
 	{
 		Multi = 0,// 乗算
 		Add = 1// 加算
@@ -308,13 +308,13 @@ namespace Alpha
 	};
 
 	// 特殊枠フラグ
-	enum class PMXFrameFlag : uint8_t
+	enum class PMXFrameFlag : UInt8
 	{
 		Default = 0,	// 通常枠
 		Special = 1		// 特殊枠
 	};
 
-	enum class PMXFrameTarget : uint8_t
+	enum class PMXFrameTarget : UInt8
 	{
 		Bone = 0,
 		Morph = 1
@@ -339,7 +339,7 @@ namespace Alpha
 	};
 
 	// 形状
-	enum class PMXShape : uint8_t
+	enum class PMXShape : UInt8
 	{
 		Sphere = 0,
 		Box = 1,
@@ -347,7 +347,7 @@ namespace Alpha
 	};
 
 	// 物理演算
-	enum class PMXPhysicsOperation : uint8_t
+	enum class PMXPhysicsOperation : UInt8
 	{
 		Static = 0,			// ボーン追従
 		Dynamic = 1,		// 物理演算
@@ -361,7 +361,7 @@ namespace Alpha
 		String nameEnglish;
 
 		int32_t index;				// 関連ボーンIndex - 関連なしの場合は-1
-		uint8_t group;				// グループ
+		UInt8 group;				// グループ
 		uint16_t collisionGroup;	// 非衝突グループフラグ
 		PMXShape shape;				// 形状 - 0:球 1:箱 2:カプセル
 		Vector3 size;				// サイズ(x,y,z)
@@ -377,7 +377,7 @@ namespace Alpha
 
 	};
 
-	enum class PMXJointType : uint8_t
+	enum class PMXJointType : UInt8
 	{
 		Spring = 0
 	};

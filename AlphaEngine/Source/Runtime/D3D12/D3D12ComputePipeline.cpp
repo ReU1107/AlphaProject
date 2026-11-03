@@ -23,7 +23,7 @@ namespace Alpha
         auto pipeline_layout = static_cast<D3D12PipelineLayout*>(desc.layout);
         auto compute_shader = static_cast<D3D12Shader*>(desc.compute_shader);
 
-        std::vector<uint8_t> stream_data;
+        std::vector<UInt8> stream_data;
         stream_data.reserve(256);
 
         PipelineStateSubobject<D3D12_PIPELINE_STATE_SUBOBJECT_TYPE_ROOT_SIGNATURE, ID3D12RootSignature*> rs_sub;
@@ -43,7 +43,7 @@ namespace Alpha
         stream_desc.pPipelineStateSubobjectStream = stream_data.data();
 
         HRESULT hr = device->CreatePipelineState(&stream_desc, IID_PPV_ARGS(&m_pipeline_state));
-        if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), L"コンピュートパイプラインの作成に失敗しました"))
+        if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), "コンピュートパイプラインの作成に失敗しました"))
         {
             return false;
         }

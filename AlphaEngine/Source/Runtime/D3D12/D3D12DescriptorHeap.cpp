@@ -43,29 +43,29 @@ namespace
 	{
 		switch (view_type)
 		{
-		case ERHIResourceViewType::ShaderResourceView	: return L"SRV";
-		case ERHIResourceViewType::UnorderedAccessView	: return L"UAV";
-		case ERHIResourceViewType::ConstantBufferView	: return L"CBV";
-		case ERHIResourceViewType::RenderTargetView		: return L"RTV";
-		case ERHIResourceViewType::DepthStencilView		: return L"DSV";
+		case ERHIResourceViewType::ShaderResourceView	: return "SRV";
+		case ERHIResourceViewType::UnorderedAccessView	: return "UAV";
+		case ERHIResourceViewType::ConstantBufferView	: return "CBV";
+		case ERHIResourceViewType::RenderTargetView		: return "RTV";
+		case ERHIResourceViewType::DepthStencilView		: return "DSV";
 		default:
 			break;
 		}
-		return L"Unknown";
+		return "Unknown";
 	}
 
 	static String GetHeapTypeName(ERHIDescriptorType heap_type)
 	{
 		switch (heap_type)
 		{
-		case ERHIDescriptorType::SRV_UAV_CBV	: return L"SRV_UAV_CBV";
-		case ERHIDescriptorType::RTV			: return L"RTV";
-		case ERHIDescriptorType::DSV			: return L"DSV";
-		case ERHIDescriptorType::Sampler		: return L"Sampler";
+		case ERHIDescriptorType::SRV_UAV_CBV	: return "SRV_UAV_CBV";
+		case ERHIDescriptorType::RTV			: return "RTV";
+		case ERHIDescriptorType::DSV			: return "DSV";
+		case ERHIDescriptorType::Sampler		: return "Sampler";
 		default:
 			break;
 		}
-		return L"Unknown";
+		return "Unknown";
 	}
 
 	static void CreateRenderTargetView(ID3D12Device7* device, ID3D12Resource1* resource, D3D12_CPU_DESCRIPTOR_HANDLE handle)
@@ -413,7 +413,7 @@ namespace Alpha
 		auto device = GetD3D12Device();
 
 		auto hr = device->CreateDescriptorHeap(&heap_desc, IID_PPV_ARGS(&m_heap));
-		if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), L"デスクリプターヒープの作成に失敗しました"))
+		if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), "デスクリプターヒープの作成に失敗しました"))
 		{
 			return false;
 		}
@@ -432,7 +432,7 @@ namespace Alpha
 		auto view_name = GetViewTypeName(view_type);
 		auto heap_name = GetHeapTypeName(heap_type);
 
-		//if (ALPHA_CHECK_ERROR(!CheckType(view_type, heap_type), std::format(L"ビューとヒープのタイプ不一致 ViewType:{} HeapType:{}", view_name, heap_name).c_str()))
+		//if (ALPHA_CHECK_ERROR(!CheckType(view_type, heap_type), std::format("ビューとヒープのタイプ不一致 ViewType:{} HeapType:{}", view_name, heap_name).c_str()))
 		//{
 		//	return false;
 		//}
@@ -482,7 +482,7 @@ namespace Alpha
 
 		UINT descriptor_size = device->GetDescriptorHandleIncrementSize(GetD3D12DescriptorHeapType(GetType()));
 
-		uint64_t offset = (uint64_t)descriptor_size * index;
+		UInt64 offset = (UInt64)descriptor_size * index;
 
 		D3D12_CPU_DESCRIPTOR_HANDLE cpu_handle = m_heap->GetCPUDescriptorHandleForHeapStart();
 		cpu_handle.ptr += offset;
@@ -503,7 +503,7 @@ namespace Alpha
 
 		UINT descriptor_size = device->GetDescriptorHandleIncrementSize(GetD3D12DescriptorHeapType(GetType()));
 
-		uint64_t offset = (uint64_t)descriptor_size * index;
+		UInt64 offset = (UInt64)descriptor_size * index;
 
 		D3D12_GPU_DESCRIPTOR_HANDLE gpu_handle = m_heap->GetGPUDescriptorHandleForHeapStart();
 		gpu_handle.ptr += offset;

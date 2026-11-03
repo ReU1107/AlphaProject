@@ -17,7 +17,7 @@ namespace Alpha::Renderer
 
 	FroxelLightingResources AddFroxelLightingPass(RenderCore* render_core, PipelineLayout* layout, RenderGraph* graph, const FroxelLightingSettings& froxel_settings, const ClusterLightResources& cluster_resources)
 	{
-		auto shader = RenderCore::Get().CreateShader(L"Asset/Shader/FroxelLightingCS.hlsl", ERHIShaderType::Compute);
+		auto shader = RenderCore::Get().CreateShader("Asset/Shader/FroxelLightingCS.hlsl", ERHIShaderType::Compute);
 
 		ComputePipeline* pipeline = RenderCore::Get().CreateComputePipeline({
 			.pipeline_layout = layout,
@@ -29,7 +29,7 @@ namespace Alpha::Renderer
 		UInt32 dimension_y = froxel_settings.grid_dimensions.Y();
 		UInt32 dimension_z = froxel_settings.grid_dimensions.Z();
 
-		auto froxel_radiance = graph->CreateTexture(L"FroxelRadiance",
+		auto froxel_radiance = graph->CreateTexture("FroxelRadiance",
 			{
 				dimension_x, dimension_y, dimension_z,
 				ERHIResourceDimension::Tex3D,
@@ -44,7 +44,7 @@ namespace Alpha::Renderer
 
 		auto light_indices = cluster_resources.light_indices;
 
-		graph->AddPass(L"FroxelLighting",
+		graph->AddPass("FroxelLighting",
 			[=](RenderGraphBuilder& builder)
 			{
 				builder.WriteTexture(froxel_radiance, ERHIResourceState::UnorderedAccess);

@@ -4,7 +4,7 @@
 
 namespace Alpha::Animation
 {
-	uint64_t Curve::GetKeyframeCount() const
+	UInt64 Curve::GetKeyframeCount() const
 	{
 		return m_keyframes.size();
 	}

@@ -1,6 +1,41 @@
 ﻿#include "TransformComponent.h"
 #include "Core/Math/MathF.h"
 
+#include <entt/entt.hpp>
+#include "Core/Reflection.h"
+
+
+namespace
+{
+
+	using namespace Alpha;
+
+	const bool registered_transform_component = []()
+	{
+		entt::meta_factory<TransformComponent>{}
+		.type("TransformComponent")
+
+			.data<&TransformComponent::SetLocalPosition, &TransformComponent::GetLocalPosition>("Location")
+			.custom<PropertyMetadata>(
+				PropertyMetadata{
+					.widget = EPropertyWidget::Input,
+				}
+			)
+			.data<&TransformComponent::SetLocalScale, &TransformComponent::GetLocalScale>("Scale")
+			.custom<PropertyMetadata>(
+				PropertyMetadata{
+					.widget = EPropertyWidget::Input,
+				}
+			)
+
+			.data<nullptr, &TransformComponent::GetWorldMatrix>("World");
+
+
+		return true;
+	}();
+}
+
+
 namespace Alpha
 {
 	void Alpha::TransformComponent::SetLocalPosition(const Vector3& pos)

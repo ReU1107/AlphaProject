@@ -178,8 +178,8 @@ namespace Alpha::Renderer
 			m_index_buffer->Initialize(desc);
 		}
 
-		auto vs = RenderCore::Get().CreateShader(L"Asset/Shader/GUIVS.hlsl", ERHIShaderType::Vertex);
-		auto ps = RenderCore::Get().CreateShader(L"Asset/Shader/GUIPS.hlsl", ERHIShaderType::Pixel);
+		auto vs = RenderCore::Get().CreateShader("Asset/Shader/GUIVS.hlsl", ERHIShaderType::Vertex);
+		auto ps = RenderCore::Get().CreateShader("Asset/Shader/GUIPS.hlsl", ERHIShaderType::Pixel);
 
 		auto pipeline_layout = RenderCore::Get().CreatePipelineLayout(
 			[](PipelineLayout& layout)
@@ -197,9 +197,9 @@ namespace Alpha::Renderer
 		auto pipeline = RenderCore::Get().CreateGraphicsPipeline(
 			{
 				.vertex_layout = VertexLayout()
-					.AddElement(L"POSITION", EVertexElementType::Float2, 0)
-					.AddElement(L"TEXCOORD", EVertexElementType::Float2, 0)
-					.AddElement(L"COLOR", EVertexElementType::Color, 0),
+					.AddElement("POSITION", EVertexElementType::Float2, 0)
+					.AddElement("TEXCOORD", EVertexElementType::Float2, 0)
+					.AddElement("COLOR", EVertexElementType::Color, 0),
 				.pipeline_layout = pipeline_layout,
 				.vertex_shader = vs,
 				.pixel_shader = ps,
@@ -216,7 +216,7 @@ namespace Alpha::Renderer
 		);
 
 
-		args.graph->AddPass(L"GUI",
+		args.graph->AddPass("GUI",
 			[=](RenderGraphBuilder& builder)
 			{
 				builder.UsePipeline(pipeline, ERHIPipelineType::Graphics);
@@ -231,12 +231,12 @@ namespace Alpha::Renderer
 				ALPHA_CHECK_ERROR(
 					static_cast<UInt64>(draw_data->TotalVtxCount) * sizeof(ImDrawVert)
 					<= m_vertex_buffer->GetCapacity(),
-					L"ImGui vertex buffer capacity exceeded.");
+					"ImGui vertex buffer capacity exceeded.");
 
 				ALPHA_CHECK_ERROR(
 					static_cast<UInt64>(draw_data->TotalIdxCount) * sizeof(ImDrawIdx)
 					<= m_index_buffer->GetCapacity(),
-					L"ImGui index buffer capacity exceeded.");
+					"ImGui index buffer capacity exceeded.");
 
 				ctx.command_list->Transition(ctx.current_back_buffer, ERHIResourceState::RenderTarget);
 
@@ -271,13 +271,13 @@ namespace Alpha::Renderer
 				{
 					const ImDrawList* cmd_list = draw_data->CmdLists[n];
 
-					uint64_t vertex_offset = 0;
-					uint64_t vertex_byte_size = cmd_list->VtxBuffer.Size * sizeof(ImDrawVert);
+					UInt64 vertex_offset = 0;
+					UInt64 vertex_byte_size = cmd_list->VtxBuffer.Size * sizeof(ImDrawVert);
 					auto vertex_ptr = m_vertex_buffer->Allocate(vertex_byte_size, &vertex_offset);
 					memcpy(vertex_ptr, cmd_list->VtxBuffer.Data, vertex_byte_size);
 
-					uint64_t index_offset = 0;
-					uint64_t index_byte_size = cmd_list->IdxBuffer.Size * sizeof(ImDrawIdx);
+					UInt64 index_offset = 0;
+					UInt64 index_byte_size = cmd_list->IdxBuffer.Size * sizeof(ImDrawIdx);
 					auto index_ptr = m_index_buffer->Allocate(index_byte_size, &index_offset);
 					memcpy(index_ptr, cmd_list->IdxBuffer.Data, index_byte_size);
 

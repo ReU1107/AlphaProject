@@ -39,18 +39,6 @@ namespace Alpha::Animation
 
     void StateTransition::Accept(IVisitor* visitor)
     {
-        std::wstring label = std::format(L"{} -> {}", m_src_name.c_str(), m_dest_name.c_str());
 
-        if (visitor->BeginTreeNode(label.c_str()))
-        {
-            visitor->SliderFloat(L"Duration", &m_duration, 0.0f, 5.0f);
-
-            for (auto& cond : m_conditions)
-            {
-                visitor->Text(std::format(L"Cond: {} {} {:.2f}",
-                    cond.parameter_name.c_str(), (int)cond.compare_type, cond.threshold).c_str());
-            }
-            visitor->EndTreeNode();
-        }
     }
 }

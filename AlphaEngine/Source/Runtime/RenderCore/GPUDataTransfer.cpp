@@ -7,32 +7,33 @@
 #include "Texture.h"
 #include "Buffer.h"
 
-namespace
-{
-	uint64_t GetUploadAlignment(Alpha::UploadType type)
-	{
-		switch (type)
-		{
-		case Alpha::UploadType::Buffer	: return 4;
-		case Alpha::UploadType::Texture	: return 512;
-		default:
-			break;
-		}
-		return 4;
-	}
-
-}
 
 namespace Alpha
 {
+
+	namespace
+	{
+		UInt64 GetUploadAlignment(Alpha::UploadType type)
+		{
+			switch (type)
+			{
+			case Alpha::UploadType::Buffer: return 4;
+			case Alpha::UploadType::Texture: return 512;
+			default:
+				break;
+			}
+			return 4;
+		}
+
+	}
 	GPUDataTransfer::GPUDataTransfer() = default;
 	GPUDataTransfer::~GPUDataTransfer() = default;
 
 	void GPUDataTransfer::Initialize(const Args& args)
 	{
-		m_copy_queue = args.render_core->CreateCommandQueue(L"GPUDataTransfer::CopyQueue", ERHICommandType::Copy);
+		m_copy_queue = args.render_core->CreateCommandQueue("GPUDataTransfer::CopyQueue", ERHICommandType::Copy);
 
-		m_copy_list = args.render_core->CreateCommandList(L"GPUDataTransfer::CopyList", ERHICommandType::Copy);
+		m_copy_list = args.render_core->CreateCommandList("GPUDataTransfer::CopyList", ERHICommandType::Copy);
 
 		m_copy_fence = args.render_core->CreateTimeline();
 
@@ -91,7 +92,7 @@ namespace Alpha
 				// 
 				bool success = m_staging_allocator.Allocate( request.size, GetUploadAlignment(request.type), &offset);
 
-				ALPHA_CHECK_FATAL(success, L"");
+				ALPHA_CHECK_FATAL(success, "");
 			}
 			UInt8* dest = ptr + offset;
 

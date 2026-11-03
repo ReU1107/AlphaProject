@@ -12,9 +12,9 @@ namespace Alpha
         struct ShaderBlob
         {
             ERHIShaderType m_type{};
-            String entry_point{ L"main" };
-            String target_profile{ L"vs_6_8" };
-            TArray<uint8_t> bytecode{};
+            String entry_point{ "main" };
+            String target_profile{ "vs_6_8" };
+            TArray<UInt8> bytecode{};
         };
 
     private:

@@ -12,7 +12,7 @@ namespace Alpha
 	{
 		D3D12_PLACED_SUBRESOURCE_FOOTPRINT footprint{};
 		UInt32 row_count{ 0 };
-		uint64_t row_size_in_bytes{ 0 };
+		UInt64 row_size_in_bytes{ 0 };
 	};
 
 

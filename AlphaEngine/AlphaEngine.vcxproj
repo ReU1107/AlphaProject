@@ -134,6 +134,7 @@
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp23</LanguageStandard>
       <AdditionalIncludeDirectories>$(ProjectDir)ThirdParty\;$(ProjectDir)Source\;$(ProjectDir)Source\Core\;$(ProjectDir)Source\Runtime\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -156,6 +157,7 @@
     <ClCompile Include="Source\Core\Time\TimeManager.cpp" />
     <ClCompile Include="Source\Core\Window\Win32Window.cpp" />
     <ClCompile Include="Source\Core\Window\WindowSystem.cpp" />
+    <ClCompile Include="Source\Editor\Editor.cpp" />
     <ClCompile Include="Source\Editor\Viewport.cpp" />
     <ClCompile Include="Source\Runtime\Animation\AnimationBlueprint.cpp" />
     <ClCompile Include="Source\Runtime\Animation\AnimationComponent.cpp" />
@@ -171,6 +173,7 @@
     <ClCompile Include="Source\Runtime\RenderCore\GPUQueryHeap.cpp" />
     <ClCompile Include="Source\Runtime\RenderCore\PipelineCache.cpp" />
     <ClCompile Include="Source\Runtime\RenderCore\ShaderCache.cpp" />
+    <ClCompile Include="Source\Runtime\Renderer\MeshComponent.cpp" />
     <ClCompile Include="Source\Runtime\Renderer\Pass\ClusterLightCullingPass.cpp" />
     <ClCompile Include="Source\Runtime\Renderer\RendererDefinitions.cpp" />
     <ClCompile Include="Source\Runtime\Renderer\Pass\OpaqueShadingPass.cpp" />
@@ -315,8 +318,10 @@
     <ClInclude Include="Source\Core\Math\AxisAlignedBoundingBox.h" />
     <ClInclude Include="Source\Core\Math\Frustum.h" />
     <ClInclude Include="Source\Core\Math\Plane.h" />
+    <ClInclude Include="Source\Core\Reflection.h" />
     <ClInclude Include="Source\Editor\AssetBrowser.h" />
     <ClInclude Include="Source\Editor\Console.h" />
+    <ClInclude Include="Source\Editor\Editor.h" />
     <ClInclude Include="Source\Editor\EditorContext.h" />
     <ClInclude Include="Source\Editor\Gizmo.h" />
     <ClInclude Include="Source\Editor\Hierarchy.h" />
@@ -324,6 +329,7 @@
     <ClInclude Include="Source\Editor\Viewport.h" />
     <ClInclude Include="Source\Editor\Panel.h" />
     <ClInclude Include="Source\Runtime\Animation\AnimationBlueprint.h" />
+    <ClInclude Include="Source\Runtime\Asset\AssetImporter.h" />
     <ClInclude Include="Source\Runtime\Asset\Importer\DDS\DDSLoader.h" />
     <ClInclude Include="Source\Runtime\D3D12\D3D12QueryHeap.h" />
     <ClInclude Include="Source\Runtime\D3D12\D3D12RayTracePipeline.h" />

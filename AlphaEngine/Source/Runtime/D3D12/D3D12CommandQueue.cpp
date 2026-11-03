@@ -4,6 +4,7 @@
 #include "RHI/Definitions.h"
 #include "RHI/Constants.h"
 
+#include "Core/String/StringUtil.h"
 
 #if RHI_D3D12
 
@@ -51,7 +52,7 @@ namespace Alpha
 
 		hr = device->CreateCommandQueue(&queue_desc, IID_PPV_ARGS(&m_queue));
 
-		if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), L"コマンドキューの作成に失敗しました"))
+		if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), "コマンドキューの作成に失敗しました"))
 		{
 			return false;
 		}
@@ -101,7 +102,9 @@ namespace Alpha
 
 	void D3D12CommandQueue::SetName(StringView name)
 	{
-		m_queue->SetName(name.c_str());
+		std::wstring wide_name = StringUtil::ConveretToUtf16(name);
+
+		m_queue->SetName(wide_name.c_str());
 	}
 
 	UInt64 D3D12CommandQueue::GetTimestampFrequency()

@@ -17,7 +17,7 @@ namespace Alpha::Renderer
 
 	void AddOpaqueShadingPass(RenderCore* render_core, PipelineLayout* layout, RenderGraph* graph, const ClusterLightResources& cluster_resources, const VBufferResources& vbuffer_resources)
 	{
-		auto shader = RenderCore::Get().CreateShader(L"Asset/Shader/OpaqueShadingCS.hlsl", ERHIShaderType::Compute);
+		auto shader = RenderCore::Get().CreateShader("Asset/Shader/OpaqueShadingCS.hlsl", ERHIShaderType::Compute);
 
 		ComputePipeline* pipeline = RenderCore::Get().CreateComputePipeline({
 			.pipeline_layout = layout,
@@ -25,7 +25,7 @@ namespace Alpha::Renderer
 			}
 		);
 
-		auto scene_color = graph->CreateTexture(L"SceneColor",
+		auto scene_color = graph->CreateTexture("SceneColor",
 			{
 				1920, 1080, 1,
 				ERHIResourceDimension::Tex2D,
@@ -44,7 +44,7 @@ namespace Alpha::Renderer
 
 		auto light_indices = cluster_resources.light_indices;
 
-		graph->AddPass(L"OpaqueShading",
+		graph->AddPass("OpaqueShading",
 			[=](RenderGraphBuilder& builder)
 			{
 				builder.WriteTexture(scene_color, ERHIResourceState::UnorderedAccess);
@@ -89,7 +89,7 @@ namespace Alpha::Renderer
 	/*
 	* void AddOpaqueShadingPass(RenderCore* render_core, PipelineLayout* layout, RenderGraph* graph)
 	{
-		auto shader = RenderCore::Get().CreateShader(L"Asset/Shader/OpaqueShadingCS.hlsl", ERHIShaderType::Compute);
+		auto shader = RenderCore::Get().CreateShader("Asset/Shader/OpaqueShadingCS.hlsl", ERHIShaderType::Compute);
 
 		ComputePipeline* pipeline = RenderCore::Get().CreateComputePipeline({
 			.pipeline_layout = layout,
@@ -97,7 +97,7 @@ namespace Alpha::Renderer
 			}
 		);
 
-		auto scene_color = graph->CreateTexture(L"SceneColor",
+		auto scene_color = graph->CreateTexture("SceneColor",
 			{
 				1920, 1080, 1,
 				ERHIResourceDimension::Tex2D,
@@ -106,7 +106,7 @@ namespace Alpha::Renderer
 			}
 		);
 
-		auto depth = graph->CreateTexture(L"Depth",
+		auto depth = graph->CreateTexture("Depth",
 			{
 				1920, 1080, 1,
 				ERHIResourceDimension::Tex2D,
@@ -115,7 +115,7 @@ namespace Alpha::Renderer
 			}
 		);
 
-		auto visibility = graph->CreateTexture(L"Visibility",
+		auto visibility = graph->CreateTexture("Visibility",
 			{
 				1920, 1080, 1,
 				ERHIResourceDimension::Tex2D,
@@ -124,7 +124,7 @@ namespace Alpha::Renderer
 			}
 		);
 
-		graph->AddPass(L"OpaqueShading",
+		graph->AddPass("OpaqueShading",
 			[=](RenderGraphBuilder& builder)
 			{
 				builder.WriteTexture(scene_color, ERHIResourceState::UnorderedAccess);

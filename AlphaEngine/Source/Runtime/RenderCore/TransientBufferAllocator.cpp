@@ -31,7 +31,7 @@ namespace Alpha
 
 		ALPHA_CHECK_ERROR(
 			aligned_offset + aligned_size <= m_capacity,
-			L"TransientBufferAllocator overflow.");
+			"TransientBufferAllocator overflow.");
 
 		*out_offset = aligned_offset;
 
@@ -61,7 +61,7 @@ namespace Alpha
 
 		ALPHA_CHECK_ERROR(
 			aligned_offset + aligned_size <= m_capacity,
-			L"TransientBufferAllocator overflow.");
+			"TransientBufferAllocator overflow.");
 
 		block.current_offset = aligned_offset + aligned_size;
 

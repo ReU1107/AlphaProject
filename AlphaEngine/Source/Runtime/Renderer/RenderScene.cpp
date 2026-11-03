@@ -14,8 +14,8 @@ namespace Alpha::Renderer
 
 	bool RenderScene::Initialize(const Args& args)
 	{
-		m_instance_allocator = CreateTransientAllocator(args.render_core, sizeof(InstanceData), 16_MB, EBufferPresetType::UploadStructured, L"Instance");
-		m_vert_to_inst_allocator = CreateTransientAllocator(args.render_core, sizeof(UInt32), 32_MB, EBufferPresetType::UploadStructured, L"VertexToInstance");
+		m_instance_allocator = CreateTransientAllocator(args.render_core, sizeof(InstanceData), 16_MB, EBufferPresetType::UploadStructured, "Instance");
+		m_vert_to_inst_allocator = CreateTransientAllocator(args.render_core, sizeof(UInt32), 32_MB, EBufferPresetType::UploadStructured, "VertexToInstance");
 
 		// 暫定
 		TLASRequest request = {
@@ -24,22 +24,22 @@ namespace Alpha::Renderer
 
 		ASBuildSize build_size = args.render_core->PreBuildTLAS(request);
 
-		m_instance_tlas_allocator = CreateTransientAllocator(args.render_core, sizeof(ASInstanceData), 16_MB, EBufferPresetType::UploadStructured, L"TLASInstance");
+		m_instance_tlas_allocator = CreateTransientAllocator(args.render_core, sizeof(ASInstanceData), 16_MB, EBufferPresetType::UploadStructured, "TLASInstance");
 
-		m_scratch_tlas_allocator = CreateTransientAllocator(args.render_core, 256, build_size.scratch, EBufferPresetType::RWByteAddress, L"TLASScratch");
+		m_scratch_tlas_allocator = CreateTransientAllocator(args.render_core, 256, build_size.scratch, EBufferPresetType::RWByteAddress, "TLASScratch");
 
-		m_result_tlas_allocator = CreateTransientAllocator(args.render_core, 256, build_size.result, EBufferPresetType::RTAccelStructure, L"TLASResult");
-		m_result_blas_allocator = CreateTransientAllocator(args.render_core, 256, 512_MB, EBufferPresetType::RTAccelStructure, L"BLASResult");
+		m_result_tlas_allocator = CreateTransientAllocator(args.render_core, 256, build_size.result, EBufferPresetType::RTAccelStructure, "TLASResult");
+		m_result_blas_allocator = CreateTransientAllocator(args.render_core, 256, 512_MB, EBufferPresetType::RTAccelStructure, "BLASResult");
 
-		m_dynamic_vertex_allocator = CreateTransientAllocator(args.render_core, sizeof(Vector3), 64_MB, EBufferPresetType::RWStructured, L"DynamicVertex");
-		m_override_material_allocator = CreateTransientAllocator(args.render_core, sizeof(MaterialData), 4_MB, EBufferPresetType::UploadStructured, L"OverrideMaterial");
+		m_dynamic_vertex_allocator = CreateTransientAllocator(args.render_core, sizeof(Vector3), 64_MB, EBufferPresetType::RWStructured, "DynamicVertex");
+		m_override_material_allocator = CreateTransientAllocator(args.render_core, sizeof(MaterialData), 4_MB, EBufferPresetType::UploadStructured, "OverrideMaterial");
 		
-		m_light_allocator = CreateTransientAllocator(args.render_core, sizeof(LightData), 4_MB, EBufferPresetType::UploadStructured, L"Light");
-		m_procedural_primitive_allocator = CreateTransientAllocator(args.render_core, sizeof(AxisAlignedBoundingBox), 4_MB, EBufferPresetType::UploadStructured, L"ProceduralPrimitive");
-		m_volume_allocator = CreateTransientAllocator(args.render_core, sizeof(VolumeMaterial), 4_MB, EBufferPresetType::UploadStructured, L"VolumeMaterial");
+		m_light_allocator = CreateTransientAllocator(args.render_core, sizeof(LightData), 4_MB, EBufferPresetType::UploadStructured, "Light");
+		m_procedural_primitive_allocator = CreateTransientAllocator(args.render_core, sizeof(AxisAlignedBoundingBox), 4_MB, EBufferPresetType::UploadStructured, "ProceduralPrimitive");
+		m_volume_allocator = CreateTransientAllocator(args.render_core, sizeof(VolumeMaterial), 4_MB, EBufferPresetType::UploadStructured, "VolumeMaterial");
 		
 		
-		m_matrix_palette_allocator = CreateTransientAllocator(args.render_core, sizeof(Matrix4x4), 12_MB, EBufferPresetType::UploadStructured, L"MatrixPalette");
+		m_matrix_palette_allocator = CreateTransientAllocator(args.render_core, sizeof(Matrix4x4), 12_MB, EBufferPresetType::UploadStructured, "MatrixPalette");
 
 		return true;
 	}

@@ -41,7 +41,7 @@ namespace Alpha
 			// 引数をそのまま T のコンストラクタに転送
 			s_instance = new T();
 
-			if (ALPHA_CHECK_FATAL(s_instance->Initialize(std::forward<Args>(args)...), L"サブシステムの初期化に失敗しました:"))
+			if (ALPHA_CHECK_FATAL(s_instance->Initialize(std::forward<Args>(args)...), "サブシステムの初期化に失敗しました:"))
 			{
 				delete s_instance;
 				s_instance = nullptr;
@@ -63,7 +63,7 @@ namespace Alpha
 		static T* GetPtr()
 		{
 			if (s_instance == nullptr)
-				ALPHA_LOG_ERROR(L"サブシステムが初期化されていません");
+				ALPHA_LOG_ERROR("サブシステムが初期化されていません");
 
 			return s_instance;
 		}
@@ -71,7 +71,7 @@ namespace Alpha
 		static T& Get()
 		{
 			if (s_instance == nullptr)
-				ALPHA_LOG_ERROR(L"サブシステムが初期化されていません");
+				ALPHA_LOG_ERROR("サブシステムが初期化されていません");
 			return *s_instance;
 		}
 

@@ -137,7 +137,7 @@ namespace Alpha
 
 		void UploadTexture(Texture* texture, void* pixels);
 
-		Shader* CreateShader(StringView file_path, ERHIShaderType shader_type, StringView entry_point = L"main");
+		Shader* CreateShader(StringView file_path, ERHIShaderType shader_type, StringView entry_point = "main");
 		Shader* CreateShaderLibrary(StringView file_path, std::span<const StringView> entry_points);
 
 		PipelineLayout* CreatePipelineLayout(std::function<void(PipelineLayout&)> config_func);

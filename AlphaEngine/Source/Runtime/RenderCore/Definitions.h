@@ -203,7 +203,7 @@ namespace Alpha
 
 	struct AllocatorStats
 	{
-		StringView name{};
+		String name{};
 		UInt64 capacity{};
 		UInt64 used_size{};
 		UInt64 remaining_size{};

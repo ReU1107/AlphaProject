@@ -21,7 +21,7 @@ namespace Alpha
 		uint32_t frameIndex{};				// フレーム番号
 		Vector3 position{};			// 位置
 		Vector4 rotataion{};			// 回転(四元数)
-		uint8_t bezierControllPoint[64]{};	// ベジェ曲線用制御点
+		UInt8 bezierControllPoint[64]{};	// ベジェ曲線用制御点
 	};
 
 	// VMDモーフを動かすモーション
@@ -39,9 +39,9 @@ namespace Alpha
 		float length{};				// 距離
 		Vector3 position{};			// 位置
 		Vector3 rotation{};			// 回転
-		uint8_t interpolation[24]{};	// 補間
+		UInt8 interpolation[24]{};	// 補間
 		uint32_t angle{};				// 視野角
-		uint8_t perspectiveFlag{};	// 射影変換フラグ
+		UInt8 perspectiveFlag{};	// 射影変換フラグ
 	};
 
 	// 照明を動かすモーション
@@ -56,7 +56,7 @@ namespace Alpha
 	struct VMDSelfShadowMotion
 	{
 		uint32_t frameIndex{};	// フレーム番号
-		uint8_t mode{};			// モード
+		UInt8 mode{};			// モード
 		float distance{};			// 距離
 	};
 }

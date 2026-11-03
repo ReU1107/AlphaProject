@@ -16,27 +16,27 @@ namespace Alpha::Renderer
 
 	VolumetricResources AddVolumetricPass(RenderCore* render_core, PipelineLayout* layout, RenderGraph* graph, const VBufferResources& vbuffer_resources, const FroxelLightingResources& froxel_resources)
 	{
-		TArray<String> entries = { L"RayGenerate", L"OpaqueHit", L"Miss" };
-		Shader* shader_library = render_core->CreateShaderLibrary(L"Asset/Shader/VolumetricRT.hlsl",
+		TArray<String> entries = { "RayGenerate", "OpaqueHit", "Miss" };
+		Shader* shader_library = render_core->CreateShaderLibrary("Asset/Shader/VolumetricRT.hlsl",
 			{ {
-					L"RayGenerate",
-					L"OpaqueHit",/* L"TranslucentHit", L"VolumeHit",
-					L"OpaqueShadowHit" ,L"TranslucentShadowHit",L"VolumeShadowHit",
-					L"VolumeIntersection",*/
-					L"Miss"
+					"RayGenerate",
+					"OpaqueHit",/* "TranslucentHit", "VolumeHit",
+					"OpaqueShadowHit" ,"TranslucentShadowHit","VolumeShadowHit",
+					"VolumeIntersection",*/
+					"Miss"
 			} }
 		);
 
 		RayTracePipelineArgs pipeline_args = {};
 		pipeline_args.pipeline_layout = layout;
 		pipeline_args.libraries.push_back(shader_library);
-		pipeline_args.ray_gen_entry_name = L"RayGenerate";
-		pipeline_args.miss_entry_names.push_back(L"Miss");
+		pipeline_args.ray_gen_entry_name = "RayGenerate";
+		pipeline_args.miss_entry_names.push_back("Miss");
 
 		RHIRayTraceHitGroupDesc hit_group = {
-			.name = L"Opaque",
+			.name = "Opaque",
 			.type = ERHIHitGroupType::Triangles,
-			.closest_hit_entry_name = L"OpaqueHit"
+			.closest_hit_entry_name = "OpaqueHit"
 		};
 		pipeline_args.hit_groups.push_back(hit_group);
 
@@ -50,7 +50,7 @@ namespace Alpha::Renderer
 
 		auto depth = vbuffer_resources.depth_texture;
 
-		auto radiance = graph->CreateTexture(L"RadianceVolume",
+		auto radiance = graph->CreateTexture("RadianceVolume",
 			{
 				480, 270, 1,
 				ERHIResourceDimension::Tex2D,
@@ -59,7 +59,7 @@ namespace Alpha::Renderer
 			}
 		);
 
-		auto transmittance = graph->CreateTexture(L"Transmittance",
+		auto transmittance = graph->CreateTexture("Transmittance",
 			{
 				480, 270, 1,
 				ERHIResourceDimension::Tex2D,
@@ -68,7 +68,7 @@ namespace Alpha::Renderer
 			}
 		);
 
-		graph->AddPass(L"VolumetricLighting",
+		graph->AddPass("VolumetricLighting",
 			[=](RenderGraphBuilder& builder)
 			{
 				builder.ReadTexture(froxel_radiance, ERHIResourceState::AllShaderResource);

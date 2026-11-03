@@ -19,7 +19,7 @@ namespace Alpha
 
 		void Write(void* transfer_data) final;
 
-		uint8_t* Map(UInt64 read_begin, UInt64 read_end) final;
+		UInt8* Map(UInt64 read_begin, UInt64 read_end) final;
 
 		void Unmap(UInt64 written_begin, UInt64 written_end) final;
 		

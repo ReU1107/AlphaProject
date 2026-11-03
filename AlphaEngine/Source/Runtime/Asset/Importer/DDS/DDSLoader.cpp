@@ -232,7 +232,7 @@ namespace Alpha
     {
         tinyddsloader::DDSFile dds;
 
-		std::filesystem::path path(file_path.c_str());
+		std::filesystem::path path(file_path);
 
         auto result = dds.Load(path.string().c_str());
         if (result != tinyddsloader::Result::Success)
@@ -298,7 +298,7 @@ namespace Alpha
 
 		if (format == ERHIResourceFormat::Unknown)
 		{
-			ALPHA_LOG_WARN(L"DDSLoader: unsupported DXGI format");
+			ALPHA_LOG_WARN("DDSLoader: unsupported DXGI format");
 			return nullptr;
 		}
 

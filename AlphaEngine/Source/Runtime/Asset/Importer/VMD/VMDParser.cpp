@@ -75,7 +75,7 @@ namespace Alpha
 
 			// たまに\0で終わっていない文字列があるため
 			body.boneName[14] = '\0';
-			String target_name = Text(body.boneName);
+			String target_name = body.boneName;
 
 			const float time = (float)body.frameIndex / 30.0f;
 			const auto& position = body.position;

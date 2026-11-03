@@ -31,7 +31,7 @@ namespace Alpha
 #endif
 		hr = CreateDXGIFactory2(flag, IID_PPV_ARGS(&m_factory));
 
-		if (ALPHA_CHECK_FATAL(SUCCEEDED(hr), L"DXGIファクトリーの作成に失敗しました"))
+		if (ALPHA_CHECK_FATAL(SUCCEEDED(hr), "DXGIファクトリーの作成に失敗しました"))
 		{
 			return false;
 		}
@@ -44,7 +44,7 @@ namespace Alpha
 
 		hr = m_factory->EnumAdapterByGpuPreference(0, per, IID_PPV_ARGS(&m_adapter));
 
-		if (ALPHA_CHECK_FATAL(SUCCEEDED(hr), L"DXGIアダプター作成に失敗しました"))
+		if (ALPHA_CHECK_FATAL(SUCCEEDED(hr), "DXGIアダプター作成に失敗しました"))
 		{
 			return false;
 		}
@@ -65,7 +65,7 @@ namespace Alpha
 		}
 #endif
 		hr = D3D12CreateDevice(m_adapter.Get(), D3D_FEATURE_LEVEL_12_2, IID_PPV_ARGS(&m_device));
-		if (ALPHA_CHECK_FATAL(SUCCEEDED(hr), L"D3D12デバイスの作成に失敗しました"))
+		if (ALPHA_CHECK_FATAL(SUCCEEDED(hr), "D3D12デバイスの作成に失敗しました"))
 		{
 			return false;
 		}
@@ -89,7 +89,7 @@ namespace Alpha
 
 		if (options.RaytracingTier < D3D12_RAYTRACING_TIER_1_2)
 		{
-			ALPHA_LOG_ERROR(L"meshshadernodeが対応していません;;");
+			ALPHA_LOG_ERROR("meshshadernodeが対応していません;;");
 		}
 
 		return true;

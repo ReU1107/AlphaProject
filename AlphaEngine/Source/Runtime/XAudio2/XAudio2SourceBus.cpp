@@ -57,7 +57,7 @@ namespace Alpha
 
 		auto hr = device->CreateSourceVoice(&m_source_voice, &format, flags, desc.max_ratio, this, (desc.output_target ? &send_list : nullptr));
 
-		if (ALPHA_CHECK_FATAL(SUCCEEDED(hr), L"ソースボイスの作成に失敗しました"))
+		if (ALPHA_CHECK_FATAL(SUCCEEDED(hr), "ソースボイスの作成に失敗しました"))
 		{
 			return false;
 		}
@@ -89,7 +89,7 @@ namespace Alpha
 		auto hr = m_source_voice->SetVolume(volume);
 		if (FAILED(hr))
 		{
-			ALPHA_LOG_WARN(L"ソースボイスの音量設定に失敗しました");
+			ALPHA_LOG_WARN("ソースボイスの音量設定に失敗しました");
 		}
 	}
 
@@ -110,7 +110,7 @@ namespace Alpha
 		auto hr = m_source_voice->SubmitSourceBuffer(&buffer);
 		if (FAILED(hr))
 		{
-			ALPHA_LOG_WARN(L"ソースボイスのバッファ送信に失敗しました");
+			ALPHA_LOG_WARN("ソースボイスのバッファ送信に失敗しました");
 		}
 	}
 

@@ -1,6 +1,6 @@
 ﻿#pragma once
 #include "Core/Subsystem.h"
-
+#include "Core/Types.h"
 namespace Alpha 
 {
 
@@ -9,7 +9,7 @@ namespace Alpha
     private:
         float m_delta_time{ 0.0f };
         float m_elapsed_time{ 0.0f };
-        uint64_t m_frame_count{ 0 };
+        UInt64 m_frame_count{ 0 };
 
     public:
         struct Args {};
@@ -21,7 +21,7 @@ namespace Alpha
 
         float GetDeltaTime() const { return m_delta_time; }
         float GetElapsedTime() const { return m_elapsed_time; }
-        uint64_t GetFrameCount() const { return m_frame_count; }
+        UInt64 GetFrameCount() const { return m_frame_count; }
         float GetFPS() const { return (m_delta_time > 0) ? 1.0f / m_delta_time : 0.0f; }
     };
 

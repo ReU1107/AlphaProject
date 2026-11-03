@@ -62,28 +62,28 @@ using namespace Alpha::Renderer;
 //
 //    // Akari 1
 //    create_mesh_object(
-//        L"Akari_1",
+//        "Akari_1",
 //        akari_index,
 //        Vector3(10.0f, 0.0f, 0.0f),
 //        default_scale);
 //
 //    // Akari 2
 //    create_mesh_object(
-//        L"Akari_2",
+//        "Akari_2",
 //        akari_index,
 //        Vector3(10.0f, 0.0f, 10.0f),
 //        default_scale);
 //
 //    // Patchouli
 //    create_mesh_object(
-//        L"Patchouli",
+//        "Patchouli",
 //        patchouli_index,
 //        Vector3(-10.0f, 0.0f, 0.0f),
 //        default_scale);
 //
 //    // Sphere
 //    create_mesh_object(
-//        L"Sphere",
+//        "Sphere",
 //        sphere_index,
 //        Vector3(-10.0f, 0.0f, 10.0f),
 //        default_scale);
@@ -94,7 +94,7 @@ using namespace Alpha::Renderer;
 //    {
 //        SceneObject& object =
 //            create_mesh_object(
-//            L"Floor",
+//            "Floor",
 //            cube_index,
 //            Vector3(0.0f, -0.5f, 0.0f),
 //            Vector3(60.0f, 1.0f, 60.0f));
@@ -110,7 +110,7 @@ using namespace Alpha::Renderer;
 //    {
 //        SceneObject& object =
 //            create_mesh_object(
-//            L"Ceiling",
+//            "Ceiling",
 //            cube_index,
 //            Vector3(0.0f, 60.5f, 0.0f),
 //            Vector3(60.0f, 1.0f, 60.0f));
@@ -124,7 +124,7 @@ using namespace Alpha::Renderer;
 //    {
 //        SceneObject& object =
 //            create_mesh_object(
-//            L"BackWall",
+//            "BackWal",
 //            cube_index,
 //            Vector3(0.0f, 30.0f, 30.5f),
 //            Vector3(60.0f, 60.0f, 1.0f));
@@ -138,7 +138,7 @@ using namespace Alpha::Renderer;
 //    {
 //        SceneObject& object =
 //            create_mesh_object(
-//            L"LeftWall",
+//            "LeftWal",
 //            cube_index,
 //            Vector3(-30.5f, 30.0f, 0.0f),
 //            Vector3(1.0f, 60.0f, 60.0f));
@@ -157,7 +157,7 @@ using namespace Alpha::Renderer;
 //    {
 //        SceneObject& object =
 //            create_mesh_object(
-//            L"RightWallLower",
+//            "RightWallLower",
 //            cube_index,
 //            Vector3(30.5f, 10.0f, 0.0f),
 //            Vector3(1.0f, 20.0f, 60.0f));
@@ -176,7 +176,7 @@ using namespace Alpha::Renderer;
 //    {
 //        SceneObject& object =
 //            create_mesh_object(
-//            L"RightWallUpper",
+//            "RightWallUpper",
 //            cube_index,
 //            Vector3(30.5f, 50.0f, 0.0f),
 //            Vector3(1.0f, 20.0f, 60.0f));
@@ -195,7 +195,7 @@ using namespace Alpha::Renderer;
 //    {
 //        SceneObject& object =
 //            create_mesh_object(
-//            L"RightWallBack",
+//            "RightWallBack",
 //            cube_index,
 //            Vector3(30.5f, 30.0f, -20.0f),
 //            Vector3(1.0f, 20.0f, 20.0f));
@@ -214,7 +214,7 @@ using namespace Alpha::Renderer;
 //    {
 //        SceneObject& object =
 //            create_mesh_object(
-//            L"RightWallFront",
+//            "RightWallFront",
 //            cube_index,
 //            Vector3(30.5f, 30.0f, 20.0f),
 //            Vector3(1.0f, 20.0f, 20.0f));
@@ -235,7 +235,7 @@ using namespace Alpha::Renderer;
 //    {
 //        SceneObject& object =
 //            scene.CreateObject(
-//            L"DirectionalLight");
+//            "DirectionalLight");
 //
 //        auto& light =
 //            object.AddComponent<LightComponent>();
@@ -257,7 +257,7 @@ using namespace Alpha::Renderer;
 //    {
 //        SceneObject& object =
 //            scene.CreateObject(
-//            L"PointLight");
+//            "PointLight");
 //
 //        auto& transform =
 //            object.GetComponent<TransformComponent>();
@@ -280,7 +280,7 @@ using namespace Alpha::Renderer;
 //    {
 //        SceneObject& object =
 //            scene.CreateObject(
-//            L"SpotLight");
+//            "SpotLight");
 //
 //        auto& transform =
 //            object.GetComponent<TransformComponent>();
@@ -310,7 +310,7 @@ using namespace Alpha::Renderer;
 //    {
 //        SceneObject& object =
 //            scene.CreateObject(
-//            L"MainCamera");
+//            "MainCamera");
 //
 //        auto& transform =
 //            object.GetComponent<TransformComponent>();
@@ -325,7 +325,7 @@ using namespace Alpha::Renderer;
 //    {
 //        SceneObject& object =
 //            scene.CreateObject(
-//            L"FogVolume");
+//            "FogVolume");
 //
 //        auto& transform =
 //            object.GetComponent<TransformComponent>();
@@ -343,7 +343,7 @@ using namespace Alpha::Renderer;
 //    }
 //
 //    {
-//        SceneObject& object = scene.CreateObject(L"Emitter");
+//        SceneObject& object = scene.CreateObject("Emitter");
 //
 //        auto& transform = object.GetComponent<TransformComponent>();
 //
@@ -408,7 +408,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
     {
         auto& floor =
             create_mesh(
-            L"CourtyardFloor",
+            "CourtyardFloor",
             cube_index,
             Vector3(0.0f, -0.5f, 5.0f),
             Vector3(50.0f, 1.0f, 80.0f));
@@ -430,7 +430,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
     {
         auto& wall =
             create_mesh(
-            L"ChurchBackWall",
+            "ChurchBackWal",
             cube_index,
             Vector3(0.0f, 10.0f, 37.0f),
             Vector3(34.0f, 20.0f, 2.0f));
@@ -446,7 +446,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
     {
         auto& wall =
             create_mesh(
-            L"ChurchLeftWall",
+            "ChurchLeftWal",
             cube_index,
             Vector3(-17.0f, 8.0f, 23.0f),
             Vector3(2.0f, 16.0f, 30.0f));
@@ -462,7 +462,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
     {
         auto& wall =
             create_mesh(
-            L"ChurchRightWall",
+            "ChurchRightWal",
             cube_index,
             Vector3(17.0f, 8.0f, 23.0f),
             Vector3(2.0f, 16.0f, 30.0f));
@@ -484,7 +484,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
     {
         auto& wall =
             create_mesh(
-            L"EntranceLeft",
+            "EntranceLeft",
             cube_index,
             Vector3(-11.0f, 7.0f, 8.0f),
             Vector3(12.0f, 14.0f, 2.0f));
@@ -499,7 +499,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
     {
         auto& wall =
             create_mesh(
-            L"EntranceRight",
+            "EntranceRight",
             cube_index,
             Vector3(11.0f, 7.0f, 8.0f),
             Vector3(12.0f, 14.0f, 2.0f));
@@ -514,7 +514,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
     {
         auto& wall =
             create_mesh(
-            L"EntranceTop",
+            "EntranceTop",
             cube_index,
             Vector3(0.0f, 14.0f, 8.0f),
             Vector3(10.0f, 4.0f, 2.0f));
@@ -543,7 +543,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
         {
             auto& pillar =
                 create_mesh(
-                L"LeftPillar",
+                "LeftPillar",
                 cube_index,
                 Vector3(-11.0f, 6.0f, pillar_z[i]),
                 Vector3(2.5f, 12.0f, 2.5f));
@@ -558,7 +558,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
         {
             auto& pillar =
                 create_mesh(
-                L"RightPillar",
+                "RightPillar",
                 cube_index,
                 Vector3(11.0f, 6.0f, pillar_z[i]),
                 Vector3(2.5f, 12.0f, 2.5f));
@@ -579,7 +579,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
     {
         auto& beam =
             create_mesh(
-            L"MetalBeam01",
+            "MetalBeam01",
             cube_index,
             Vector3(0.0f, 12.5f, 22.0f),
             Vector3(24.0f, 1.0f, 1.2f));
@@ -600,7 +600,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
     {
         auto& beam =
             create_mesh(
-            L"MetalBeam02",
+            "MetalBeam02",
             cube_index,
             Vector3(0.0f, 12.5f, 32.0f),
             Vector3(24.0f, 1.0f, 1.2f));
@@ -630,7 +630,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 
         auto& bar =
             create_mesh(
-            L"GateBar",
+            "GateBar",
             cube_index,
             Vector3(x, 5.0f, 36.0f),
             Vector3(0.35f, 10.0f, 0.5f));
@@ -651,7 +651,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
     {
         auto& gate_top =
             create_mesh(
-            L"GateTop",
+            "GateTop",
             cube_index,
             Vector3(0.0f, 9.5f, 36.0f),
             Vector3(12.0f, 0.7f, 0.6f));
@@ -717,7 +717,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
     {
         auto& object =
             create_mesh(
-            L"Rubble",
+            "Rubble",
             cube_index,
             rubble.position,
             rubble.scale);
@@ -738,7 +738,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
     {
         auto& wall =
             create_mesh(
-            L"BrokenWallLeft",
+            "BrokenWallLeft",
             cube_index,
             Vector3(-22.0f, 4.0f, -4.0f),
             Vector3(2.0f, 8.0f, 18.0f));
@@ -753,7 +753,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
     {
         auto& wall =
             create_mesh(
-            L"BrokenWallRight",
+            "BrokenWallRight",
             cube_index,
             Vector3(22.0f, 3.0f, -10.0f),
             Vector3(2.0f, 6.0f, 12.0f));
@@ -768,7 +768,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
     {
         auto& wall =
             create_mesh(
-            L"BrokenWallRight02",
+            "BrokenWallRight02",
             cube_index,
             Vector3(22.0f, 5.0f, 11.0f),
             Vector3(2.0f, 10.0f, 13.0f));
@@ -786,19 +786,19 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
     // ============================================================
 
     create_mesh(
-        L"Patchouli",
+        "Patchouli",
         patchouli_index,
         Vector3(-6.0f, 0.0f, 1.0f),
         Vector3(1.0f, 1.0f, 1.0f));
 
     create_mesh(
-        L"Akari01",
+        "Akari01",
         akari_index,
         Vector3(5.0f, 0.0f, 15.0f),
         Vector3(1.0f, 1.0f, 1.0f));
 
     create_mesh(
-        L"Akari02",
+        "Akari02",
         akari_index,
         Vector3(-4.0f, 0.0f, 29.0f),
         Vector3(1.0f, 1.0f, 1.0f));
@@ -810,12 +810,12 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 
     {
         SceneObject& object =
-            scene.CreateObject(L"MoonLight");
+            scene.CreateObject("MoonLight");
 
         auto& light =
             object.AddComponent<LightComponent>();
 
-        light.type = 2;
+        light.type = ELightType::Directional;
 
         light.direction =
             VectorNormalize(
@@ -837,7 +837,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 
     {
         SceneObject& object =
-            scene.CreateObject(L"BlueSpotLight");
+            scene.CreateObject("BlueSpotLight");
 
         auto& transform =
             object.GetComponent<TransformComponent>();
@@ -854,7 +854,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
         auto& light =
             object.AddComponent<LightComponent>();
 
-        light.type = 1;
+        light.type = ELightType::Spot;
 
         light.SetColor(
             float3(
@@ -877,7 +877,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 
     {
         SceneObject& object =
-            scene.CreateObject(L"WarmInteriorLight");
+            scene.CreateObject("WarmInteriorLight");
 
         auto& transform =
             object.GetComponent<TransformComponent>();
@@ -888,7 +888,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
         auto& light =
             object.AddComponent<LightComponent>();
 
-        light.type = 0;
+        light.type = ELightType::Point;
 
         light.SetColor(
             float3(
@@ -907,7 +907,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 
     {
         SceneObject& object =
-            scene.CreateObject(L"PurpleFill");
+            scene.CreateObject("PurpleFil");
 
         auto& transform =
             object.GetComponent<TransformComponent>();
@@ -918,7 +918,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
         auto& light =
             object.AddComponent<LightComponent>();
 
-        light.type = 0;
+        light.type = ELightType::Point;
 
         light.SetColor(
             float3(
@@ -937,7 +937,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 
     {
         SceneObject& object =
-            scene.CreateObject(L"MainFog");
+            scene.CreateObject("MainFog");
 
         auto& transform =
             object.GetComponent<TransformComponent>();
@@ -966,7 +966,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 
     {
         SceneObject& object =
-            scene.CreateObject(L"MainCamera");
+            scene.CreateObject("MainCamera");
 
         auto& transform =
             object.GetComponent<TransformComponent>();
@@ -1053,13 +1053,13 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //    };
 //
 //    create_solid_mesh(
-//        L"ShapeTest_Ground",
+//        "ShapeTest_Ground",
 //        Vector3(0.0f, -0.35f, 1.0f),
 //        Vector3(72.0f, 0.6f, 14.0f),
 //        Color3(0.055f, 0.065f, 0.085f));
 //
 //    create_solid_mesh(
-//        L"ShapeTest_Backdrop",
+//        "ShapeTest_Backdrop",
 //        Vector3(0.0f, 8.5f, 5.0f),
 //        Vector3(71.0f, 19.0f, 0.3f),
 //        Color3(0.012f, 0.018f, 0.028f));
@@ -1091,8 +1091,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //        // =====================================================================
 //
 //        {
-//            L"01_Box_Surface",
-//            L"01_Pedestal",
+//            "01_Box_Surface",
+//            "01_Pedesta",
 //            Shape::Box,
 //            Distribution::Surface,
 //            0, 0,
@@ -1102,8 +1102,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //            0.045f
 //        },
 //        {
-//            L"02_Sphere_Surface",
-//            L"02_Pedestal",
+//            "02_Sphere_Surface",
+//            "02_Pedesta",
 //            Shape::Sphere,
 //            Distribution::Surface,
 //            1, 0,
@@ -1113,8 +1113,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //            0.045f
 //        },
 //        {
-//            L"03_Hemisphere_Surface",
-//            L"03_Pedestal",
+//            "03_Hemisphere_Surface",
+//            "03_Pedesta",
 //            Shape::Hemisphere,
 //            Distribution::Surface,
 //            2, 0,
@@ -1124,8 +1124,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //            0.045f
 //        },
 //        {
-//            L"04_Cylinder_Surface",
-//            L"04_Pedestal",
+//            "04_Cylinder_Surface",
+//            "04_Pedesta",
 //            Shape::Cylinder,
 //            Distribution::Surface,
 //            3, 0,
@@ -1135,8 +1135,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //            0.045f
 //        },
 //        {
-//            L"05_MeshSphere_Surface",
-//            L"05_Pedestal",
+//            "05_MeshSphere_Surface",
+//            "05_Pedesta",
 //            Shape::Mesh,
 //            Distribution::Surface,
 //            4, 0,
@@ -1148,8 +1148,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //
 //        // 追加
 //        {
-//            L"20_Box_Vertex",
-//            L"20_Pedestal",
+//            "20_Box_Vertex",
+//            "20_Pedesta",
 //            Shape::Box,
 //            Distribution::Vertex,
 //            5, 0,
@@ -1159,8 +1159,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //            0.075f
 //        },
 //        {
-//            L"21_Box_Edge",
-//            L"21_Pedestal",
+//            "21_Box_Edge",
+//            "21_Pedesta",
 //            Shape::Box,
 //            Distribution::Edge,
 //            6, 0,
@@ -1170,8 +1170,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //            0.050f
 //        },
 //        {
-//            L"22_Hemisphere_Edge",
-//            L"22_Pedestal",
+//            "22_Hemisphere_Edge",
+//            "22_Pedesta",
 //            Shape::Hemisphere,
 //            Distribution::Edge,
 //            7, 0,
@@ -1181,8 +1181,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //            0.050f
 //        },
 //        {
-//            L"23_Cone_Edge",
-//            L"23_Pedestal",
+//            "23_Cone_Edge",
+//            "23_Pedesta",
 //            Shape::Cone,
 //            Distribution::Edge,
 //            8, 0,
@@ -1197,8 +1197,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //        // =====================================================================
 //
 //        {
-//            L"06_Box_Volume",
-//            L"06_Pedestal",
+//            "06_Box_Volume",
+//            "06_Pedesta",
 //            Shape::Box,
 //            Distribution::Volume,
 //            0, 1,
@@ -1208,8 +1208,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //            0.045f
 //        },
 //        {
-//            L"07_Sphere_Volume",
-//            L"07_Pedestal",
+//            "07_Sphere_Volume",
+//            "07_Pedesta",
 //            Shape::Sphere,
 //            Distribution::Volume,
 //            1, 1,
@@ -1219,8 +1219,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //            0.045f
 //        },
 //        {
-//            L"08_Hemisphere_Volume",
-//            L"08_Pedestal",
+//            "08_Hemisphere_Volume",
+//            "08_Pedesta",
 //            Shape::Hemisphere,
 //            Distribution::Volume,
 //            2, 1,
@@ -1230,8 +1230,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //            0.045f
 //        },
 //        {
-//            L"09_Cylinder_Volume",
-//            L"09_Pedestal",
+//            "09_Cylinder_Volume",
+//            "09_Pedesta",
 //            Shape::Cylinder,
 //            Distribution::Volume,
 //            3, 1,
@@ -1241,8 +1241,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //            0.045f
 //        },
 //        {
-//            L"10_Cone_Volume",
-//            L"10_Pedestal",
+//            "10_Cone_Volume",
+//            "10_Pedesta",
 //            Shape::Cone,
 //            Distribution::Volume,
 //            4, 1,
@@ -1254,8 +1254,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //
 //        // 追加
 //        {
-//            L"24_Cone_Surface",
-//            L"24_Pedestal",
+//            "24_Cone_Surface",
+//            "24_Pedesta",
 //            Shape::Cone,
 //            Distribution::Surface,
 //            5, 1,
@@ -1265,8 +1265,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //            0.045f
 //        },
 //        {
-//            L"25_Cylinder_Edge",
-//            L"25_Pedestal",
+//            "25_Cylinder_Edge",
+//            "25_Pedesta",
 //            Shape::Cylinder,
 //            Distribution::Edge,
 //            6, 1,
@@ -1276,8 +1276,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //            0.050f
 //        },
 //        {
-//            L"26_Circle_Edge",
-//            L"26_Pedestal",
+//            "26_Circle_Edge",
+//            "26_Pedesta",
 //            Shape::Circle,
 //            Distribution::Edge,
 //            7, 1,
@@ -1287,8 +1287,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //            0.050f
 //        },
 //        {
-//            L"27_Rectangle_Vertex",
-//            L"27_Pedestal",
+//            "27_Rectangle_Vertex",
+//            "27_Pedesta",
 //            Shape::Rectangle,
 //            Distribution::Vertex,
 //            8, 1,
@@ -1303,8 +1303,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //        // =====================================================================
 //
 //        {
-//            L"11_Point_Center",
-//            L"11_Pedestal",
+//            "11_Point_Center",
+//            "11_Pedesta",
 //            Shape::Point,
 //            Distribution::Center,
 //            0, 2,
@@ -1314,8 +1314,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //            0.10f
 //        },
 //        {
-//            L"12_Circle_Surface",
-//            L"12_Pedestal",
+//            "12_Circle_Surface",
+//            "12_Pedesta",
 //            Shape::Circle,
 //            Distribution::Surface,
 //            1, 2,
@@ -1325,8 +1325,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //            0.045f
 //        },
 //        {
-//            L"13_MeshSphereA_Vertex",
-//            L"13_Pedestal",
+//            "13_MeshSphereA_Vertex",
+//            "13_Pedesta",
 //            Shape::Mesh,
 //            Distribution::Vertex,
 //            2, 2,
@@ -1336,8 +1336,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //            0.055f
 //        },
 //        {
-//            L"14_MeshSphereB_Vertex",
-//            L"14_Pedestal",
+//            "14_MeshSphereB_Vertex",
+//            "14_Pedesta",
 //            Shape::Mesh,
 //            Distribution::Vertex,
 //            3, 2,
@@ -1347,8 +1347,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //            0.055f
 //        },
 //        {
-//            L"15_MeshCube_Vertex",
-//            L"15_Pedestal",
+//            "15_MeshCube_Vertex",
+//            "15_Pedesta",
 //            Shape::Mesh,
 //            Distribution::Vertex,
 //            4, 2,
@@ -1360,8 +1360,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //
 //        // 追加
 //        {
-//            L"28_Rectangle_Edge",
-//            L"28_Pedestal",
+//            "28_Rectangle_Edge",
+//            "28_Pedesta",
 //            Shape::Rectangle,
 //            Distribution::Edge,
 //            5, 2,
@@ -1371,8 +1371,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //            0.050f
 //        },
 //        {
-//            L"29_Rectangle_Surface",
-//            L"29_Pedestal",
+//            "29_Rectangle_Surface",
+//            "29_Pedesta",
 //            Shape::Rectangle,
 //            Distribution::Surface,
 //            6, 2,
@@ -1382,8 +1382,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //            0.045f
 //        },
 //        {
-//            L"30_Line_Vertex",
-//            L"30_Pedestal",
+//            "30_Line_Vertex",
+//            "30_Pedesta",
 //            Shape::Line,
 //            Distribution::Vertex,
 //            7, 2,
@@ -1393,8 +1393,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //            0.075f
 //        },
 //        {
-//            L"31_Line_Edge",
-//            L"31_Pedestal",
+//            "31_Line_Edge",
+//            "31_Pedesta",
 //            Shape::Line,
 //            Distribution::Edge,
 //            8, 2,
@@ -1787,8 +1787,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //    const CharacterPreset characters[] =
 //    {
 //        {
-//            L"18_Akari_Vertex",
-//            L"18_Akari_Pedestal",
+//            "18_Akari_Vertex",
+//            "18_Akari_Pedesta",
 //
 //            // 引数の値をそのまま使う。
 //            akari_index,
@@ -1804,8 +1804,8 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //        },
 //
 //        {
-//            L"19_Patchouli_Vertex",
-//            L"19_Patchouli_Pedestal",
+//            "19_Patchouli_Vertex",
+//            "19_Patchouli_Pedesta",
 //
 //            // 引数の値をそのまま使う。
 //            patchouli_index,
@@ -1870,7 +1870,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //
 //    {
 //        SceneObject& object =
-//            scene.CreateObject(L"ShapeTest_Light");
+//            scene.CreateObject("ShapeTest_Light");
 //
 //        auto& light =
 //            object.AddComponent<LightComponent>();
@@ -1890,7 +1890,7 @@ void BuildShowcaseScene(Scene& scene, UInt32 akari_index, UInt32 patchouli_index
 //
 //    {
 //        SceneObject& object =
-//            scene.CreateObject(L"MainCamera");
+//            scene.CreateObject("MainCamera");
 //
 //        auto& transform =
 //            object.GetComponent<TransformComponent>();

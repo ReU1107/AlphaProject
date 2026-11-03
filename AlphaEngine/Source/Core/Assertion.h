@@ -10,7 +10,7 @@ namespace Alpha
 #define ALPHA_LOG_INFO(fmt, ...) \
     ([&](const char* file, int line) \
         { \
-            Alpha::Logger::Dispatch(Alpha::ELogLevel::Info, file, line, Alpha::Format(fmt, ##__VA_ARGS__)); \
+            Alpha::Logger::Dispatch(Alpha::ELogLevel::Info, file, line, std::format(fmt, ##__VA_ARGS__)); \
         } \
     )(__FILE__, __LINE__)
 
@@ -18,7 +18,7 @@ namespace Alpha
 #define ALPHA_LOG_WARN(fmt, ...) \
     ([&](const char* file, int line) \
         { \
-            Alpha::Logger::Dispatch(Alpha::ELogLevel::Warning, file, line, Alpha::Format(fmt, ##__VA_ARGS__)); \
+            Alpha::Logger::Dispatch(Alpha::ELogLevel::Warning, file, line, std::format(fmt, ##__VA_ARGS__)); \
         } \
     )(__FILE__, __LINE__)
 
@@ -26,7 +26,7 @@ namespace Alpha
 #define ALPHA_LOG_ERROR(fmt, ...) \
     ([&](const char* file, int line) \
         { \
-            Alpha::Logger::Dispatch(Alpha::ELogLevel::Error, file, line, Alpha::Format(fmt, ##__VA_ARGS__)); \
+            Alpha::Logger::Dispatch(Alpha::ELogLevel::Error, file, line, std::format(fmt, ##__VA_ARGS__)); \
             Alpha::BreakDebug(); \
         } \
     )(__FILE__, __LINE__)
@@ -36,7 +36,7 @@ namespace Alpha
         { \
         if (!condition) \
         { \
-            Alpha::Logger::Dispatch(Alpha::ELogLevel::Error, file, line, Alpha::Format(fmt, ##__VA_ARGS__)); \
+            Alpha::Logger::Dispatch(Alpha::ELogLevel::Error, file, line, std::format(fmt, ##__VA_ARGS__)); \
             Alpha::BreakDebug(); \
             return true; \
         } \
@@ -49,7 +49,7 @@ namespace Alpha
         { \
         if (!condition) \
         { \
-            Alpha::Logger::Dispatch(Alpha::ELogLevel::Fatal, file, line, Alpha::Format(fmt, ##__VA_ARGS__)); \
+            Alpha::Logger::Dispatch(Alpha::ELogLevel::Fatal, file, line, std::format(fmt, ##__VA_ARGS__)); \
             Alpha::BreakDebug(); \
             return true; \
         } \

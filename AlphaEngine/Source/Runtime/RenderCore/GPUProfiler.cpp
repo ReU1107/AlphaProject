@@ -13,7 +13,7 @@ namespace Alpha
 
 	void GPUProfiler::Initialize(const Args& args)
 	{
-		m_timestamp_buffer = CreateTransientAllocator(args.render_core, sizeof(UInt64), 1024, EBufferPresetType::Readback, L"TimestampBuffer");
+		m_timestamp_buffer = CreateTransientAllocator(args.render_core, sizeof(UInt64), 1024, EBufferPresetType::Readback, "TimestampBuffer");
 
 		m_timestamp_heap = args.render_core->CreateQueryHeap(128, ERHIQueryType::Timestamp);
 		m_frames.resize(3);
@@ -78,8 +78,8 @@ namespace Alpha
 
 		for (const auto& record : frame.records)
 		{
-			ALPHA_CHECK_ERROR(record.begin_index != MaxUInt32, L"");
-			ALPHA_CHECK_ERROR(record.end_index != MaxUInt32, L"");
+			ALPHA_CHECK_ERROR(record.begin_index != MaxUInt32, "");
+			ALPHA_CHECK_ERROR(record.end_index != MaxUInt32, "");
 		}
 
 		frame.query_count = m_query_index;

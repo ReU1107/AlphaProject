@@ -59,9 +59,9 @@ namespace Alpha::Animation
 
 	void Skeleton::Accept(IVisitor* visitor)
 	{
-		if (visitor->BeginTreeNode(L"Skeleton"))
+		if (visitor->BeginTreeNode("Skeleton"))
 		{
-			if (visitor->BeginTreeNode(L"Bones"))
+			if (visitor->BeginTreeNode("Bones"))
 			{
 				for (auto& joint : m_joints)
 				{
@@ -71,7 +71,7 @@ namespace Alpha::Animation
 
 				visitor->EndTreeNode();
 			}
-			if (visitor->BeginTreeNode(L"IKChain"))
+			if (visitor->BeginTreeNode("IKChain"))
 			{
 				for (auto& chain : m_chains)
 				{
