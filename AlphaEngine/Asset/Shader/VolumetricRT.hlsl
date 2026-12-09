@@ -19,18 +19,6 @@ struct PassConstants
 // キルヒホフの放射法則
 ConstantBuffer<PassConstants> pass_info : register(b2);
 
-float PseudoRandom(uint2 p)
-{
-    return frac(sin(dot(float2(p), float2(12.9898, 78.233))) * 43758.5453);
-}
-
-float InterleavedGradientNoise(float2 pixel_coord)
-{
-    float3 magic = float3(0.06711056, 0.00583715, 52.9829189);
-    return frac(magic.z * frac(dot(pixel_coord, magic.xy)));
-}
-
-
 [shader("raygeneration")]
 void RayGenerate()
 {   
@@ -64,7 +52,6 @@ void RayGenerate()
     
     // カメラから遮蔽物（不透明オブジェクト）までの距離（最大距離）
     float max_t = length(geometry_world_pos.xyz - origin);
-    float jitter = InterleavedGradientNoise(uv);
     
     uint step_count = 100;
     float step_size = 1.0f;

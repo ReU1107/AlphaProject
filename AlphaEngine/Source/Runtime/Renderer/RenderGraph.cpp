@@ -228,7 +228,6 @@ namespace Alpha::Renderer
 					return;
 				}
 				else {
-					// 安全のためヌルポインタチェック
 					if (!val) return;
 					if constexpr (std::is_same_v<T, GraphicsPipeline*>)
 						ctx.command_list->SetGraphicsPipeline(val);

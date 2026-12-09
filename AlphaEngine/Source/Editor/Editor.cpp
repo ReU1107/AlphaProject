@@ -301,6 +301,15 @@ namespace Alpha
         }
     }
 
+    void DrawCreateObject(Scene& scene)
+    {
+        if (ImGui::Button("Create Object", ImVec2(-1, 0)))
+        {
+			scene.CreateObject("New Object");
+
+        }
+    }
+
     void Editor::DrawInspector(Scene& scene)
     {
         ImGui::Begin("Inspector");
@@ -423,6 +432,8 @@ namespace Alpha
         {
             DrawHierarchy(object);
         }
+
+        DrawCreateObject(scene);
 
         ImGui::End();
 	}
