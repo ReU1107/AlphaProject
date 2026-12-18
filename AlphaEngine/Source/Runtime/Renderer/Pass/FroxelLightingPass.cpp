@@ -9,10 +9,13 @@ namespace Alpha::Renderer
 {
 	struct FroxelLightingPassConstants
 	{
+		uint3 grid_dimension;
 		uint cluster;
 		uint light_cluster;
 		uint light_indices;
-		uint result_index;
+		uint froxel_radiance;
+		uint froxel_scattering;
+		uint froxel_absorption;
 	};
 
 	FroxelLightingResources AddFroxelLightingPass(RenderCore* render_core, PipelineLayout* layout, RenderGraph* graph, const FroxelLightingSettings& froxel_settings, const ClusterLightResources& cluster_resources)
@@ -37,6 +40,22 @@ namespace Alpha::Renderer
 				ERHIResourceFormat::RGBAFloat
 			}
 		);
+		auto froxel_scattering = graph->CreateTexture("FroxelScattering",
+			{
+				dimension_x, dimension_y, dimension_z,
+				ERHIResourceDimension::Tex3D,
+				ERHIResourceBindFlags::ShaderResource | ERHIResourceBindFlags::UnorderedAccess,
+				ERHIResourceFormat::RGBAFloat
+			}
+		);
+		auto froxel_absorption = graph->CreateTexture("FroxelAbsorption",
+			{
+				dimension_x, dimension_y, dimension_z,
+				ERHIResourceDimension::Tex3D,
+				ERHIResourceBindFlags::ShaderResource | ERHIResourceBindFlags::UnorderedAccess,
+				ERHIResourceFormat::RGBAFloat
+			}
+		);
 
 		auto cluster = cluster_resources.cluster_texture;
 
@@ -48,6 +67,9 @@ namespace Alpha::Renderer
 			[=](RenderGraphBuilder& builder)
 			{
 				builder.WriteTexture(froxel_radiance, ERHIResourceState::UnorderedAccess);
+				builder.WriteTexture(froxel_scattering, ERHIResourceState::UnorderedAccess);
+				builder.WriteTexture(froxel_absorption, ERHIResourceState::UnorderedAccess);
+
 				builder.ReadTexture(cluster, ERHIResourceState::AllShaderResource);
 				builder.ReadBuffer(light_cluster, ERHIResourceState::AllShaderResource);
 				builder.ReadBuffer(light_indices, ERHIResourceState::AllShaderResource);
@@ -56,13 +78,20 @@ namespace Alpha::Renderer
 			},
 			[=](RenderGraphContext& ctx)
 			{
-				auto* result_tex = ctx.graph->GetTexture(froxel_radiance);
+				auto* froxel_radiance_tex = ctx.graph->GetTexture(froxel_radiance);
+				auto* froxel_scattering_tex = ctx.graph->GetTexture(froxel_scattering);
+				auto* froxel_absorption_tex = ctx.graph->GetTexture(froxel_absorption);
+
 				auto* cluster_tex = ctx.graph->GetTexture(cluster);
 				auto* light_cluster_buffer = ctx.graph->GetBuffer(light_cluster);
 				auto* light_indices_buffer = ctx.graph->GetBuffer(light_indices);
 
 				FroxelLightingPassConstants constants = {};
-				constants.result_index = result_tex->GetUAVHandle().index;
+				constants.grid_dimension = froxel_settings.grid_dimensions;
+				constants.froxel_radiance = froxel_radiance_tex->GetUAVHandle().index;
+				constants.froxel_scattering = froxel_scattering_tex->GetUAVHandle().index;
+				constants.froxel_absorption = froxel_absorption_tex->GetUAVHandle().index;
+
 				constants.cluster = cluster_tex->GetSRVHandle().index;
 				constants.light_cluster = light_cluster_buffer->GetSRVHandle().index;
 				constants.light_indices = light_indices_buffer->GetSRVHandle().index;
@@ -77,7 +106,7 @@ namespace Alpha::Renderer
 			}
 		);
 
-		return FroxelLightingResources{ froxel_radiance };
+		return FroxelLightingResources{ froxel_radiance, froxel_scattering, froxel_absorption };
 	}
 
 }

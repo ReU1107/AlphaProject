@@ -7,6 +7,7 @@
 
 namespace Alpha
 {
+	ShaderCache::ShaderCache() = default;
 	ShaderCache::~ShaderCache() = default;
 
 	void ShaderCache::Initialize(const Args& args)

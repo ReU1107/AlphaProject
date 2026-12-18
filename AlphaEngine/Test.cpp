@@ -39,8 +39,6 @@
 
 #include "Source/Core/Math/MathF.h"
 
-#include "TestScene/Scene1.h"
-
 #include "Source/Core/String/StringUtil.h"
 #include "Source/Core/Reflection.h"
 

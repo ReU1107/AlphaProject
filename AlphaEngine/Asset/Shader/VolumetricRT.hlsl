@@ -9,7 +9,10 @@ struct [raypayload] RayPayload
 
 struct PassConstants
 {
-    uint volume;
+    uint froxel_radiance;
+    uint froxel_scattering;
+    uint froxel_absorption;
+
     uint depth;
     uint radiance;
     uint transmittance;
@@ -25,8 +28,11 @@ void RayGenerate()
     
     RaytracingAccelerationStructure tlas = ResourceDescriptorHeap[render_buffers.rt_structure];
     StructuredBuffer<LightData> light_buffer = ResourceDescriptorHeap[render_buffers.light];
-
-    Texture3D<float4> volume_tex = ResourceDescriptorHeap[pass_info.volume];
+    
+    Texture3D<float4> froxel_radiance_tex = ResourceDescriptorHeap[pass_info.froxel_radiance];
+    Texture3D<float4> froxel_scattering_tex = ResourceDescriptorHeap[pass_info.froxel_scattering];
+    Texture3D<float4> froxel_absorption_tex = ResourceDescriptorHeap[pass_info.froxel_absorption];
+    
     Texture2D<float> depth_tex = ResourceDescriptorHeap[pass_info.depth];
     SamplerState sam = SamplerDescriptorHeap[SAMPLER_PRESET_LINEAR_CLAMP];
     
@@ -65,9 +71,6 @@ void RayGenerate()
 
     float cossita = dot(direction, light_dir);
     float3 phase_r = RayleighPhase(cossita);
-    float3 fog_color = float3(1.0f, 1.0f, 1.0f);
-    float3 phase_m = HGPhase(cossita, 0.75f); // gの部分は今後場所によって変わるように
-
     
     for (uint i = 0; i < step_count; ++i)
     {
@@ -90,35 +93,34 @@ void RayGenerate()
         payload.visibility = 1.0f;
     
         TraceRay(tlas, 0, 0xFF, 0, 0, 0, ray, payload);
-        
-        //test.x += payload.visibility;
-        
+                
         float3 uvw = WorldPositionToFroxelUVW(position, render_frame.view, render_frame.view_proj, 0.1f, 1000.0f);
         
-        float3 volume_radiance = volume_tex.SampleLevel(sam, uvw, 0).xyz;
+        float3 froxel_radiance = froxel_radiance_tex.SampleLevel(sam, uvw, 0).xyz;
+        float4 froxel_scattering = froxel_scattering_tex.SampleLevel(sam, uvw, 0).xyzw;
+        float3 froxel_absorption = froxel_absorption_tex.SampleLevel(sam, uvw, 0).xyz;
 
         
         float height = position.y;
 
         float density_r = exp(-max(height, 0.0f) / 8000.0f);
-
-        float density_m = 0.03f; // ここも特性に応じて変化
-
         
         float3 sigma_r = RAYLEIGH * density_r;
-        float3 sigma_m = fog_color * density_m * 2.0f; // 
-        float3 sigma_a = float3(0.0f, 0.0f, 0.0f); // 吸収係数(一旦なし)
+        float3 sigma_m = froxel_scattering.rgb;
+        
+        float3 sigma_a = froxel_absorption;
         
         float3 sigma_s = sigma_r + sigma_m;
         float3 sigma_t = sigma_s + sigma_a;
         
         // 等方性として処理
-        radiance += transmittance * volume_radiance * IsotropicPhase() * step_size * sigma_s;
+        radiance += transmittance * froxel_radiance * IsotropicPhase() * step_size * sigma_s;
         
+        float3 phase_m = HGPhase(cossita, froxel_scattering.a);
+
         float3 scattering = sigma_r * phase_r + sigma_m * phase_m;
         float3 dominant = light.color * light.intensity * payload.visibility * scattering;
         
-                
                 
         // メインライト(DirectionalLight)だけ
         radiance += transmittance * (dominant) * step_size;

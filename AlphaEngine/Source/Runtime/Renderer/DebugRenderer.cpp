@@ -1,6 +1,9 @@
 ﻿#include "DebugRenderer.h"
 #include "RenderCore/Module.h"
 
+#include "RenderGraph.h"
+#include "RenderGraphBuilder.h"
+
 #include "Definitions.h"
 
 #include "Core/Math/MathF.h"
@@ -27,13 +30,14 @@ namespace Alpha::Renderer
 		auto vs = args.render_core->CreateShader("Asset/Shader/LineVS.hlsl", ERHIShaderType::Vertex);
 		auto ps = args.render_core->CreateShader("Asset/Shader/LinePS.hlsl", ERHIShaderType::Pixel);
 
-		auto pipeline_layout = args.render_core->CreatePipelineLayout([](PipelineLayout& layout) {
-				layout.AddRootCBV(1);
+		auto pipeline_layout = args.render_core->CreatePipelineLayout([](PipelineLayout& layout)
+			{
+				layout.AddRootCBV(10, ERHIShaderFlags::All);
 				layout.SetFlags(ERHIPipelineLayoutFlags::InputAssembler);
 			}
 		);
 
-		m_line_pipelie = args.render_core->CreateGraphicsPipeline(
+		auto pipeline = args.render_core->CreateGraphicsPipeline(
 			{
 				.vertex_layout = VertexLayout()
 					.AddElement("POSITION", EVertexElementType::Float3, 0)
@@ -47,6 +51,58 @@ namespace Alpha::Renderer
 				},
 				.cull_mode = ERHICullMode::None,
 				.primitive_topology = ERHIPrimitiveTopology::LineList,
+			}
+		);
+
+		auto lit_scene_color = args.graph->CreateTexture("LitSceneColor",
+			{
+				1920, 1080, 1,
+				ERHIResourceDimension::Tex2D,
+				ERHIResourceBindFlags::ShaderResource | ERHIResourceBindFlags::RenderTarget | ERHIResourceBindFlags::UnorderedAccess,
+				ERHIResourceFormat::RGBAFloat
+			}
+		);
+
+		args.graph->AddPass("DebugRender",
+			[=](RenderGraphBuilder& builder)
+			{
+				builder.WriteTexture(lit_scene_color, ERHIResourceState::RenderTarget);
+
+				builder.UsePipeline(pipeline, ERHIPipelineType::Graphics);
+			},
+			[=](RenderGraphContext& ctx)
+			{
+				if (m_lines.empty())
+					return;
+
+				m_line_buffer->Reset(ctx.current_frame_index);
+
+				UInt64 vertex_num = m_lines.size() * 2;
+				UInt64 vertex_size = sizeof(LineVertex) * vertex_num;
+
+				UInt64 offset = 0;
+				auto vertices = reinterpret_cast<LineVertex*>(m_line_buffer->Allocate(vertex_size, &offset));
+
+
+				for (auto& line : m_lines)
+				{
+					vertices->position = line.start;
+					vertices->color = line.color;
+					vertices++;
+
+					vertices->position = line.end;
+					vertices->color = line.color;
+					vertices++;
+				}
+				Texture* result_tex = ctx.graph->GetTexture(lit_scene_color);
+
+				ctx.command_list->SetRenderTarget(result_tex, nullptr);
+
+				ctx.command_list->SetVertexBuffer(m_line_buffer->GetBuffer(), 0);
+				ctx.command_list->Draw(static_cast<uint32_t>(vertex_num), 1, 0, 0);
+
+
+				m_lines.clear();
 			}
 		);
 
@@ -91,6 +147,75 @@ namespace Alpha::Renderer
 
 	void DebugRenderer::DrawBox(const Vector3& center, const Vector3& extents, const Color4& color, float thickness)
 	{
+
+
+	}
+
+	void DebugRenderer::DrawBox(const AxisAlignedBoundingBox& aabb, const Matrix4x4& world_matrix, const Color4& color, float thickness)
+	{
+		// 8頂点を取得
+		const Vector3 p000 = Vector3Transform(aabb.min, world_matrix);
+		const Vector3 p100 = Vector3Transform(Vector3(aabb.max.X(), aabb.min.YZ()), world_matrix);
+		const Vector3 p010 = Vector3Transform(Vector3(aabb.min.X(), aabb.max.Y(), aabb.min.Z()), world_matrix);
+		const Vector3 p110 = Vector3Transform(Vector3(aabb.max.XY(), aabb.min.Z()), world_matrix);
+		const Vector3 p001 = Vector3Transform(Vector3(aabb.min.XY(), aabb.max.Z()), world_matrix);
+		const Vector3 p101 = Vector3Transform(Vector3(aabb.max.X(), aabb.min.Y(), aabb.max.Z()), world_matrix);
+		const Vector3 p011 = Vector3Transform(Vector3(aabb.min.X(), aabb.max.YZ()), world_matrix);
+		const Vector3 p111 = Vector3Transform(aabb.max, world_matrix);
+
+
+		// X軸方向の4辺
+		DrawLine(p000, p100, color, thickness);
+		DrawLine(p010, p110, color, thickness);
+		DrawLine(p001, p101, color, thickness);
+		DrawLine(p011, p111, color, thickness);
+
+		// Y軸方向の4辺
+		DrawLine(p000, p010, color, thickness);
+		DrawLine(p100, p110, color, thickness);
+		DrawLine(p001, p011, color, thickness);
+		DrawLine(p101, p111, color, thickness);
+
+		// Z軸方向の4辺
+		DrawLine(p000, p001, color, thickness);
+		DrawLine(p100, p101, color, thickness);
+		DrawLine(p010, p011, color, thickness);
+		DrawLine(p110, p111, color, thickness);
+	}
+
+	void DebugRenderer::DrawBox(const OrientedBoundingBox& obb, const Color4& color, float thickness)
+	{
+		const Vector3 ex = obb.axis_x * obb.extent.X();
+		const Vector3 ey = obb.axis_y * obb.extent.Y();
+		const Vector3 ez = obb.axis_z * obb.extent.Z();
+
+		const Vector3 p000 = obb.center - ex - ey - ez;
+		const Vector3 p100 = obb.center + ex - ey - ez;
+		const Vector3 p010 = obb.center - ex + ey - ez;
+		const Vector3 p110 = obb.center + ex + ey - ez;
+		const Vector3 p001 = obb.center - ex - ey + ez;
+		const Vector3 p101 = obb.center + ex - ey + ez;
+		const Vector3 p011 = obb.center - ex + ey + ez;
+		const Vector3 p111 = obb.center + ex + ey + ez;
+
+		// X軸方向の4辺
+		DrawLine(p000, p100, color, thickness);
+		DrawLine(p010, p110, color, thickness);
+		DrawLine(p001, p101, color, thickness);
+		DrawLine(p011, p111, color, thickness);
+
+		// Y軸方向の4辺
+		DrawLine(p000, p010, color, thickness);
+		DrawLine(p100, p110, color, thickness);
+		DrawLine(p001, p011, color, thickness);
+		DrawLine(p101, p111, color, thickness);
+
+		// Z軸方向の4辺
+		DrawLine(p000, p001, color, thickness);
+		DrawLine(p100, p101, color, thickness);
+		DrawLine(p010, p011, color, thickness);
+		DrawLine(p110, p111, color, thickness);
+
 	}
 
 	void DebugRenderer::DrawPlane(const Plane& plane, const Color4& color, float thickness)
@@ -151,42 +276,5 @@ namespace Alpha::Renderer
 		DrawLine(nlb, flb, color, thickness);
 		DrawLine(nrb, frb, color, thickness);
 	}
-
-	void DebugRenderer::Flush(RenderContext& ctx)
-	{
-		if (m_lines.empty())
-			return;
-
-		m_line_buffer->Reset(ctx.current_frame_index);
-
-		UInt64 vertex_num = m_lines.size() * 2;
-		UInt64 vertex_size = sizeof(LineVertex) * vertex_num;
-
-		UInt64 offset = 0;
-		auto vertices = reinterpret_cast<LineVertex*>(m_line_buffer->Allocate(vertex_size, &offset));
-
-
-		for (auto& line : m_lines)
-		{
-			vertices->position = line.start;
-			vertices->color = line.color;
-			vertices++;
-
-			vertices->position = line.end;
-			vertices->color = line.color;
-			vertices++;
-		}
-
-		ctx.command_list->SetGraphicsPipeline(m_line_pipelie);
-		
-		ctx.command_list->SetGraphicsCBV(ctx.transient_buffer->GetBuffer(), ctx.current_camera_offset, 0);
-
-		ctx.command_list->SetVertexBuffer(m_line_buffer->GetBuffer(), 0);
-		ctx.command_list->Draw(static_cast<uint32_t>(vertex_num), 1, 0, 0);
-
-
-		m_lines.clear();
-	}
-
 
 }

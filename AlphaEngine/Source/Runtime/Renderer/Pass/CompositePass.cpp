@@ -15,7 +15,7 @@ namespace Alpha::Renderer
 		UInt32 scene_base;
 	};
 
-	void AddCompositePass(RenderCore* render_core, PipelineLayout* layout, RenderGraph* graph)
+	CompositeResources AddCompositePass(RenderCore* render_core, PipelineLayout* layout, RenderGraph* graph)
 	{
 		auto shader = RenderCore::Get().CreateShader("Asset/Shader/CompositeCS.hlsl", ERHIShaderType::Compute);
 
@@ -55,7 +55,7 @@ namespace Alpha::Renderer
 			{
 				1920, 1080, 1,
 				ERHIResourceDimension::Tex2D,
-				ERHIResourceBindFlags::ShaderResource | ERHIResourceBindFlags::UnorderedAccess,
+				ERHIResourceBindFlags::ShaderResource | ERHIResourceBindFlags::RenderTarget | ERHIResourceBindFlags::UnorderedAccess,
 				ERHIResourceFormat::RGBAFloat
 			}
 		);
@@ -91,5 +91,7 @@ namespace Alpha::Renderer
 				ctx.command_list->Dispatch(group_x, group_y, 1);
 			}
 		);
+
+		return CompositeResources{ lit_scene_color };
 	}
 }

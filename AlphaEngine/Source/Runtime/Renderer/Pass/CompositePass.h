@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "Core/Common.h"
+#include "../PassResources.h"
 
 namespace Alpha
 {
@@ -11,5 +12,5 @@ namespace Alpha::Renderer
 {
 	class RenderGraph;
 
-	void AddCompositePass(RenderCore* render_core, PipelineLayout* layout, RenderGraph* graph);
+	CompositeResources AddCompositePass(RenderCore* render_core, PipelineLayout* layout, RenderGraph* graph);
 }

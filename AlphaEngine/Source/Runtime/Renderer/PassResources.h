@@ -14,6 +14,8 @@ namespace Alpha::Renderer
 	struct FroxelLightingResources
 	{
 		RGTextureHandle froxel_radiance_texture;
+		RGTextureHandle froxel_scattering_texture;
+		RGTextureHandle froxel_absorption_texture;
 	};
 
 	struct VBufferResources
@@ -26,6 +28,11 @@ namespace Alpha::Renderer
 	{
 		RGTextureHandle radiance_texture;
 		RGTextureHandle transmittance_texture;
+	};
+
+	struct CompositeResources
+	{
+		RGTextureHandle result_texture;
 	};
 
 }

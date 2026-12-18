@@ -426,7 +426,7 @@
     <ClCompile Include="Source\Runtime\Renderer\LightComponent.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Runtime\Renderer\VolumeComponent.cpp">
+    <ClCompile Include="Source\Runtime\Renderer\FogVolumeComponent.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Source\Runtime\Renderer\Pass\CompositePass.cpp">
@@ -439,9 +439,6 @@
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Source\Runtime\RenderCore\CommandLayout.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="TestScene\Scene1.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Source\Runtime\Renderer\RendererDefinitions.cpp">
@@ -1133,7 +1130,7 @@
     <ClInclude Include="Source\Runtime\Renderer\LightComponent.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Runtime\Renderer\VolumeComponent.h">
+    <ClInclude Include="Source\Runtime\Renderer\FogVolumeComponent.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Source\Runtime\Renderer\Pass\CompositePass.h">
@@ -1161,9 +1158,6 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Source\Runtime\RenderCore\CommandLayout.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="TestScene\Scene1.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Components.h">
@@ -1256,5 +1250,6 @@
     <None Include="Asset\ExecuteIndirect.hlsli" />
     <None Include="Asset\Sample.hlsli" />
     <None Include="Asset\Utility.hlsli" />
+    <None Include="Asset\Shader\Geometry.hlsli" />
   </ItemGroup>
 </Project>

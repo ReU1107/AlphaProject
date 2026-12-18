@@ -112,6 +112,7 @@
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp23</LanguageStandard>
       <AdditionalIncludeDirectories>$(ProjectDir)Source\Runtime\;$(ProjectDir)Source\Core\;$(ProjectDir)Source\;$(ProjectDir)ThirdParty;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -135,6 +136,7 @@
       <LanguageStandard>stdcpp23</LanguageStandard>
       <AdditionalIncludeDirectories>$(ProjectDir)ThirdParty\;$(ProjectDir)Source\;$(ProjectDir)Source\Core\;$(ProjectDir)Source\Runtime\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -179,7 +181,7 @@
     <ClCompile Include="Source\Runtime\Renderer\Pass\OpaqueShadingPass.cpp" />
     <ClCompile Include="Source\Runtime\Renderer\RenderGraph.cpp" />
     <ClCompile Include="Source\Runtime\Renderer\RenderGraphBuilder.cpp" />
-    <ClCompile Include="Source\Runtime\Renderer\VolumeComponent.cpp" />
+    <ClCompile Include="Source\Runtime\Renderer\FogVolumeComponent.cpp" />
     <ClCompile Include="Source\Runtime\Renderer\LightComponent.cpp" />
     <ClCompile Include="Source\Runtime\Renderer\MaterialOverrideComponent.cpp" />
     <ClCompile Include="Source\Runtime\Animation\AnimationSystem.cpp" />
@@ -278,7 +280,6 @@
     <ClCompile Include="Source\Runtime\XAudio2\XAudio2SourceBus.cpp" />
     <ClCompile Include="Source\Runtime\XAudio2\XAudio2SubmixBus.cpp" />
     <ClCompile Include="Test.cpp" />
-    <ClCompile Include="TestScene\Scene1.cpp" />
     <ClCompile Include="ThirdParty\imgui\imgui.cpp" />
     <ClCompile Include="ThirdParty\imgui\imgui_demo.cpp" />
     <ClCompile Include="ThirdParty\imgui\imgui_draw.cpp" />
@@ -356,7 +357,7 @@
     <ClInclude Include="Source\Runtime\Renderer\RenderGraphBuilder.h" />
     <ClInclude Include="Source\Runtime\Renderer\RenderGraphPass.h" />
     <ClInclude Include="Source\Runtime\Renderer\RenderSettings.h" />
-    <ClInclude Include="Source\Runtime\Renderer\VolumeComponent.h" />
+    <ClInclude Include="Source\Runtime\Renderer\FogVolumeComponent.h" />
     <ClInclude Include="Source\Runtime\Renderer\LightComponent.h" />
     <ClInclude Include="Source\Runtime\Renderer\MaterialOverrideComponent.h" />
     <ClInclude Include="Source\Runtime\Renderer\Module.h" />
@@ -542,7 +543,6 @@
     <ClInclude Include="Source\Runtime\XAudio2\XAudio2MasterBus.h" />
     <ClInclude Include="Source\Runtime\XAudio2\XAudio2SourceBus.h" />
     <ClInclude Include="Source\Runtime\XAudio2\XAudio2SubmixBus.h" />
-    <ClInclude Include="TestScene\Scene1.h" />
     <ClInclude Include="ThirdParty\entt\entt.hpp" />
     <ClInclude Include="ThirdParty\imgui\imconfig.h" />
     <ClInclude Include="ThirdParty\imgui\imgui.h" />
@@ -560,6 +560,7 @@
     <None Include="Asset\Lighting.hlsli" />
     <None Include="Asset\Particle.hlsli" />
     <None Include="Asset\Resource.hlsli" />
+    <None Include="Asset\Shader\Geometry.hlsli" />
     <None Include="Asset\Utility.hlsli" />
     <None Include="packages.config" />
     <None Include="Asset\Sample.hlsli" />
