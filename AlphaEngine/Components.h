@@ -6,5 +6,5 @@
 #include "Source/Runtime/Renderer/MeshComponent.h"
 #include "Source/Runtime/Renderer/LightComponent.h"
 #include "Source/Runtime/Renderer/MaterialOverrideComponent.h"
-#include "Source/Runtime/Renderer/VolumeComponent.h"
+#include "Source/Runtime/Renderer/FogVolumeComponent.h"
 

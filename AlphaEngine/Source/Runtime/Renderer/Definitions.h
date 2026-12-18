@@ -116,23 +116,27 @@ namespace Alpha::Renderer
 		uint visible{ 1 };
 	};
 
-	struct VolumeMaterial
+	struct FogVolumeData
 	{
-		// 今後テクスチャ対応予定
-		//Texture density_texture;
+		float3 center;
+		float density;
 
-		//Texture noise_texture;
+		float3 axis_x;
+		float anisotropy;	// 散乱の方向(-1～1)
 
-		float3 min{};
-		float3 max{};
+		float3 axis_y;
+		float absorption;	// 吸収係数
 
-		float density{ 1.0f };
+		float3 axis_z;
+		float scattering;	// 散乱係数
 
-		float anisotropy{ 1.0f };
+		float3 extent;
+		float blend_weight;	// (0～1)
 
-		float absorption{ 1.0f };
+		float3 color;
+		float falloff;		// 境界からの減衰
 
-		float scattering{ 1.0f };
+		uint blend_mode;
 	};
 
 	struct LightData
@@ -264,7 +268,7 @@ namespace Alpha::Renderer
 		UInt32 override_material{};
 
 		UInt32 light{};
-		UInt32 volume{};
+		UInt32 fog_volume{};
 
 		UInt32 rt_structure{};		// TLASのSRV
 	};

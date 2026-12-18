@@ -31,7 +31,7 @@ namespace Alpha
 
         TArray<Renderer::InstanceData> m_instances{};
         TArray<Renderer::LightData> m_lights{};
-        TArray<Renderer::VolumeMaterial> m_volume_materials{};
+        TArray<Renderer::FogVolumeData> m_fog_volumes{};
         TArray<AxisAlignedBoundingBox> m_procedural_primitives{};
 
 

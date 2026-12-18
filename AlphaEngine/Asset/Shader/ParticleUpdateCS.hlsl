@@ -30,11 +30,11 @@ void main(uint3 id : SV_DispatchThreadID)
     }
 
 
-    particle.velocity *= exp(-particle.drag * delta_time);
+   // particle.velocity *= exp(-particle.drag * delta_time);
 
-   // particle.velocity += Gravity * delta_time;
+   //// particle.velocity += Gravity * delta_time;
 
-    particle.position += particle.velocity * delta_time;
+   // particle.position += particle.velocity * delta_time;
     
     
     uint write_index;

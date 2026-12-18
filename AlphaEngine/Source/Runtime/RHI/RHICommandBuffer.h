@@ -38,7 +38,7 @@ namespace Alpha
 		virtual void SetRenderTarget(RHIDescriptorHeap* rtv_heap, TFixedArray<UInt32, 8> rtv_indices, UInt32 rtv_count, RHIDescriptorHeap* dsv_heap, UInt32 dsv_index) = 0;
 
 		virtual void ClearRenderTarget(RHIDescriptorHeap* rtv_heap, UInt32 rtv_index, const Rect2D& rect, const float* clear_color) = 0;
-		virtual void ClearDepthStencil(RHIDescriptorHeap* dsv_heap, UInt32 dsv_index, const Rect2D& rect, float depth, uint8_t stencil) = 0;
+		virtual void ClearDepthStencil(RHIDescriptorHeap* dsv_heap, UInt32 dsv_index, const Rect2D& rect, float depth, UInt8 stencil) = 0;
 		
 		virtual void ClearUnorderedAccess(RHIDescriptorHeap* uav_heap, UInt32 uav_index, RHITexture* texture, const float* clear_values) = 0;
 		virtual void ClearUnorderedAccess(RHIDescriptorHeap* uav_heap, UInt32 uav_index, RHIBuffer* buffer) = 0;

@@ -2,20 +2,19 @@
 #include "Core/Common.h"
 #include "Core/Subsystem.h"
 #include "Core/Math/Frustum.h"
+#include "Core/Math/AxisAlignedBoundingBox.h"
 
 namespace Alpha
 {
 	class RenderCore;
 	class TransientBufferAllocator;
-	class Shader;
-	class PipelineLayout;
-	class GraphicsPipeline;
 
 }
 
 namespace Alpha::Renderer
 {
 	struct RenderContext;
+	class RenderGraph;
 
 	struct LineVertex
 	{
@@ -36,12 +35,11 @@ namespace Alpha::Renderer
 		TArray<DebugLine> m_lines{};
 		TUnique<TransientBufferAllocator> m_line_buffer{};
 
-		GraphicsPipeline* m_line_pipelie{};
-
 	public:
 		struct Args
 		{
 			RenderCore* render_core{ nullptr };
+			RenderGraph* graph{ nullptr };
 			uint32_t max_line_num{ 4096 };
 
 		};
@@ -53,10 +51,9 @@ namespace Alpha::Renderer
 		void DrawGizmo(const Vector3& position, const Vector3& dir, float thickness = 1.0f);
 		void DrawSphere(const Vector3& center, float radius, const Color4& color, float thickness = 1.0f);
 		void DrawBox(const Vector3& center, const Vector3& extents, const Color4& color, float thickness = 1.0f);
+		void DrawBox(const AxisAlignedBoundingBox& aabb, const Matrix4x4& world_matrix, const Color4& color, float thickness = 1.0f);
+		void DrawBox(const OrientedBoundingBox& obb, const Color4& color, float thickness = 1.0f);
 		void DrawPlane(const Plane& plane, const Color4& color, float thickness = 1.0f);
 		void DrawFrustum(const Frustum& frustum, const Color4& color, float thickness = 1.0f);
-
-		void Flush(RenderContext& ctx);
-
 	};
 }

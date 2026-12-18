@@ -111,7 +111,7 @@ namespace Alpha
 
 	void CommandList::SetRenderTargets(Texture** render_targets, UInt32 num, Texture* depth_stencil)
 	{
-		ALPHA_CHECK_FATAL(num <= 8, L"レンダーターゲットの最大数は8までです");
+		ALPHA_CHECK_FATAL(num <= 8, "レンダーターゲットの最大数は8までです");
 
 		TFixedArray<UInt32, 8> rtv_indices{};
 

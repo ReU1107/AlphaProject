@@ -14,23 +14,23 @@ namespace Alpha::Renderer
 
 	bool RenderResourceManager::Initialize(const Args& args)
 	{
-        m_vertex_position_allocator = CreatePersistentAllocator(args.render_core, sizeof(Vector3), 128_MB, EBufferPresetType::ROStructured, L"VertexPosition");
-		m_vertex_attribute_allocator= CreatePersistentAllocator(args.render_core, sizeof(UInt32), 256_MB, EBufferPresetType::ROByteAddress, L"VertexAttribute");
+        m_vertex_position_allocator = CreatePersistentAllocator(args.render_core, sizeof(Vector3), 128_MB, EBufferPresetType::ROStructured, "VertexPosition");
+		m_vertex_attribute_allocator= CreatePersistentAllocator(args.render_core, sizeof(UInt32), 256_MB, EBufferPresetType::ROByteAddress, "VertexAttribute");
 		
-        m_vertex_indices_allocator	= CreatePersistentAllocator(args.render_core, sizeof(UInt32), 64_MB, EBufferPresetType::ROStructured, L"VertexIndices");
-		m_triangle_indices_allocator= CreatePersistentAllocator(args.render_core, sizeof(UInt32), 64_MB, EBufferPresetType::ROStructured, L"TriangleIndices");
-		m_meshlet_allocator			= CreatePersistentAllocator(args.render_core, sizeof(Meshlet), 64_MB, EBufferPresetType::ROStructured, L"Meshlet");
-		m_index_allocator			= CreatePersistentAllocator(args.render_core, sizeof(UInt32), 64_MB, EBufferPresetType::ROStructured, L"Index");
+        m_vertex_indices_allocator	= CreatePersistentAllocator(args.render_core, sizeof(UInt32), 64_MB, EBufferPresetType::ROStructured, "VertexIndices");
+		m_triangle_indices_allocator= CreatePersistentAllocator(args.render_core, sizeof(UInt32), 64_MB, EBufferPresetType::ROStructured, "TriangleIndices");
+		m_meshlet_allocator			= CreatePersistentAllocator(args.render_core, sizeof(Meshlet), 64_MB, EBufferPresetType::ROStructured, "Meshlet");
+		m_index_allocator			= CreatePersistentAllocator(args.render_core, sizeof(UInt32), 64_MB, EBufferPresetType::ROStructured, "Index");
 		
-        m_mesh_allocator			= CreatePersistentAllocator(args.render_core, sizeof(MeshData), 8_MB, EBufferPresetType::ROStructured, L"Mesh");
-        m_submesh_allocator			= CreatePersistentAllocator(args.render_core, sizeof(Submesh), 8_MB, EBufferPresetType::ROStructured, L"Submesh");
+        m_mesh_allocator			= CreatePersistentAllocator(args.render_core, sizeof(MeshData), 8_MB, EBufferPresetType::ROStructured, "Mesh");
+        m_submesh_allocator			= CreatePersistentAllocator(args.render_core, sizeof(Submesh), 8_MB, EBufferPresetType::ROStructured, "Submesh");
 		
-        m_material_allocator		= CreatePersistentAllocator(args.render_core, sizeof(MaterialData), 8_MB, EBufferPresetType::ROStructured, L"Material");
+        m_material_allocator		= CreatePersistentAllocator(args.render_core, sizeof(MaterialData), 8_MB, EBufferPresetType::ROStructured, "Material");
 
-        m_material_table_allocator  = CreatePersistentAllocator(args.render_core, sizeof(UInt32), 8_MB, EBufferPresetType::ROStructured, L"MaterialTable");
+        m_material_table_allocator  = CreatePersistentAllocator(args.render_core, sizeof(UInt32), 8_MB, EBufferPresetType::ROStructured, "MaterialTable");
         
         
-        m_source_as_allocator       = CreatePersistentAllocator(args.render_core, 256, 256_MB, EBufferPresetType::RTAccelStructure, L"SourceAS");
+        m_source_as_allocator       = CreatePersistentAllocator(args.render_core, 256, 256_MB, EBufferPresetType::RTAccelStructure, "SourceAS");
 
         //m_gpu_data_transfer = std::make_unique<GPUDataTransfer>();
         //{
@@ -58,20 +58,20 @@ namespace Alpha::Renderer
         // テクスチャ
         auto white_tex = args.asset_manager->GetWhiteTexture();
         m_default_white_texture_index = RegisterTexture(white_tex);
-        ALPHA_CHECK_FATAL(m_default_white_texture_index != 0xFFFFFFFF, L"白テクスチャの登録に失敗しました。");
+        ALPHA_CHECK_FATAL(m_default_white_texture_index != 0xFFFFFFFF, "白テクスチャの登録に失敗しました。");
 
         auto normal_tex = args.asset_manager->GetNormalTexture();
         m_default_normal_texture_index = RegisterTexture(normal_tex);
-        ALPHA_CHECK_FATAL(m_default_normal_texture_index != 0xFFFFFFFF, L"法線テクスチャの登録に失敗しました。");
+        ALPHA_CHECK_FATAL(m_default_normal_texture_index != 0xFFFFFFFF, "法線テクスチャの登録に失敗しました。");
 
         auto black_tex = args.asset_manager->GetBlackTexture();
         m_default_black_texture_index = RegisterTexture(black_tex);
-        ALPHA_CHECK_FATAL(m_default_black_texture_index != 0xFFFFFFFF, L"黒テクスチャの登録に失敗しました。");
+        ALPHA_CHECK_FATAL(m_default_black_texture_index != 0xFFFFFFFF, "黒テクスチャの登録に失敗しました。");
 
         // メッシュ
         auto cube = args.asset_manager->GetCube();
         m_default_mesh_index = RegisterMesh(cube);
-        ALPHA_CHECK_FATAL(m_default_mesh_index != 0xFFFFFFFF, L"デフォルトキューブの登録に失敗しました。");
+        ALPHA_CHECK_FATAL(m_default_mesh_index != 0xFFFFFFFF, "デフォルトキューブの登録に失敗しました。");
 
 		return true;
 	}
@@ -101,9 +101,9 @@ namespace Alpha::Renderer
 			Allocation alloc{};
 			if (!m_vertex_position_allocator->AllocateByNum(num, &alloc))
 			{
-                ALPHA_LOG_WARN(L"VertexPositionのアロケートに失敗しました");
+                ALPHA_LOG_WARN("VertexPositionのアロケートに失敗しました");
                 ALPHA_LOG_INFO(
-                    L"VertexPosition: {:.2f} / {:.2f} MB",
+                    "VertexPosition: {:.2f} / {:.2f} MB",
                     BytesToMB(m_vertex_position_allocator->GetUsedSize()),
                     BytesToMB(m_vertex_position_allocator->GetCapacity()));
 			}
@@ -120,9 +120,9 @@ namespace Alpha::Renderer
 			Allocation alloc{};
 			if (!m_vertex_attribute_allocator->AllocateBySize(size, &alloc))
 			{
-                ALPHA_LOG_WARN(L"VertexAttributeのアロケートに失敗しました");
+                ALPHA_LOG_WARN("VertexAttributeのアロケートに失敗しました");
                 ALPHA_LOG_INFO(
-                    L"VertexAttribute: {:.2f} / {:.2f} MB",
+                    "VertexAttribute: {:.2f} / {:.2f} MB",
                     BytesToMB(m_vertex_attribute_allocator->GetUsedSize()),
                     BytesToMB(m_vertex_attribute_allocator->GetCapacity()));
 			}
@@ -137,9 +137,9 @@ namespace Alpha::Renderer
             Allocation alloc{};
             if (!m_index_allocator->AllocateByNum(size, &alloc))
             {
-                ALPHA_LOG_WARN(L"Indexのアロケートに失敗しました");
+                ALPHA_LOG_WARN("Indexのアロケートに失敗しました");
                 ALPHA_LOG_INFO(
-                    L"Index: {:.2f} / {:.2f} MB",
+                    "Index: {:.2f} / {:.2f} MB",
                     BytesToMB(m_index_allocator->GetUsedSize()),
                     BytesToMB(m_index_allocator->GetCapacity()));
             }
@@ -163,9 +163,9 @@ namespace Alpha::Renderer
             Allocation alloc{};
             if (!m_submesh_allocator->AllocateByNum(num, &alloc))
             {
-                ALPHA_LOG_WARN(L"SubMeshのアロケートに失敗しました");
+                ALPHA_LOG_WARN("SubMeshのアロケートに失敗しました");
                 ALPHA_LOG_INFO(
-                    L"SubMesh: {:.2f} / {:.2f} MB",
+                    "SubMesh: {:.2f} / {:.2f} MB",
                     BytesToMB(m_submesh_allocator->GetUsedSize()),
                     BytesToMB(m_submesh_allocator->GetCapacity()));
                  
@@ -323,7 +323,7 @@ namespace Alpha::Renderer
             Allocation alloc{};
             if (!m_material_table_allocator->AllocateByNum(num, &alloc))
             {
-                ALPHA_LOG_WARN(L"MaterialTableHandleのリソース化に失敗しました");
+                ALPHA_LOG_WARN("MaterialTableHandleのリソース化に失敗しました");
                 // 
             }
             RenderCore::Get().UploadBuffer(m_material_table_allocator->GetBuffer(), alloc.offset, table.material_indices, alloc.size);
@@ -342,7 +342,7 @@ namespace Alpha::Renderer
         if (m_material_palette.TryGetIndex(handle_id, &palette_index))
         {
             ALPHA_LOG_INFO(
-                L"[HIT] ID={} Palette={}",
+                "[HIT] ID={} Palette={}",
                 handle_id,
                 palette_index);
             return palette_index;
@@ -351,7 +351,7 @@ namespace Alpha::Renderer
         Material& material = m_material_palette.Allocate(handle_id, palette_index);
 
         ALPHA_LOG_INFO(
-            L"[NEW] ID={} Palette={}",
+            "[NEW] ID={} Palette={}",
             handle_id,
             palette_index);
 
@@ -429,7 +429,7 @@ namespace Alpha::Renderer
         {
 
             ALPHA_LOG_INFO(
-                L"[HIT] ID={} Palette={}",
+                "[HIT] ID={} Palette={}",
                 handle_id,
                 palette_index);
 
@@ -440,7 +440,7 @@ namespace Alpha::Renderer
 
         TextureResource& texture = m_texture_palette.Allocate(handle_id, palette_index);
         ALPHA_LOG_INFO(
-            L"[NEW] ID={} Palette={}",
+            "[NEW] ID={} Palette={}",
             handle_id,
             palette_index);
 
@@ -473,7 +473,7 @@ namespace Alpha::Renderer
 
         if (!m_mesh_palette.TryGetIndex(handle_id, &palette_index))
         {
-            ALPHA_LOG_WARN(L"");
+            ALPHA_LOG_WARN("");
         }
 
 

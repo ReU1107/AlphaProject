@@ -31,5 +31,7 @@ namespace Alpha
 
 		void CompactHierarchy();
 
+		const TArray<SceneObject*>& GetRootObjects() const { return m_root_objects; }
+
 	};
 }

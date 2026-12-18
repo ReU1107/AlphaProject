@@ -161,7 +161,7 @@ namespace Alpha
 	{
 		auto device = GetD3D12Device();
 
-		std::vector<uint8_t> stream_data;
+		std::vector<UInt8> stream_data;
 		stream_data.reserve(1024);
 
 		auto pipeline_layout = static_cast<D3D12PipelineLayout*>(desc.layout);
@@ -236,7 +236,7 @@ namespace Alpha
 			{
 				const auto& src = desc.vertex_layout.elements[i];
 				auto& dst = input_elements[i];
-				semantic_names[i] = src.semantic_name.ToUtf8();
+				semantic_names[i] = src.semantic_name;
 				dst.SemanticName = semantic_names[i].c_str();
 				dst.SemanticIndex = src.semantic_index;
 				dst.Format = ConvertDXGIFormat(src.format);
@@ -341,7 +341,7 @@ namespace Alpha
 		stream_desc.pPipelineStateSubobjectStream = stream_data.data();
 
 		HRESULT hr = device->CreatePipelineState(&stream_desc, IID_PPV_ARGS(&m_pipeline_state));
-		if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), L"グラフィックスパイプラインの作成に失敗しました"))
+		if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), "グラフィックスパイプラインの作成に失敗しました"))
 		{
 			return false;
 		}

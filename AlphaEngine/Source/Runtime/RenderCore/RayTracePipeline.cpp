@@ -63,7 +63,7 @@ namespace Alpha
         static const size_t ShaderTableSize = 64;
         static const size_t ShaderIdSize = 32; // D3D12_SHADER_IDENTIFIER_SIZE_IN_BYTES
 
-        m_shader_table_allocator = CreatePersistentAllocator(RenderCore::GetPtr(), ShaderTableSize, ShaderTableSize * shader_record_count, EBufferPresetType::ROStructured, L"ShaderTable");
+        m_shader_table_allocator = CreatePersistentAllocator(RenderCore::GetPtr(), ShaderTableSize, ShaderTableSize * shader_record_count, EBufferPresetType::ROStructured, "ShaderTable");
 
         /*
         * D3D12_RAYTRACING_SHADER_TABLE_BYTE_ALIGNMENT
@@ -83,9 +83,9 @@ namespace Alpha
             {
                 auto shader_id = m_rhi->GetShaderIdentifier(export_name);
 
-                ALPHA_CHECK_ERROR((shader_id != nullptr), L"shader_idがありませんでした");
+                ALPHA_CHECK_ERROR((shader_id != nullptr), "shader_idがありませんでした");
 
-                table->stream.insert(table->stream.end(), (const uint8_t*)shader_id, (const uint8_t*)shader_id + ShaderIdSize);
+                table->stream.insert(table->stream.end(), (const UInt8*)shader_id, (const UInt8*)shader_id + ShaderIdSize);
                 
             }
 

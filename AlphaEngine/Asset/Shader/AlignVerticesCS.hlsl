@@ -1,6 +1,8 @@
 ﻿#include "Resource.hlsli"
 
 
+
+
 // それぞれの頂点が自分の頂点を処理するようにしてみる
 
 [numthreads(64, 1, 1)]

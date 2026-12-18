@@ -18,7 +18,7 @@ namespace Alpha
 
 		ID3D12Fence1* GetNativeHandle() const { return m_fence.Get(); }
 
-		void WaitCPU(uint64_t wait_value) final;
+		void WaitCPU(UInt64 wait_value) final;
 
 	};
 

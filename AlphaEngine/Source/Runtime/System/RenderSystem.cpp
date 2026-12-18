@@ -82,6 +82,13 @@ namespace Alpha
 		
 		AddCompositePass(args.render_core, m_pipeline_layout, m_graph.get());
 
+		DebugRenderer::Args debug_args = {
+			.render_core = RenderCore::GetPtr(),
+			.graph = m_graph.get(),
+			.max_line_num = 1024 * 64,
+		};
+		DebugRenderer::Startup(debug_args);
+
 
 		GUISystem::Args gui_args = {
 			.render_core = RenderCore::GetPtr(),
@@ -90,11 +97,6 @@ namespace Alpha
 		};
 		GUISystem::Startup(gui_args);
 
-
-		//DebugRenderer::Args debug_args = {
-		//	.render_core = RenderCore::GetPtr(),
-		//};
-		//DebugRenderer::Startup(debug_args);
 
 		return true;
 	}
@@ -138,11 +140,12 @@ namespace Alpha
 		auto& maint_light = registry.get<MainLight>(main_light_entity);
 
 
-		FrameRenderContext constants = {};
+		FrameRenderConstants constants = {};
 		constants.view = camera.view_matrix;
 		constants.view_proj = MatrixMultiply(camera.view_matrix, camera.GetProjectionMatrix());
 		constants.inv_view_proj = Matrix4x4Inverse(constants.view_proj);
 		constants.camera_pos = camera_t.GetWorldMatrix()._4();
+		constants.camera_forward = Matrix4x4Forward(camera_t.GetWorldMatrix());
 		constants.camera_right = Matrix4x4Right(camera_t.GetWorldMatrix());
 		constants.camera_up = Matrix4x4Up(camera_t.GetWorldMatrix());
 		constants.debug_value = ctx.debug_value;
@@ -155,6 +158,7 @@ namespace Alpha
 
 		constants.instance_count = m_scene->GetInstanceCount();
 		constants.light_count = m_scene->GetLightCount();
+		constants.fog_volume_count = m_scene->GetFogVolumeCount();
 
 
 		{

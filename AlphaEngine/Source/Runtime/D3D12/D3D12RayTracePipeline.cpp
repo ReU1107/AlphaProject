@@ -4,11 +4,11 @@
 
 #include "RHI/Definitions.h"
 
-#include <d3dx12.h>
 #include <unordered_set>
-
+#include "Core/String/StringUtil.h"
 
 #if RHI_D3D12
+#include <d3dx12.h>
 
 
 namespace Alpha
@@ -40,7 +40,9 @@ namespace Alpha
 
             for (const String& entry_point : d3d12_shader->GetEntryPoints())
             {
-                lib->DefineExport(entry_point.c_str());
+                std::wstring wide_entry = StringUtil::ConveretToUtf16(entry_point);
+
+                lib->DefineExport(wide_entry.c_str());
             }
 
         }
@@ -50,19 +52,33 @@ namespace Alpha
         {
 
             auto hg = state_object_desc.CreateSubobject<CD3DX12_HIT_GROUP_SUBOBJECT>();
-            hg->SetHitGroupExport(hit_group.name.c_str());
+            std::wstring hit_group_name = StringUtil::ConveretToUtf16(hit_group.name);
+
+            hg->SetHitGroupExport(hit_group_name.c_str());
             hg->SetHitGroupType(hit_group.type == ERHIHitGroupType::Triangles
                 ? D3D12_HIT_GROUP_TYPE_TRIANGLES
                 : D3D12_HIT_GROUP_TYPE_PROCEDURAL_PRIMITIVE);
 
-            if (!hit_group.any_hit_entry_name.IsEmpty())
-                hg->SetAnyHitShaderImport(hit_group.any_hit_entry_name.c_str());
+            if (!hit_group.any_hit_entry_name.empty())
+            {
+                std::wstring any_hit_entry_name = StringUtil::ConveretToUtf16(hit_group.any_hit_entry_name);
 
-            if (!hit_group.closest_hit_entry_name.IsEmpty())
-                hg->SetClosestHitShaderImport(hit_group.closest_hit_entry_name.c_str());
+                hg->SetAnyHitShaderImport(any_hit_entry_name.c_str());
+            }
 
-            if (!hit_group.intersection_entry_name.IsEmpty())
-                hg->SetIntersectionShaderImport(hit_group.intersection_entry_name.c_str());
+            if (!hit_group.closest_hit_entry_name.empty())
+            {
+                std::wstring closest_hit_entry_name = StringUtil::ConveretToUtf16(hit_group.closest_hit_entry_name);
+
+                hg->SetClosestHitShaderImport(closest_hit_entry_name.c_str());
+            }
+
+            if (!hit_group.intersection_entry_name.empty())
+            {
+                std::wstring intersection_entry_name = StringUtil::ConveretToUtf16(hit_group.intersection_entry_name);
+
+                hg->SetIntersectionShaderImport(intersection_entry_name.c_str());
+            }
         }
 
         // Shader Config（Payload/Attributeサイズ）
@@ -82,12 +98,12 @@ namespace Alpha
 
 
         HRESULT hr = device->CreateStateObject(state_object_desc, IID_PPV_ARGS(&m_state_object));
-        if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), L"レイトレーシングパイプラインの作成に失敗しました"))
+        if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), "レイトレーシングパイプラインの作成に失敗しました"))
         {
             return false;
         }
         hr = m_state_object->QueryInterface(IID_PPV_ARGS(&m_state_object_props));
-        if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), L"レイトレーシングパイプラインの作成に失敗しました"))
+        if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), "レイトレーシングパイプラインの作成に失敗しました"))
         {
             return false;
         }
@@ -98,7 +114,9 @@ namespace Alpha
 
     void* D3D12RayTracePipeline::GetShaderIdentifier(const StringView export_nmae) const
     {
-        return m_state_object_props->GetShaderIdentifier(export_nmae.c_str());
+        std::wstring wide_name = StringUtil::ConveretToUtf16(export_nmae);
+
+        return m_state_object_props->GetShaderIdentifier(wide_name.c_str());
     }
 }
 #endif

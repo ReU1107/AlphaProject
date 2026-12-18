@@ -1,4 +1,5 @@
 ﻿#include "Win32Window.h"
+#include "String/StringUtil.h"
 
 #if _WIN32
 #include <windowsx.h>
@@ -50,11 +51,14 @@ namespace Alpha
         int pos_x = (screen_width - window_width) / 2;
         int pos_y = (screen_height - window_height) / 2;
 
+        std::wstring wide_name = StringUtil::ConveretToUtf16(title);
+
+
         // ウィンドウ作成
         m_hwnd = CreateWindowEx(
             WS_EX_ACCEPTFILES,
             L"Alpha_WindowClass",
-            title.c_str(),
+            wide_name.c_str(),
             WS_OVERLAPPEDWINDOW,
             pos_x, pos_y,
             window_width, window_height,
@@ -101,7 +105,7 @@ namespace Alpha
     void Win32Window::SetTitle(const String& title) 
     {
         if (m_hwnd)             
-            SetWindowText(m_hwnd, title.c_str());
+            SetWindowText(m_hwnd, StringUtil::ConveretToUtf16(title).c_str());
 
     }
 
@@ -149,23 +153,7 @@ namespace Alpha
             PostQuitMessage(0);
             return 0;
         case WM_DROPFILES: {
-            HDROP hDrop = (HDROP)wParam;
-            UInt32 count = DragQueryFile(hDrop, 0xFFFFFFFF, nullptr, 0);
 
-            std::vector<String> files;
-            for (UInt32 i = 0; i < count; ++i)
-            {
-                wchar_t buffer[512];
-                DragQueryFile(hDrop, i, buffer, 512);
-                files.push_back(String(buffer));
-            }
-
-            if (s_instance && s_instance->m_drop_files_callback)
-            {
-                s_instance->m_drop_files_callback(files);
-            }
-
-            DragAcceptFiles(hWnd, TRUE);
             return 0;
         }
         case WM_SIZE:

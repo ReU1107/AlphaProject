@@ -13,9 +13,10 @@ namespace Alpha
     class ShaderCache
     {
     private:
-        TSlotPalette<TUnique<Shader>> m_shader_palette{};
+        TSlotPalette<TUnique<Shader>> m_shader_palette;
 
     public:
+        ShaderCache();
         ~ShaderCache();
 
         struct Args

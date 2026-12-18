@@ -3,6 +3,7 @@
 #include "RHI/Definitions.h"
 
 #include "Core/Assertion.h"
+#include "Core/String/StringUtil.h"
 
 #pragma comment(lib, "dxcompiler.lib")
 
@@ -37,21 +38,27 @@ namespace
 		IDxcUtils* utils = nullptr;
 		IDxcBlobEncoding* source_blob = nullptr;
 		
-		wchar_t exePath[MAX_PATH];
-		GetModuleFileNameW(NULL, exePath, MAX_PATH);
-		std::wstring dir = exePath;
+		std::wstring wide_file_path = Alpha::StringUtil::ConveretToUtf16(desc.file_directory);
+
+		wchar_t exe_path[MAX_PATH];
+		GetModuleFileNameW(NULL, exe_path, MAX_PATH);
+		std::wstring dir = exe_path;
 		dir = dir.substr(0, dir.find_last_of(L"\\/"));
 
-		std::wstring dllPath = dir + L"\\dxcompiler.dll";
+		std::wstring dll_path = dir + L"\\dxcompiler.dll";
 
-		HMODULE hDxc = LoadLibraryExW(dllPath.c_str(), NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
-		if (!hDxc) {
-			ALPHA_LOG_ERROR(L"DLL not found at: {}", dllPath.c_str());
+		HMODULE hDxc = LoadLibraryExW(dll_path.c_str(), NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
+		if (!hDxc) 
+		{
+			auto utf8 = std::filesystem::path(dll_path).u8string();
+
+			Alpha::String path_utf8(utf8.begin(), utf8.end());
+
+			ALPHA_LOG_ERROR("DLL not found at: {}", path_utf8);
 			return false;
 		}
 
-		DxcCreateInstanceProc pDxcCreateInstance =
-			(DxcCreateInstanceProc)GetProcAddress(hDxc, "DxcCreateInstance");
+		DxcCreateInstanceProc pDxcCreateInstance = (DxcCreateInstanceProc)GetProcAddress(hDxc, "DxcCreateInstance");
 
 
 		hr = pDxcCreateInstance(CLSID_DxcCompiler, IID_PPV_ARGS(&compiler));
@@ -70,18 +77,18 @@ namespace
 		utils->CreateDefaultIncludeHandler(&include_handler);
 
 
-		hr = library->CreateBlobFromFile(desc.file_directory.c_str(), nullptr, &source_blob);
+		hr = library->CreateBlobFromFile(wide_file_path.c_str(), nullptr, &source_blob);
 		if (FAILED(hr))
 			return false;
 
 		std::vector<LPCWSTR> arguments = {};
-		arguments.push_back(desc.file_directory.c_str());					// シェーダーファイル
+		arguments.push_back(wide_file_path.c_str());					// シェーダーファイル
 
 		// ライブラリ以外はエントリーポイントを指定するし必ず1つ
 		if (desc.type != Alpha::ERHIShaderType::Library)
 		{
 			arguments.push_back(L"-E");
-			arguments.push_back(desc.entry_points[0].c_str());				// エントリーポイント
+			arguments.push_back(L"main");				// エントリーポイント
 		}
 
 		std::wstring target = GetShaderTarget(desc.type);
@@ -123,30 +130,26 @@ namespace
 		hr = compiler->Compile(&source_buffer, arguments.data(), (UINT32)arguments.size(), include_handler, IID_PPV_ARGS(&result));
 		HRESULT hr_status;
 		result->GetStatus(&hr_status);
-		if (FAILED(hr_status)) {
-			// コンパイルエラーがある場合、エラーメッセージを取得して出力
+		if (FAILED(hr_status)) 
+		{
 			IDxcBlobUtf8* error_blob = nullptr;
 			result->GetOutput(DXC_OUT_ERRORS, IID_PPV_ARGS(&error_blob), nullptr);
-			if (error_blob && error_blob->GetStringLength() > 0) 
+			if (error_blob)
 			{
-				const char* utf8Str = error_blob->GetStringPointer();
-				int utf8Len = static_cast<int>(error_blob->GetStringLength());
+				if (error_blob->GetStringLength() > 0)
+				{
+					std::string_view error_message(
+						error_blob->GetStringPointer(),
+						error_blob->GetStringLength()
+					);
 
-				int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8Str, utf8Len, nullptr, 0);
-
-				std::wstring wErrorMsg;
-				if (wlen > 0) {
-					wErrorMsg.resize(wlen);
-					MultiByteToWideChar(CP_UTF8, 0, utf8Str, utf8Len, &wErrorMsg[0], wlen);
+					ALPHA_LOG_ERROR(
+						"Shader Compile Error:\n{}",
+						error_message
+					);
 				}
 
-				ALPHA_LOG_ERROR(L"Shader Compile Error:\n{}", wErrorMsg.c_str());
-
 				error_blob->Release();
-
-				// 日本語が含まれるとエラーになる
-				//ALPHA_LOG_ERROR(L"Shader Compile Error:\n{}", Alpha::Text(error_blob->GetStringPointer()).c_str());
-				//error_blob->Release();
 			}
 			return false;
 		}

@@ -33,14 +33,14 @@ namespace Alpha
 	requires IsAHIObject<AHIObject, AHIDesc>
 	TUnique<AHIObject> CreateAHIObject(AHIDevice* device_, const AHIDesc& desc_)
 	{
-		if (ALPHA_CHECK_FATAL(device_, L"CreateAHIObject: デバイスが有効ではありません"))
+		if (ALPHA_CHECK_FATAL(device_, "CreateAHIObject: デバイスが有効ではありません"))
 			return nullptr;
 
 		auto object = std::make_unique<AHIObject>(device_);
 		if (object->Initialize(desc_) != true)
 		{
 			// Initializeの内部でログはあるけど一応ね
-			//ALPHA_LOG_ERROR(L"AHIリソースの生成に失敗しました: {}", Text(typeid(AHIObject).name()));
+			//ALPHA_LOG_ERROR("AHIリソースの生成に失敗しました: {}", Text(typeid(AHIObject).name()));
 			object.reset();
 			return nullptr;
 		}

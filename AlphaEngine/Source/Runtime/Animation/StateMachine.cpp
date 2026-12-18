@@ -133,9 +133,9 @@ namespace Alpha::Animation
 
 	void StateMachine::Accept(IVisitor* visitor)
 	{
-		if (visitor->BeginTreeNode(L"StateMachine"))
+		if (visitor->BeginTreeNode("StateMachine"))
 		{
-			visitor->Text(std::format(L"States Count: {}", m_sub_states.size()).c_str());
+			visitor->Text(std::format("States Count: {}", m_sub_states.size()).c_str());
 
 			for (const auto& state : m_sub_states)
 			{

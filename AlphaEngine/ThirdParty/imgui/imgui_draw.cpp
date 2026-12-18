@@ -1,4 +1,4 @@
-// dear imgui, v1.92.9b
+﻿// dear imgui, v1.92.9b
 // (drawing and font code)
 
 /*

@@ -94,7 +94,7 @@ namespace Alpha::Animation
 
 	void LeafNode::Accept(IVisitor* visitor)
 	{
-		if (visitor->BeginTreeNode(L"LeafNode"))
+		if (visitor->BeginTreeNode("LeafNode"))
 		{
 			if (m_clip_instance)
 				m_clip_instance->Accept(visitor);

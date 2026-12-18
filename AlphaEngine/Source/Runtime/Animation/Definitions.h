@@ -37,7 +37,14 @@ namespace Alpha::Animation
 
 		void Set(StringView name, float value)
 		{
-			parameter_set[name] = value;
+			const auto& found = parameter_set.find(name);
+			if (found != parameter_set.end())
+			{
+				found->second = value;
+				return;
+			}
+
+			parameter_set.emplace(String(name), value);
 		}
 
 		float Get(StringView name) const

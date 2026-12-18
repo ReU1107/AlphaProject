@@ -20,7 +20,7 @@ namespace Alpha
 		struct Args
 		{
 			RenderHardwareInterface* rhi{ nullptr };
-			const wchar_t* file_path{ nullptr };
+			StringView file_path;
 			TArray<String> entry_points{};
 
 			ERHIShaderType type{ ERHIShaderType::Vertex };

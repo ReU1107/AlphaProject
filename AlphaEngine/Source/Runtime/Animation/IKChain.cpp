@@ -10,13 +10,13 @@ namespace Alpha::Animation
 
 		if (visitor->BeginTreeNode(joint->GetName()))
 		{
-			String a = L"EndPoint : ";
+			String a = "EndPoint : ";
 			visitor->Text(a + m_skeleton->GetJoint(m_effector_index)->GetName());
 			for (auto& link : m_links)
 			{
-				String tmp = L"Link : ";
+				String tmp = "Link : ";
 				visitor->Text(tmp + m_skeleton->GetJoint(link.index)->GetName());
-				tmp = L"Next : ";
+				tmp = "Next : ";
 				visitor->Text(tmp + m_skeleton->GetJoint(link.next_index)->GetName());
 
 			}

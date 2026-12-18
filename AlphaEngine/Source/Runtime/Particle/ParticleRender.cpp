@@ -27,9 +27,9 @@ namespace Alpha::Particle
 			}
 		);
 
-		auto prerender_cs = render_core->CreateShader(L"Asset/Shader/ParticlePrerenderCS.hlsl", ERHIShaderType::Compute);
+		auto prerender_cs = render_core->CreateShader("Asset/Shader/ParticlePrerenderCS.hlsl", ERHIShaderType::Compute);
 
-		auto particle_command = graph->CreateBuffer(L"ParticleRenderCommand",
+		auto particle_command = graph->CreateBuffer("ParticleRenderCommand",
 			{
 				sizeof(DispatchMeshArgs), sizeof(DispatchMeshArgs), EBufferPresetType::RWStructured
 			}
@@ -42,7 +42,7 @@ namespace Alpha::Particle
 			}
 		);
 
-		graph->AddPass(L"ParticlePrerender",
+		graph->AddPass("ParticlePrerender",
 			[=](RenderGraphBuilder& builder)
 			{
 				builder.WriteBuffer(particle_command, ERHIResourceState::UnorderedAccess);
@@ -65,9 +65,9 @@ namespace Alpha::Particle
 			}
 		);
 
-		auto sprite_ms = render_core->CreateShader(L"Asset/Shader/ParticleSpriteMS.hlsl", ERHIShaderType::Mesh);
+		auto sprite_ms = render_core->CreateShader("Asset/Shader/ParticleSpriteMS.hlsl", ERHIShaderType::Mesh);
 
-		auto sprite_ps = render_core->CreateShader(L"Asset/Shader/ParticleSpritePS.hlsl", ERHIShaderType::Pixel);
+		auto sprite_ps = render_core->CreateShader("Asset/Shader/ParticleSpritePS.hlsl", ERHIShaderType::Pixel);
 
 		auto sprite_pipeline = render_core->CreateGraphicsPipeline(
 			{
@@ -93,7 +93,7 @@ namespace Alpha::Particle
 		);
 
 
-		auto scene_color = graph->CreateTexture(L"SceneColor",
+		auto scene_color = graph->CreateTexture("SceneColor",
 			{
 				1920, 1080, 1,
 				ERHIResourceDimension::Tex2D,
@@ -101,7 +101,7 @@ namespace Alpha::Particle
 				ERHIResourceFormat::RGBAFloat
 			}
 		);
-		auto depth = graph->CreateTexture(L"Depth",
+		auto depth = graph->CreateTexture("Depth",
 			{
 				1920, 1080, 1,
 				ERHIResourceDimension::Tex2D,
@@ -110,7 +110,7 @@ namespace Alpha::Particle
 			}
 		);
 
-		graph->AddPass(L"ParticleSpriteRender",
+		graph->AddPass("ParticleSpriteRender",
 			[=](RenderGraphBuilder& builder)
 			{
 				builder.ReadBuffer(particle_command, ERHIResourceState::IndirectArgument);

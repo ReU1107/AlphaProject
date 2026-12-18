@@ -1,4 +1,5 @@
 ﻿#include "Resource.hlsli"
+#include "Geometry.hlsli"
 
 struct PassConstants
 {
@@ -40,6 +41,29 @@ bool IntersectAABBSphere(float3 aabb_min, float3 aabb_max, float3 center, float 
     float distance_sq = dot(d, d);
     
     return distance_sq <= (radius * radius);
+}
+
+Frustum CreateFrustum(float3 near_top_left, float3 near_top_right, float3 near_bottom_left, float3 near_bottom_right, float3 camera_pos, float3 camera_dir, float near, float far)
+{
+    Frustum result;
+    float3 dir_top_left = normalize(near_top_left - camera_pos);
+    float3 dir_top_right = normalize(near_top_right - camera_pos);
+    float3 dir_bottom_left = normalize(near_bottom_left - camera_pos);
+    float3 dir_bottom_right = normalize(near_bottom_right - camera_pos);
+    
+    // left,right
+    result.planes[0] = CreatePlane(camera_pos, dir_top_left, dir_bottom_left);
+    result.planes[1] = CreatePlane(camera_pos, dir_bottom_right, dir_top_right);
+    
+    // top,bottom
+    result.planes[2] = CreatePlane(camera_pos, dir_top_right, dir_top_left);
+    result.planes[3] = CreatePlane(camera_pos, dir_bottom_left, dir_bottom_right);
+
+    // near,far
+    result.planes[4] = CreatePlane(camera_pos + camera_dir * near, camera_dir);
+    result.planes[5] = CreatePlane(camera_pos + camera_dir * far, -camera_dir);
+    
+    return result;
 }
 
 // とりあえずクラスターごとの最大数を

@@ -8,7 +8,7 @@ namespace Alpha
 /*
 * Workgraphテストコード
 *
-    auto shader = RenderCore::Get().CreateShader(L"Asset/Shader/TestWork.hlsl", ERHIShaderType::Library);
+    auto shader = RenderCore::Get().CreateShader("Asset/Shader/TestWork.hlsl", ERHIShaderType::Library);
     auto s = static_cast<D3D12Shader*>(shader->GetRHI());
 
     auto layout = RenderCore::Get().CreatePipelineLayout(
@@ -36,7 +36,7 @@ namespace Alpha
 
     // --- Subobject 1: Work Graph ---
     D3D12_WORK_GRAPH_DESC workGraphDesc = {};
-    workGraphDesc.ProgramName = L"MyParentNode";
+    workGraphDesc.ProgramName = "MyParentNode";
     workGraphDesc.Flags = D3D12_WORK_GRAPH_FLAG_INCLUDE_ALL_AVAILABLE_NODES;
 
     subobjects[1].Type = D3D12_STATE_SUBOBJECT_TYPE_WORK_GRAPH;
@@ -94,7 +94,7 @@ namespace Alpha
 
     D3D12_SET_PROGRAM_DESC setProgram = {};
     setProgram.Type = D3D12_PROGRAM_TYPE_WORK_GRAPH;
-    setProgram.WorkGraph.ProgramIdentifier = pStateObjectProps->GetProgramIdentifier(L"MyParentNode");
+    setProgram.WorkGraph.ProgramIdentifier = pStateObjectProps->GetProgramIdentifier("MyParentNode");
     setProgram.WorkGraph.BackingMemory = { backing->GetRHI()->GetGPUAddress(), backing->GetSize()};
     setProgram.WorkGraph.Flags = D3D12_SET_WORK_GRAPH_FLAG_INITIALIZE;
 
@@ -107,7 +107,7 @@ namespace Alpha
     };
     MyData inputData = { 42 }; // 初期値
 
-    D3D12_NODE_ID entryNodeID = { L"MyParentNode", 0 };
+    D3D12_NODE_ID entryNodeID = { "MyParentNode", 0 };
     UINT entryIndex = pWorkGraphProps->GetEntrypointIndex(0, entryNodeID);
 
     D3D12_DISPATCH_GRAPH_DESC dispatchDesc = {};
@@ -164,7 +164,7 @@ struct RHIGraphicsStateDesc
 // 将来的にはmeshshaderとかpixelshaderのくくりを外して汎用的にする
 struct RHIWorkGraphProgramDesc
 {
-    String name{ L"Draw" };
+    String name{ "Draw" };
     RHIShader* mesh_shader{ nullptr };
     RHIShader* pixel_shader{ nullptr };
 // boolとかで使用するステート情報を加算していくイメージ
@@ -172,7 +172,7 @@ struct RHIWorkGraphProgramDesc
 
 struct RHIDynamicPipelineDesc
 {
-    String graph_name{ L"WorkGraph" };
+    String graph_name{ "WorkGraph" };
 
     RHIPipelineLayout* layout{ nullptr };
 
@@ -266,7 +266,7 @@ void InitializeWorkGraph(ID3D12Device9* device, RHIDynamicPipelineDesc& desc)
     }
 
     auto work_graph_subobject = state_object_desc.CreateSubobject<CD3DX12_WORK_GRAPH_SUBOBJECT>();
-    work_graph_subobject->SetProgramName(L"MyWorkGraphProgram");
+    work_graph_subobject->SetProgramName("MyWorkGraphProgram");
     work_graph_subobject->IncludeAllAvailableNodes();
 
 
@@ -280,7 +280,7 @@ void InitializeWorkGraph(ID3D12Device9* device, RHIDynamicPipelineDesc& desc)
     g_pWorkGraphStateObject.As(&g_pWorkGraphProps);
 
     // グラフのインデックスを取得
-    UINT programIndex = g_pWorkGraphProps->GetWorkGraphIndex(L"MyWorkGraph");
+    UINT programIndex = g_pWorkGraphProps->GetWorkGraphIndex("MyWorkGraph");
 
     // GPUが内部でレコードをバケツリレーするのに必要な「作業用メモリ（バッキングメモリ）」のサイズを見積もる
     D3D12_WORK_GRAPH_MEMORY_REQUIREMENTS memReqs = {};

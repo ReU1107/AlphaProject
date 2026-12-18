@@ -30,15 +30,10 @@ namespace Alpha::Renderer
         TUnique<TransientBufferAllocator> m_override_material_allocator{ nullptr };
 
         TUnique<TransientBufferAllocator> m_light_allocator{ nullptr };
-        TUnique<TransientBufferAllocator> m_volume_allocator{ nullptr };
+        TUnique<TransientBufferAllocator> m_fog_volume_allocator{ nullptr };
         TUnique<TransientBufferAllocator> m_procedural_primitive_allocator{ nullptr };
 
         TUnique<TransientBufferAllocator> m_matrix_palette_allocator{ nullptr };
-
-
-        UInt32 m_instance_count{ 0 };
-        UInt32 m_light_count{ 0 };
-        UInt32 m_volume_count{ 0 };
 
     public:
 
@@ -58,7 +53,7 @@ namespace Alpha::Renderer
 
         void WriteLights(const LightData* data, UInt32 count);
 
-        void WriteVolumes(const VolumeMaterial* data, UInt32 count);
+        void WriteFogVolumes(const FogVolumeData* data, UInt32 count);
 
         void WriteProceduralPrimitives(const AxisAlignedBoundingBox* data, UInt32 count);
 
@@ -75,9 +70,9 @@ namespace Alpha::Renderer
         TransientBufferAllocator* GetMatrixPaletteAllocator();
 
 
-        UInt32 GetInstanceCount() const { return m_instance_count; }
-        UInt32 GetLightCount() const { return m_light_count; }
-        UInt32 GetVolumeCount() const { return m_volume_count; }
+        UInt32 GetInstanceCount() const;
+        UInt32 GetLightCount() const;
+        UInt32 GetFogVolumeCount() const;
 
 		TArray<AllocatorStats> GetAllocatorStats() const;
 

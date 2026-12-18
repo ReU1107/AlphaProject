@@ -18,7 +18,7 @@ namespace Alpha
 
 		for (UInt32 i = 0; i < args.count; ++i)
 		{
-			m_command_lists[i] = args.render_core->CreateCommandList(L"CommandListPool::Direct", args.type);
+			m_command_lists[i] = args.render_core->CreateCommandList("CommandListPool::Direct", args.type);
 		}
 	}
 
@@ -31,7 +31,7 @@ namespace Alpha
 	{
 		const size_t index = m_active_command_lists.size();
 
-		if (ALPHA_CHECK_ERROR(index < m_command_lists.size(), L"CommandListPoolのサイズが足りません"))
+		if (ALPHA_CHECK_ERROR(index < m_command_lists.size(), "CommandListPoolのサイズが足りません"))
 			return nullptr;
 
 		CommandList* list = m_command_lists[index].get();

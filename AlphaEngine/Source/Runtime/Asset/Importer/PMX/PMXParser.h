@@ -7,7 +7,7 @@
 namespace Alpha
 {
 	// エンコード方式
-	enum class PMXEncoding : uint8_t
+	enum class PMXEncoding : UInt8
 	{
 		UTF16 = 0,
 		UTF8 = 1

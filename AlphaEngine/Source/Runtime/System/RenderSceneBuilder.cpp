@@ -28,8 +28,8 @@ namespace Alpha
         m_render_core = args.render_core;
 
         m_instances.reserve(10000);
-        m_lights.reserve(100);
-        m_volume_materials.reserve(100);
+        m_lights.reserve(150);
+        m_fog_volumes.reserve(100);
         m_procedural_primitives.reserve(1000);
 
         m_vertex_compute_pass = std::make_unique<VertexComputePass>();
@@ -52,7 +52,7 @@ namespace Alpha
     {
         m_instances.clear();
         m_lights.clear();
-        m_volume_materials.clear();
+        m_fog_volumes.clear();
         m_procedural_primitives.clear();
 
         const Frustum frustum = CreateFrustum(ctx.inv_view_proj, 1.0f, 0.0f);
@@ -73,9 +73,9 @@ namespace Alpha
             render_scene.WriteLights(m_lights.data(), static_cast<UInt32>(m_lights.size()));
         }
 
-        if (!m_volume_materials.empty())
+        if (!m_fog_volumes.empty())
         {
-            render_scene.WriteVolumes(m_volume_materials.data(), static_cast<UInt32>(m_volume_materials.size()));
+            render_scene.WriteFogVolumes(m_fog_volumes.data(), static_cast<UInt32>(m_fog_volumes.size()));
         }
 
         if (!m_procedural_primitives.empty())
@@ -85,7 +85,7 @@ namespace Alpha
 
 
         {
-            auto handle = ctx.profiler->Begin(L"VertexComputePass", ctx.command_list);
+            auto handle = ctx.profiler->Begin("VertexComputePass", ctx.command_list);
 
             m_vertex_compute_pass->Execute(ctx, render_scene.GetDynamicVertexAllocator()->GetBuffer(), vertex_count);
 
@@ -93,7 +93,7 @@ namespace Alpha
         }
 
         {
-            auto handle = ctx.profiler->Begin(L"BuildAccelerationStructures", ctx.command_list);
+            auto handle = ctx.profiler->Begin("BuildAccelerationStructures", ctx.command_list);
 
             BuildAccelerationStructures(ctx, render_scene);
 
@@ -275,22 +275,24 @@ namespace Alpha
             light.radius = light_com.GetRadius();
             light.color = light_com.GetColor();
             light.intensity = light_com.GetIntensity();
-            light.type = light_com.type;
 
-            if (light_com.type == 2)
+            if (light_com.type == ELightType::Directional)
             {
                 // Directional
                 light.direction = Matrix4x4Forward(world_matrix);
+                light.type = 2;
             }
-            else if (light_com.type == 1)
+            else if (light_com.type == ELightType::Spot)
             {
                 // Spot
                 light.direction = Matrix4x4Forward(world_matrix);
+                light.type = 1;
             }
             else
             {
                 // Point
                 light.direction = float3(0.0f, 0.0f, 0.0f);
+                light.type = 0;
             }
             light.inner_cone = light_com.GetInnerCone();
             light.outer_cone = light_com.GetOuterCone();
@@ -304,37 +306,49 @@ namespace Alpha
         }
     }
 
-    void RenderSceneBuilder::BuildVolumes( entt::registry& registry, const Frustum& frustum,  RenderScene& render_scene)
+    OrientedBoundingBox CreateOBBFromAABB(AxisAlignedBoundingBox& aabb, float4x4 world_matrix)
     {
-		auto view = registry.view<VolumeComponent, TransformComponent>();
+        OrientedBoundingBox obb;
+        obb.center = Vector3TransformCoord(aabb.GetCenter(), world_matrix);
+        obb.axis_x = Matrix4x4Right(world_matrix);
+        obb.axis_y = Matrix4x4Up(world_matrix);
+        obb.axis_z = Matrix4x4Forward(world_matrix);
+        obb.extent = aabb.GetExtents();
+
+        return obb;
+    }
+
+    void RenderSceneBuilder::BuildVolumes(entt::registry& registry, const Frustum& frustum, RenderScene& render_scene)
+    {
+		auto view = registry.view<FogVolumeComponent, TransformComponent>();
 
         for (auto [entity, volume_com, transform] : view.each())
         {
             AxisAlignedBoundingBox aabb = volume_com.GetAABB();
 
-            aabb = TransformAABB(aabb, transform.GetLocalMatrix());
+            OrientedBoundingBox obb = CreateOBBFromAABB(aabb, transform.GetWorldMatrix());
 
+            DebugRenderer::Get().DrawBox(obb, Color4::Red, 2.0f);
 
-            if (!Intersect( frustum, aabb))
-            {
-                continue;
-            }
+            FogVolumeData volume{};
+            volume.center = obb.center;
+            volume.axis_x = obb.axis_x;
+            volume.axis_y = obb.axis_y;
+            volume.axis_z = obb.axis_z;
+            volume.extent = obb.extent;
 
+            volume.color = volume_com.GetColor();
+            volume.density = volume_com.GetDensity();
+            volume.anisotropy = volume_com.GetAnisotropy();
+            volume.absorption = volume_com.GetAbsorption();
+            volume.scattering = volume_com.GetScattering();
 
-            VolumeMaterial material{};
+            volume.blend_weight = volume_com.GetBlendWeight();
+            volume.falloff = volume_com.GetFalloff();
+            volume.blend_mode = static_cast<UInt32>(volume_com.GetBlendMode());
 
-            material.min = aabb.min;
+            m_fog_volumes.push_back(volume);
 
-            material.max = aabb.max;
-
-            material.density = volume_com.GetDensity();
-
-
-            m_volume_materials.push_back(  material);
-
-
-            // 将来Procedural BLASを戻すなら使う
-            m_procedural_primitives.push_back(aabb);
         }
 
     }
@@ -348,7 +362,7 @@ namespace Alpha
 
 
         RHIBuildTLASDesc desc{};
-        desc.instance_count = render_scene.GetTLASInstanceAllocator()->GetAllocateCount();
+        desc.instance_count = render_scene.GetTLASInstanceAllocator()->GetUsedSize() / sizeof(ASInstanceData);
         desc.instance_desc_buffer = render_scene.GetTLASInstanceAllocator()->GetBuffer()->GetRHI();
         desc.result_as_buffer = render_scene.GetTLASAllocator()->GetBuffer()->GetRHI();
         desc.scratch_as_buffer = render_scene.GetTLASScratchAllocator()->GetBuffer()->GetRHI();

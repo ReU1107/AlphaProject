@@ -30,7 +30,7 @@ namespace Alpha
 		String file_path(desc.file_directory);
 		std::fstream file(file_path.c_str(), std::ios::in | std::ios::binary);
 		if (!file.good()) abort();
-		std::vector< std::uint8_t > code;
+		std::vector< std::UInt8 > code;
 		code.assign(
 			std::istreambuf_iterator< char >(file),
 			std::istreambuf_iterator< char >()

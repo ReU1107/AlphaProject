@@ -42,7 +42,7 @@ namespace Alpha
 		
 		auto hr = device->CreateQueryHeap(&heap_desc, IID_PPV_ARGS(&m_heap));
 		
-		if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), L"の作成に失敗しました"))
+		if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), "の作成に失敗しました"))
 		{
 			return false;
 		}

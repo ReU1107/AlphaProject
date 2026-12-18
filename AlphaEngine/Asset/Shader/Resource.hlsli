@@ -101,15 +101,27 @@ struct LightData
 
 };
 
-struct VolumeData
+struct FogVolumeData
 {
-    float3 min;
-    float3 max;
-    
+    float3 center;
     float density;
+
+    float3 axis_x;
     float anisotropy;
+
+    float3 axis_y;
     float absorption;
+
+    float3 axis_z;
     float scattering;
+
+    float3 extent;
+    float blend_weight;
+
+    float3 color;
+    float falloff;
+
+    uint blend_mode;
 };
 
 struct Cluster
@@ -144,7 +156,7 @@ struct RenderBufferIndices
     uint override_material;
     
     uint light;
-    uint volume;
+    uint fog_volume;
     
     uint rt_structure;
 };
@@ -162,7 +174,10 @@ struct FrameRenderConstants
     
     float3 camera_right;
     uint light_count;
+    float3 camera_forward;
     uint main_light;
+    uint fog_volume_count;
+
     uint debug_value;
 };
 
@@ -227,6 +242,10 @@ static const uint SAMPLER_PRESET_SHADOW = 24;
 static const uint LIGHT_POINT = 0;
 static const uint LIGHT_SPOT = 1;
 static const uint LIGHT_DIRECTIONAL = 2;
+
+static const uint FOG_VOLUME_BLEND_MODE_ADD = 0;
+static const uint FOG_VOLUME_BLEND_MODE_SUBTRACT = 1;
+static const uint FOG_VOLUME_BLEND_MODE_OVERRIDE = 2;
 
 ConstantBuffer<RenderBufferIndices> render_buffers : register(b0);
 ConstantBuffer<FrameRenderConstants> render_frame : register(b1);

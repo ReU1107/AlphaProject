@@ -17,9 +17,9 @@ namespace
 {
 	using namespace Alpha;
 
-	uint8_t GetIndexSize(const PMXHeader& header, PMXIndexType type)
+	UInt8 GetIndexSize(const PMXHeader& header, PMXIndexType type)
 	{
-		return header.indexSizeTable[(uint8_t)type];
+		return header.indexSizeTable[(UInt8)type];
 	}
 
 	// pmxの単位は1=8cmだから
@@ -94,7 +94,7 @@ namespace Alpha
 
 		for (const auto& [i, pmx] : m_indices | std::views::enumerate)
 		{
-			uint64_t index = i * 3;
+			UInt64 index = i * 3;
 			indices[index] = pmx.index[0];
 			indices[index + 1] = pmx.index[1];
 			indices[index + 2] = pmx.index[2];
@@ -107,7 +107,7 @@ namespace Alpha
 	TShared<MaterialTableHandle> PMXParser::CreateMaterials() const
 	{
 		TShared<MaterialTableHandle> table = std::make_shared<MaterialTableHandle>();
-		table->SetName(GetName() + L"MaterialTable");
+		table->SetName(GetName() + "MaterialTable");
 
 		for (const auto& [i, pmx] : m_materials | std::views::enumerate)
 		{
@@ -263,7 +263,7 @@ namespace Alpha
 			m_reader.Read(&vertex.normal, sizeof(vertex.normal));
 			m_reader.Read(&vertex.texcoord, sizeof(vertex.texcoord));
 
-			for (uint8_t i = 0; i < m_header.additionalUVCount; ++i)
+			for (UInt8 i = 0; i < m_header.additionalUVCount; ++i)
 			{
 				m_reader.Read(&vertex.addTexcoord[i], sizeof(vertex.addTexcoord[i]));
 			}
@@ -465,7 +465,7 @@ namespace Alpha
 					m_reader.Read(&ikLink.limitFlag, sizeof(ikLink.limitFlag));
 
 					// IKリンク1
-					if (((uint8_t)ikLink.limitFlag & (uint8_t)PMXLimitFlag::ON))
+					if (((UInt8)ikLink.limitFlag & (UInt8)PMXLimitFlag::ON))
 					{
 						m_reader.Read(&ikLink.lowerLimitAngle, sizeof(ikLink.lowerLimitAngle));
 						m_reader.Read(&ikLink.upperLimitAngle, sizeof(ikLink.upperLimitAngle));
@@ -478,13 +478,13 @@ namespace Alpha
 	int32_t PMXParser::ReadIndex(PMXIndexType type)
 	{
 		// ヘッダーから対応するIndexサイズを取得 (1, 2, 4)
-		uint8_t size = GetIndexSize(m_header, type);
+		UInt8 size = GetIndexSize(m_header, type);
 
 		if (size == 1)
 		{
 			int8_t val = 0;
 			m_reader.Read(&val, 1);
-			return (val == -1) ? -1 : (int32_t)(uint8_t)val;
+			return (val == -1) ? -1 : (int32_t)(UInt8)val;
 		}
 		if (size == 2)
 		{

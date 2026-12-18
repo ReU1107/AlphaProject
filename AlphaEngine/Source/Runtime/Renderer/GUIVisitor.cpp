@@ -7,12 +7,12 @@ namespace Alpha
 {
 	void GUIVisitor::Text(StringView label)
     {
-        ImGui::Text("%s", StringUtil::ConvertToUtf8(label).c_str());
+        ImGui::Text("%s", String(label).c_str());
     }
 
     bool GUIVisitor::BeginTreeNode(StringView label)
     {
-        return ImGui::TreeNode(StringUtil::ConvertToUtf8(label).c_str());
+        return ImGui::TreeNode(String(label).c_str());
     }
     
     void GUIVisitor::EndTreeNode()
@@ -22,17 +22,17 @@ namespace Alpha
 
     bool GUIVisitor::SliderFloat(StringView label, float* value, float min_v, float max_v)
     {
-        return ImGui::SliderFloat(StringUtil::ConvertToUtf8(label).c_str(), value, min_v, max_v);
+        return ImGui::SliderFloat(String(label).c_str(), value, min_v, max_v);
     }
 
     void GUIVisitor::CheckBox(StringView label, bool* value)
     {
-        ImGui::Checkbox(StringUtil::ConvertToUtf8(label).c_str(), value);
+        ImGui::Checkbox(String(label).c_str(), value);
     }
 
     void GUIVisitor::PlotCurve(StringView label, const float* times, const float* values, int count, float current_time)
     {
-        ImGui::PlotLines(StringUtil::ConvertToUtf8(label).c_str(), values, count, 0, nullptr, -1.0f, 1.0f, ImVec2(0, 80));
+        ImGui::PlotLines(String(label).c_str(), values, count, 0, nullptr, -1.0f, 1.0f, ImVec2(0, 80));
     }
 
     void GUIVisitor::PlotHistogram(StringView label, const float* values, int count)

@@ -1,6 +1,7 @@
 ﻿#include "D3D12Buffer.h"
 
 #include "RHI/Definitions.h"
+#include "Core/String/StringUtil.h"
 
 #if RHI_D3D12
 
@@ -182,7 +183,7 @@ namespace Alpha
 			states = D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE;
 		}
 		auto hr = device->CreateCommittedResource(&properties, D3D12_HEAP_FLAG_NONE, &resource_desc, states, nullptr, IID_PPV_ARGS(&m_resource));
-		if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), L"リソースの作成に失敗しました"))
+		if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), "リソースの作成に失敗しました"))
 		{
 			return false;
 		}
@@ -198,7 +199,7 @@ namespace Alpha
 
 	void D3D12Buffer::Write(void* transfer_data)
 	{
-		uint8_t* map_data = nullptr;
+		UInt8* map_data = nullptr;
 		// 0,0で全部になる
 		D3D12_RANGE range = {};
 		range.Begin = 0;
@@ -207,7 +208,7 @@ namespace Alpha
 		auto hr = m_resource->Map(0, &range, (void**)&map_data);
 		if (FAILED(hr))
 		{
-			ALPHA_LOG_ERROR(L"バッファのマップに失敗しました");
+			ALPHA_LOG_ERROR("バッファのマップに失敗しました");
 		}
 		memcpy(map_data, transfer_data, size);
 
@@ -221,7 +222,7 @@ namespace Alpha
 		if (access_type != ERHIResourceAccessType::Dynamic && access_type != ERHIResourceAccessType::Staging)
 			return nullptr;
 
-		uint8_t* map_data = nullptr;
+		UInt8* map_data = nullptr;
 
 		D3D12_RANGE range = {};
 		range.Begin = read_begin;
@@ -230,7 +231,7 @@ namespace Alpha
 		auto hr = m_resource->Map(0, &range, (void**)&map_data);
 		if (FAILED(hr))
 		{
-			ALPHA_LOG_ERROR(L"バッファのマップに失敗しました");
+			ALPHA_LOG_ERROR("バッファのマップに失敗しました");
 			// Map失敗
 			return nullptr;
 		}
@@ -253,7 +254,9 @@ namespace Alpha
 
 	void D3D12Buffer::SetName(StringView name)
 	{
-		m_resource->SetName(name.c_str());
+		std::wstring wide_name = StringUtil::ConveretToUtf16(name);
+
+		m_resource->SetName(wide_name.c_str());
 	}
 }
 

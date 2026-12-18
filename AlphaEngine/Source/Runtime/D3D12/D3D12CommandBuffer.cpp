@@ -14,6 +14,7 @@
 #include "D3D12QueryHeap.h"
 
 #include "Core/Assertion.h"
+#include "Core/String/StringUtil.h"
 
 #if RHI_D3D12
 
@@ -128,7 +129,7 @@ namespace Alpha
 		{
 			hr = device->CreateCommandAllocator(type, IID_PPV_ARGS(&m_allocators[i]));
 
-			if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), L"コマンドアロケーターの作成に失敗しました"))
+			if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), "コマンドアロケーターの作成に失敗しました"))
 			{
 				return false;
 			}
@@ -136,7 +137,7 @@ namespace Alpha
 
 		hr = device->CreateCommandList1(0, type, D3D12_COMMAND_LIST_FLAG_NONE, IID_PPV_ARGS(&m_list));
 
-		if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), L"コマンドリストの作成に失敗しました"))
+		if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), "コマンドリストの作成に失敗しました"))
 		{
 			return false;
 		}
@@ -145,7 +146,10 @@ namespace Alpha
 
 	void D3D12CommandBuffer::SetName(StringView name)
 	{
-		m_list->SetName(name.c_str());
+		std::wstring wide_name = StringUtil::ConveretToUtf16(name);
+
+
+		m_list->SetName(wide_name.c_str());
 	}
 
 	void D3D12CommandBuffer::CopyTexture(RHITexture* src, RHITexture* dst)
@@ -221,7 +225,7 @@ namespace Alpha
 	{
 		HRESULT hr = m_list->Close();
 
-		if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), L"積み込んだコマンドに問題があります"))
+		if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), "積み込んだコマンドに問題があります"))
 		{
 
 		}
@@ -534,7 +538,7 @@ namespace Alpha
 		m_list->ClearRenderTargetView(rtv_handle, clear_color, 0, nullptr);
 	}
 
-	void D3D12CommandBuffer::ClearDepthStencil(RHIDescriptorHeap* dsv_heap, UInt32 dsv_index, const Rect2D& rect, float depth, uint8_t stencil)
+	void D3D12CommandBuffer::ClearDepthStencil(RHIDescriptorHeap* dsv_heap, UInt32 dsv_index, const Rect2D& rect, float depth, UInt8 stencil)
 	{
 		auto d3d12_dsv_heap = static_cast<D3D12DescriptorHeap*>(dsv_heap);
 

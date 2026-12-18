@@ -15,9 +15,9 @@ namespace Alpha::Renderer
 		UInt32 scene_base;
 	};
 
-	void AddCompositePass(RenderCore* render_core, PipelineLayout* layout, RenderGraph* graph)
+	CompositeResources AddCompositePass(RenderCore* render_core, PipelineLayout* layout, RenderGraph* graph)
 	{
-		auto shader = RenderCore::Get().CreateShader(L"Asset/Shader/CompositeCS.hlsl", ERHIShaderType::Compute);
+		auto shader = RenderCore::Get().CreateShader("Asset/Shader/CompositeCS.hlsl", ERHIShaderType::Compute);
 
 		ComputePipeline* pipeline = RenderCore::Get().CreateComputePipeline({
 			.pipeline_layout = layout,
@@ -25,7 +25,7 @@ namespace Alpha::Renderer
 			}
 		);
 
-		auto scene_color = graph->CreateTexture(L"SceneColor",
+		auto scene_color = graph->CreateTexture("SceneColor",
 			{
 				1920, 1080, 1,
 				ERHIResourceDimension::Tex2D,
@@ -34,7 +34,7 @@ namespace Alpha::Renderer
 			}
 		);
 
-		auto radiance = graph->CreateTexture(L"RadianceVolume",
+		auto radiance = graph->CreateTexture("RadianceVolume",
 			{
 				480, 270, 1,
 				ERHIResourceDimension::Tex2D,
@@ -42,7 +42,7 @@ namespace Alpha::Renderer
 				ERHIResourceFormat::RGBAFloat
 			}
 		);
-		auto transmittance = graph->CreateTexture(L"Transmittance",
+		auto transmittance = graph->CreateTexture("Transmittance",
 			{
 				480, 270, 1,
 				ERHIResourceDimension::Tex2D,
@@ -51,16 +51,16 @@ namespace Alpha::Renderer
 			}
 		);
 
-		auto lit_scene_color = graph->CreateTexture(L"LitSceneColor",
+		auto lit_scene_color = graph->CreateTexture("LitSceneColor",
 			{
 				1920, 1080, 1,
 				ERHIResourceDimension::Tex2D,
-				ERHIResourceBindFlags::ShaderResource | ERHIResourceBindFlags::UnorderedAccess,
+				ERHIResourceBindFlags::ShaderResource | ERHIResourceBindFlags::RenderTarget | ERHIResourceBindFlags::UnorderedAccess,
 				ERHIResourceFormat::RGBAFloat
 			}
 		);
 
-		graph->AddPass(L"Composite",
+		graph->AddPass("Composite",
 			[=](RenderGraphBuilder& builder)
 			{
 				builder.WriteTexture(lit_scene_color, ERHIResourceState::UnorderedAccess);
@@ -91,5 +91,7 @@ namespace Alpha::Renderer
 				ctx.command_list->Dispatch(group_x, group_y, 1);
 			}
 		);
+
+		return CompositeResources{ lit_scene_color };
 	}
 }

@@ -7,7 +7,7 @@ namespace Alpha
 	{
 		auto handle = std::make_shared<ShaderHandle>();
 
-		//TArray<uint8_t> file_data;
+		//TArray<UInt8> file_data;
 		//std::ifstream inFile(file_path);
 
 

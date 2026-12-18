@@ -22,7 +22,7 @@ namespace Alpha
 		auto device = GetD3D12Device();
 
 		auto hr = device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&m_fence));
-		if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), L"コマンドフェンスの作成に失敗しました"))
+		if (ALPHA_CHECK_ERROR(SUCCEEDED(hr), "コマンドフェンスの作成に失敗しました"))
 		{
 			return false;
 		}
@@ -32,7 +32,7 @@ namespace Alpha
 		return true;
 	}
 
-	void D3D12Timeline::WaitCPU(uint64_t wait_value)
+	void D3D12Timeline::WaitCPU(UInt64 wait_value)
 	{
 		if (m_fence->GetCompletedValue() < wait_value)
 		{

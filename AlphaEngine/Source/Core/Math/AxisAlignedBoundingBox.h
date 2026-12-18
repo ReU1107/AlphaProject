@@ -18,4 +18,18 @@ namespace Alpha
             return (max - min) * 0.5f;
         }
 	};
+
+    struct OrientedBoundingBox
+    {
+        float3 center;
+
+        float3 axis_x;
+        float3 axis_y;
+        float3 axis_z;
+
+        float3 extent;
+    };
+
+	using AABB = AxisAlignedBoundingBox;
+	using OBB = OrientedBoundingBox;
 }

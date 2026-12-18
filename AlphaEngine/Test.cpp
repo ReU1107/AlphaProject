@@ -39,9 +39,10 @@
 
 #include "Source/Core/Math/MathF.h"
 
-#include "TestScene/Scene1.h"
-
 #include "Source/Core/String/StringUtil.h"
+#include "Source/Core/Reflection.h"
+
+#include "Source/Editor/Editor.h"
 
 
 #include <limits>
@@ -65,6 +66,7 @@ struct FBXImportContext
     TMap<const ufbx_material*, TShared<MaterialHandle>> materials;
     TMap<const ufbx_texture*, TShared<TextureHandle>> textures;
 };
+
 ESamplerPresetType ConvertSampler(ufbx_wrap_mode wrap_u, ufbx_wrap_mode wrap_v)
 {
     const bool u_wrap = wrap_u == UFBX_WRAP_REPEAT;
@@ -116,7 +118,9 @@ TShared<TextureHandle> ConvertTexture(
     fs_path = fs_path.lexically_normal();
     fs_path.make_preferred();
 
-    String path = fs_path.native();
+    auto result = fs_path.u8string();
+
+    String path(result.begin(), result.end());
 
     auto handle =
         AssetManager::Get().Load<TextureHandle>(path);
@@ -146,8 +150,8 @@ TShared<MaterialHandle> ConvertMaterial(
 
     const String name =
         context.asset_prefix +
-        L"/Material/" +
-        std::to_wstring(material->typed_id);
+        "/Material/" +
+        std::to_string(material->typed_id);
 
     handle->SetName(name);
 
@@ -299,17 +303,14 @@ TShared<ModelHandle> ConvertModel(ufbx_mesh* mesh, FBXImportContext& context)
         float v;
     };
 
-    String mesh_name = std::filesystem::path(std::string(
-        mesh->name.data,
-        mesh->name.length)).c_str();
-
+    String mesh_name = mesh->name.data;
 
     String name =
         context.asset_prefix +
-        L"/Mesh/" +
+        "/Mesh/" +
         mesh_name +
-        L"_" +
-        std::to_wstring(mesh->typed_id);
+        "_" +
+        std::to_string(mesh->typed_id);
 
 
     auto model = std::make_shared<ModelHandle>();
@@ -324,7 +325,7 @@ TShared<ModelHandle> ConvertModel(ufbx_mesh* mesh, FBXImportContext& context)
 
     auto material_table =
         std::make_shared<MaterialTableHandle>();
-    material_table->SetName(model->GetName() + L"/MaterialTable");
+    material_table->SetName(model->GetName() + "/MaterialTable");
 
     auto default_material =
         AssetManager::Get().GetDefaultMaterial();
@@ -491,8 +492,6 @@ TShared<ModelHandle> ConvertModel(ufbx_mesh* mesh, FBXImportContext& context)
 
 Matrix4x4 ConvertMatrix(const ufbx_matrix& m)
 {
-    // ufbx の行列を、Alpha の行ベクトル方式へ転置して格納。
-    // 平行移動は第4行。
     return Matrix4x4(
         static_cast<float>(m.m00),
         static_cast<float>(m.m10),
@@ -589,16 +588,12 @@ void TestLoader(
 
 
     }
-    UInt32 object_number = 0;
 
     TMap<ufbx_node*, SceneObject*> node_objects;
 
     for (ufbx_node* node : fbx_scene->nodes)
     {
-        const String name =
-            asset_prefix +
-            L"/Object/" +
-            std::to_wstring(object_number++);
+		const String name = node->name.data;
 
         SceneObject& object = scene.CreateObject(name);
         node_objects[node] = &object;
@@ -606,7 +601,8 @@ void TestLoader(
         auto& transform = object.GetComponent<TransformComponent>();
 
         const ufbx_transform& src_transform = node->local_transform;
-
+        node->geometry_to_world;
+        node->local_transform;
         Vector3 position(
             static_cast<float>(src_transform.translation.x),
             static_cast<float>(src_transform.translation.y),
@@ -646,20 +642,20 @@ void TestLoader(
             if (!src_light->cast_light)
                 continue;
 
-            UInt32 light_type = 0;
+            ELightType light_type = ELightType::Directional;
 
             switch (src_light->type)
             {
             case UFBX_LIGHT_POINT:
-                light_type = 0;
+                light_type = ELightType::Point;
                 break;
 
             case UFBX_LIGHT_SPOT:
-                light_type = 1;
+                light_type = ELightType::Spot;
                 break;
 
             case UFBX_LIGHT_DIRECTIONAL:
-                light_type = 2;
+                light_type = ELightType::Directional;
                 object.AddComponent<MainLight>();
 
                 break;
@@ -668,7 +664,7 @@ void TestLoader(
                 continue;
             }
 
-            String name = std::filesystem::path(std::string(node->name.data, node->name.length)).c_str();
+            String name = node->name.data;
 
             auto& light = object.AddComponent<LightComponent>();
 
@@ -719,74 +715,15 @@ void TestLoader(
         child_it->second->SetParent(parent_it->second);
     }
 
-    static bool test = true;
+    BistroLighting::Options lighting_options{};
+    lighting_options.intensityScale = 0.1f;
+    lighting_options.stringIntensity = 40.f;
+    lighting_options.stringRadius = 3.0f;
 
-    if (test)
-    {
-
-        BistroLighting::Options lighting_options{};
-        lighting_options.intensityScale = 0.1f;
-        lighting_options.stringIntensity = 40.f;
-        lighting_options.stringRadius = 3.0f;
-
-        // fbx_sceneが生きている間に実行。シーンの初回import時だけ呼ぶ。
-        auto bistro_light_rig = AddBistroLocalLights(scene, fbx_scene.get(), asset_prefix, lighting_options);
-
-        test = false;
-    }
-
+    auto bistro_light_rig = AddBistroLocalLights(scene, fbx_scene.get(), asset_prefix, lighting_options);
 
 }
 
-
-AnimationBlueprint MakeLocomotionBlueprint(
-    TShared<Clip> walk_clip,
-    TShared<Clip> run_clip,
-    TShared<Clip> dash_clip)
-{
-    AnimationBlueprint blueprint;
-    auto& root = blueprint.GetRootMachine();
-    root.name = L"Locomotion";
-    root.play_rate = 1.0f;
-
-    const auto walk_index = root.AddState(L"Walk");
-    const auto run_index = root.AddState(L"Run");
-    const auto dash_index = root.AddState(L"Dash");
-    root.entry_state_index = walk_index;
-
-    auto walk = root.GetState(walk_index);
-    auto run = root.GetState(run_index);
-    auto dash = root.GetState(dash_index);
-    walk->play_rate = 1.0f;
-    run->play_rate = 1.0f;
-    dash->play_rate = 1.0f;
-
-    walk->graph.AddLeafNode(walk_clip);
-    run->graph.AddLeafNode(run_clip);
-    dash->graph.AddLeafNode(dash_clip);
-
-    auto add_speed_transition = [&](UInt32 source, UInt32 destination,
-        ECompareType comparison, float threshold)
-    {
-        Condition condition{};
-        condition.parameter_name = L"Speed";
-        condition.threshold = threshold;
-        condition.compare_type = comparison;
-
-        TransitionDefinition transition;
-        transition.dest_index = destination;
-        transition.duration = 0.2f;
-        transition.condition_type = EConditionType::All;
-        transition.conditions.push_back(condition);
-        root.GetChild(source)->transitions.push_back(std::move(transition));
-    };
-
-    add_speed_transition(walk_index, run_index, ECompareType::Greater, 2.0f);
-    add_speed_transition(run_index, walk_index, ECompareType::Less, 2.0f);
-    add_speed_transition(run_index, dash_index, ECompareType::Greater, 3.0f);
-    add_speed_transition(dash_index, run_index, ECompareType::Less, 3.0f);
-    return blueprint;
-}
 
 #include <thread>
 #include <chrono>
@@ -795,7 +732,7 @@ void RunBistroDemo()
 {
     WindowSystem::Args win_args =
     {
-        .title = L"AlphaEngine",
+        .title = "AlphaEngine",
         .width = 1920,
         .height = 1080,
         .fullscreen = false
@@ -837,7 +774,7 @@ void RunBistroDemo()
 
 
     {
-        SceneObject& object = scene.CreateObject(L"MainCamera");
+        SceneObject& object = scene.CreateObject("MainCamera");
 
         auto& transform = object.GetComponent<TransformComponent>();
 
@@ -851,12 +788,12 @@ void RunBistroDemo()
     TestLoader(
         scene,
         "Asset/Model/Bistro_v5_2/BistroExterior.fbx",
-        L"BistroExterior");
+        "BistroExterior");
 
     //TestLoader(
     //    scene,
     //    "Asset/Model/Bistro_v5_2/BistroInterior.fbx",
-    //    L"BistroInterior");
+    //    "BistroInterior");
 
     using namespace std::chrono;
 
@@ -865,20 +802,10 @@ void RunBistroDemo()
     CameraSystem cm_sys;
     AnimationSystem anim_sys;
 
+	Editor editor;
+
     static float speed = 2.0f;
 
-    int debug_value = 0;
-
-    static const char* debug_view_names[] =
-    {
-        "DI",                  // case 0
-        "Emissive",            // case 1
-        "WorldNormal",         // case 2
-        "GeometricNormal",     // case 3
-        "Visibility",          // case 4
-        "MaterialParams",      // case 5
-        "Light",
-    };
 
     while (WindowSystem::Get().ProcessMessages() && !WindowSystem::Get().ShouldClose())
     {
@@ -903,112 +830,11 @@ void RunBistroDemo()
             ImGui::EndMainMenuBar();
         }
 
-        ImGui::Begin("Hierarchy");
-        ImGui::Text("Scene Root");
-        if (ImGui::TreeNode("Main Camera")) { ImGui::TreePop(); }
-        ImGui::End();
 
-        ImGui::Begin("Inspector");
 
-        auto camera_view = registry.view<CameraComponent, TransformComponent>();
+		editor.DrawHierarchy(scene);
+		editor.DrawInspector(scene);
 
-        entt::entity camera_entity = camera_view.front();
-        auto& camera = camera_view.get<CameraComponent>(camera_entity);
-        auto& camera_t = camera_view.get<TransformComponent>(camera_entity);
-
-        float* pos = camera_t.GetWorldMatrix()._4().data();
-
-        ImGui::InputFloat3("Position", pos, "%.2f", ImGuiInputTextFlags_ReadOnly);
-
-        ImGui::SeparatorText("Render Debug");
-
-        ImGui::Combo(
-            "Debug View",
-            &debug_value,
-            debug_view_names,
-            IM_ARRAYSIZE(debug_view_names));
-        auto light_view =
-            registry.view<MainLight, LightComponent, TransformComponent>();
-
-        {
-            auto light_entity = light_view.front();
-
-            auto& light =
-                light_view.get<LightComponent>(light_entity);
-
-            auto& light_transform =
-                light_view.get<TransformComponent>(light_entity);
-
-            ImGui::SeparatorText("Directional Light");
-
-            // ----------------------------
-            // Light Intensity
-            // ----------------------------
-            float intensity = light.GetIntensity();
-
-            if (ImGui::SliderFloat(
-                "Intensity", &intensity, 0.0f, 120.0f))
-            {
-                light.SetIntensity(intensity);
-            }
-
-            // ----------------------------
-            // Light Color
-            // ----------------------------
-            Vector3 color = light.GetColor();
-
-            if (ImGui::ColorEdit3("Light Color", color.data()))
-            {
-                light.SetColor(color);
-            }
-
-            // ----------------------------
-            // Sun Direction
-            // ----------------------------
-            // SliderAngleは内部的にラジアンを使用
-            static float elevation = 0.5f;
-            static float azimuth = 0.0f;
-
-            bool changed = false;
-
-            changed |= ImGui::SliderAngle(
-                "Sun Elevation",
-                &elevation,
-                -89.0f,
-                89.0f
-            );
-
-            changed |= ImGui::SliderAngle(
-                "Sun Azimuth",
-                &azimuth,
-                -180.0f,
-                180.0f
-            );
-
-            if (changed)
-            {
-                // 散乱地点から太陽へ向かう方向
-                Vector3 sun_dir =
-                {
-                    cosf(elevation) * sinf(azimuth),
-                    sinf(elevation),
-                    cosf(elevation) * cosf(azimuth)
-                };
-
-                // Directional Lightの光が進む方向
-                Vector3 light_dir = -sun_dir;
-
-                // AlphaEngineでは+ZをForwardとする想定
-                light_transform.LookAt(light_dir);
-            }
-
-            ImGui::Text(
-                "Elevation: %.2f deg",
-                elevation * 180.0f / PI
-            );
-        }
-
-        ImGui::End();
         ImGui::Begin("Application Info");
 
         const float fps = ImGui::GetIO().Framerate;
@@ -1040,7 +866,7 @@ void RunBistroDemo()
                 ImGui::TableNextRow();
 
                 ImGui::TableSetColumnIndex(0);
-                ImGui::Text("%s", StringUtil::ConvertToUtf8(record.name).c_str());
+                ImGui::Text("%s", record.name.c_str());
 
                 ImGui::TableSetColumnIndex(1);
                 ImGui::Text("%.3f ms", record.elapsed_ms);
@@ -1096,7 +922,7 @@ void RunBistroDemo()
                     ImGui::TableNextRow();
 
                     ImGui::TableSetColumnIndex(0);
-                    ImGui::Text("%s", StringUtil::ConvertToUtf8(stat.name).c_str());
+                    ImGui::Text("%s", stat.name.c_str());
 
                     ImGui::TableSetColumnIndex(1);
                     ImGui::Text("%.2f MiB", static_cast<double>(stat.used_size) / (1024.0 * 1024.0));
@@ -1137,7 +963,7 @@ void RunBistroDemo()
         {
             ImVec2 viewport_size = ImGui::GetContentRegionAvail();
 
-            Texture* lit_scene_tex = render_system.GetGraph()->FindTexture(L"LitSceneColor");
+            Texture* lit_scene_tex = render_system.GetGraph()->FindTexture("LitSceneColor");
 
             ImGui::Image(lit_scene_tex, viewport_size);
         }
@@ -1150,7 +976,7 @@ void RunBistroDemo()
         ctx.profiler = RenderCore::Get().GetGPUProfiler();
         ctx.current_frame_index = RenderCore::Get().GetCurrentBackBufferIndex();
         ctx.current_back_buffer = RenderCore::Get().GetCurrentRenderTarget();
-        ctx.debug_value = debug_value;
+        ctx.debug_value = 0;
 
         GUISystem::Get().EndFrame();
 

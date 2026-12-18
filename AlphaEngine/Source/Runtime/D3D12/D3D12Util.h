@@ -17,13 +17,13 @@ namespace Alpha
 	//https://microsoft.github.io/DirectX-Specs/d3d/DepthBoundsTest.html
 
 	template<typename T>
-	void AddSubobject(std::vector<uint8_t>& container, const T& data)
+	void AddSubobject(std::vector<UInt8>& container, const T& data)
 	{
 		size_t current = container.size();
 		size_t padding = (8 - (current % 8)) % 8;
 		container.insert(container.end(), padding, 0);
 
-		const uint8_t* p = reinterpret_cast<const uint8_t*>(&data);
+		const UInt8* p = reinterpret_cast<const UInt8*>(&data);
 		container.insert(container.end(), p, p + sizeof(T));
 	}
 

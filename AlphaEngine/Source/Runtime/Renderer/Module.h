@@ -10,7 +10,7 @@
 #include "MeshComponent.h"
 #include "MaterialOverrideComponent.h"
 #include "LightComponent.h"
-#include "VolumeComponent.h"
+#include "FogVolumeComponent.h"
 
 #include "RenderScene.h"
 #include "RenderGraph.h"

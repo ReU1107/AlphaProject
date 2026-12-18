@@ -3,10 +3,17 @@
 
 namespace Alpha::Renderer
 {
+	enum class ELightType : UInt32
+	{
+		Point = 0,
+		Spot = 1,
+		Directional = 2
+	};
+
 	struct LightComponent
 	{
 		float3 direction{};		// Transformからもらうやつ
-		UInt32 type{ 0 };		// ライト種別 (0:Point, 1:Spot, 2:Directional)
+		ELightType type{ ELightType::Point };
 
 	private:
 		float3 m_color{};
@@ -28,10 +35,16 @@ namespace Alpha::Renderer
         float GetRadius() const { return m_radius; }
 
         void SetSpotAngleDegree(float inner_cone, float outer_cone);
+        void SetInnerConeDegree(float degree);
+        void SetOuterConeDegree(float degree);
         void SetSpotAngleRadian(float inner_cone, float outer_cone);
 
         float GetInnerCone() const { return m_inner_cone; }
         float GetOuterCone() const { return m_outer_cone; }
+
+		float GetInnerConeDegree() const;
+		float GetOuterConeDegree() const;
+
 
 	};
 

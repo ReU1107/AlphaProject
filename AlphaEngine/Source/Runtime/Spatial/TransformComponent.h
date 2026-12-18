@@ -22,8 +22,10 @@ namespace Alpha
 
 	public:
 		void SetLocalPosition(const Vector3& position);
+		Vector3 GetLocalPosition() const { return m_position; }
 
 		void SetLocalScale(const Vector3& scale);
+		Vector3 GetLocalScale() const { return m_scale; }
 
 		void SetLocalRotation(const Vector3& euler);
 		void SetLocalRotation(const Quaternion& rotation);

@@ -9,7 +9,7 @@ namespace Alpha::Renderer
 		TArray<MaterialData> materials{};
 
 		// デバッグ用
-		TArray<TString> material_names{};
+		TArray<String> material_names{};
 
 	public:
 		void SetBaseColor(UInt32 index, const Color3& color);
@@ -24,7 +24,7 @@ namespace Alpha::Renderer
         void SetNormalTextureIndex(UInt32 index, UInt32 tex_idx);
         void SetMetallicRoughnessTextureIndex(UInt32 index, UInt32 tex_idx);
 
-        void SetMaterialName(UInt32 index, const TString& name);
+        void SetMaterialName(UInt32 index, const String& name);
         bool IsValidIndex(UInt32 index) const;
 	};
 

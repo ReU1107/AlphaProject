@@ -17,17 +17,17 @@ namespace Alpha::Particle
 	bool ParticleSystem::Initialize(const Args& args)
 	{
 		RenderCore* render_core = args.render_core;
-		m_particle_allocator[0] = CreatePersistentAllocator(args.render_core, sizeof(ParticleData), 12_MB, EBufferPresetType::RWStructured, L"ParticleA");
-		m_particle_allocator[1] = CreatePersistentAllocator(args.render_core, sizeof(ParticleData), 12_MB, EBufferPresetType::RWStructured, L"ParticleB");
+		m_particle_allocator[0] = CreatePersistentAllocator(args.render_core, sizeof(ParticleData), 12_MB, EBufferPresetType::RWStructured, "ParticleA");
+		m_particle_allocator[1] = CreatePersistentAllocator(args.render_core, sizeof(ParticleData), 12_MB, EBufferPresetType::RWStructured, "ParticleB");
 
-		m_emit_command_allocator = CreateTransientAllocator(args.render_core, sizeof(ParticleEmitCommand), 4_MB, EBufferPresetType::UploadStructured, L"ParticleEmitCommand");
+		m_emit_command_allocator = CreateTransientAllocator(args.render_core, sizeof(ParticleEmitCommand), 4_MB, EBufferPresetType::UploadStructured, "ParticleEmitCommand");
 
 		m_particle_counter = args.render_core->CreateBuffer(sizeof(UInt32), sizeof(UInt64), EBufferPresetType::RWStructured);
-		m_particle_counter->SetName(L"ParticleCounter");
+		m_particle_counter->SetName("ParticleCounter");
 		
-		auto emit_cs = args.render_core->CreateShader(L"Asset/Shader/ParticleEmitCS.hlsl", ERHIShaderType::Compute);
-		auto update_cs = args.render_core->CreateShader(L"Asset/Shader/ParticleUpdateCS.hlsl", ERHIShaderType::Compute);
-		auto reset_cs = args.render_core->CreateShader(L"Asset/Shader/ParticleResetCS.hlsl", ERHIShaderType::Compute);
+		auto emit_cs = args.render_core->CreateShader("Asset/Shader/ParticleEmitCS.hlsl", ERHIShaderType::Compute);
+		auto update_cs = args.render_core->CreateShader("Asset/Shader/ParticleUpdateCS.hlsl", ERHIShaderType::Compute);
+		auto reset_cs = args.render_core->CreateShader("Asset/Shader/ParticleResetCS.hlsl", ERHIShaderType::Compute);
 
 		m_emit_pipeline = args.render_core->CreateComputePipeline(
 			{
@@ -172,7 +172,7 @@ namespace Alpha::Particle
 		ctx.command_list->UAVBarrier(m_particle_counter.get());
 
 		{
-			auto handle = ctx.profiler->Begin(L"ParticleUpdate", ctx.command_list);
+			auto handle = ctx.profiler->Begin("ParticleUpdate", ctx.command_list);
 
 			// 生存中のパーティクル更新
 			ctx.command_list->SetComputePipeline(m_update_pipeline);
@@ -193,7 +193,7 @@ namespace Alpha::Particle
 		// 生成パス
 		if (constants.emit_command_count > 0)
 		{
-			auto handle = ctx.profiler->Begin(L"ParticleEmit", ctx.command_list);
+			auto handle = ctx.profiler->Begin("ParticleEmit", ctx.command_list);
 			ctx.command_list->SetComputePipeline(m_emit_pipeline);
 
 			const UInt32 dispatch_x = RoundUp(m_emit_commands.size(), 64);

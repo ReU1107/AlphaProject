@@ -20,7 +20,7 @@ namespace Alpha
         ~WindowSystem();
         struct Args
         {
-            String title = L"Application";
+            String title = "Application";
             UInt32 width = 1920;
             UInt32 height = 1080;
             bool fullscreen = false;

@@ -6,7 +6,7 @@ namespace Alpha
 {
 	void BinaryReader::Open(StringView file_name)
 	{
-		std::ifstream stream(std::filesystem::path(file_name.c_str()), std::ios::binary | std::ios::ate);
+		std::ifstream stream(std::filesystem::path(file_name), std::ios::binary | std::ios::ate);
 		if (!stream.fail())
 		{
 			auto size = stream.tellg();
@@ -16,9 +16,9 @@ namespace Alpha
 		}
 	}
 
-	uint8_t BinaryReader::ReadUInt8()
+	UInt8 BinaryReader::ReadUInt8()
 	{
-		uint8_t value;
+		UInt8 value;
 		Read(&value, sizeof(value));
 		return value;
 	}

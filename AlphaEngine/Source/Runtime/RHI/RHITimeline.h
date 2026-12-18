@@ -12,7 +12,7 @@ namespace Alpha
 		virtual bool Initialize(const RHITimelineDesc& desc) = 0;
 
 		// 
-		virtual void WaitCPU(uint64_t wait_value) = 0;
+		virtual void WaitCPU(UInt64 wait_value) = 0;
 	};
 
 }

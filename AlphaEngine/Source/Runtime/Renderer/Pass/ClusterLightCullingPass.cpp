@@ -17,7 +17,7 @@ namespace Alpha::Renderer
 
 	ClusterLightResources AddClusterLightCullingPass(RenderCore* render_core, PipelineLayout* layout, RenderGraph* graph, const ClusterGridSettings& cluster_settings)
 	{
-		auto shader = RenderCore::Get().CreateShader(L"Asset/Shader/ClusterLightCullingCS.hlsl", ERHIShaderType::Compute);
+		auto shader = RenderCore::Get().CreateShader("Asset/Shader/ClusterLightCullingCS.hlsl", ERHIShaderType::Compute);
 
 		ComputePipeline* pipeline = RenderCore::Get().CreateComputePipeline({
 			.pipeline_layout = layout,
@@ -29,7 +29,7 @@ namespace Alpha::Renderer
 		UInt32 dimension_y = cluster_settings.grid_dimensions.Y();
 		UInt32 dimension_z = cluster_settings.grid_dimensions.Z();
 
-		auto cluster = graph->CreateTexture(L"ClusterLight",
+		auto cluster = graph->CreateTexture("ClusterLight",
 			{
 				dimension_x, dimension_y, dimension_z,
 				ERHIResourceDimension::Tex3D,
@@ -38,20 +38,20 @@ namespace Alpha::Renderer
 			}
 		);
 
-		auto light_cluster = graph->CreateBuffer(L"LightCluster",
+		auto light_cluster = graph->CreateBuffer("LightCluster",
 			{
 				sizeof(Cluster), sizeof(Cluster) * dimension_x * dimension_y * dimension_z, EBufferPresetType::RWStructured
 			}
 		);
 
-		auto light_indices = graph->CreateBuffer(L"LightIndices",
+		auto light_indices = graph->CreateBuffer("LightIndices",
 			{
 				sizeof(UInt32), sizeof(UInt32) * dimension_x * dimension_y * dimension_z * cluster_settings.max_lights_per_cluster, EBufferPresetType::RWStructured
 			}
 		);
 	
 
-		graph->AddPass(L"ClusterLightCulling",
+		graph->AddPass("ClusterLightCulling",
 			[=](RenderGraphBuilder& builder)
 			{
 				builder.WriteTexture(cluster, ERHIResourceState::UnorderedAccess);

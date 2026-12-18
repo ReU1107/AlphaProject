@@ -16,9 +16,9 @@ namespace Alpha
 
 		virtual void ExecuteCommandBuffers(std::span<RHICommandBuffer*> command_buffers) = 0;
 
-		virtual void Signal(RHITimeline* timeline_, uint64_t value) = 0;
+		virtual void Signal(RHITimeline* timeline_, UInt64 value) = 0;
 
-		virtual void Wait(RHITimeline* timeline_, uint64_t value) = 0;
+		virtual void Wait(RHITimeline* timeline_, UInt64 value) = 0;
 
 		virtual void SetName(StringView name) = 0;
 

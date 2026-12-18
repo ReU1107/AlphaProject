@@ -55,7 +55,7 @@ namespace Alpha
             auto found = m_key_to_index_map.find(key);
             if (found != m_key_to_index_map.cend())
             {
-                ALPHA_LOG_WARN(L"すでに登録されているキーでAllocateしようとしました: %llu", key);
+                ALPHA_LOG_WARN("すでに登録されているキーでAllocateしようとしました: %llu", key);
                 out_index = found->second;
                 return m_palette[out_index];
             }
@@ -63,7 +63,7 @@ namespace Alpha
             UInt32 index = 0;
             if (!m_allocator.Allocate(&index))
             {
-                ALPHA_LOG_WARN(L"想定した量を超えています初期化時の数を増やすなどし対処してください");
+                ALPHA_LOG_WARN("想定した量を超えています初期化時の数を増やすなどし対処してください");
                 // 動的拡張をとりあえずするけど...
             }
 
@@ -77,7 +77,7 @@ namespace Alpha
         {
             if (!m_key_to_index_map.contains(key))
             {
-                ALPHA_LOG_WARN(L"登録されていないキーを解放しようとしました: %llu", key);
+                ALPHA_LOG_WARN("登録されていないキーを解放しようとしました: %llu", key);
                 return;
             }
 

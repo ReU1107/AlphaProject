@@ -64,14 +64,14 @@ namespace Alpha
 	requires IsRHIObject<RHIObject, RHIDesc>
 	TUnique<RHIObject> CreateRHIObject(RHIDevice* device_, const RHIDesc& desc_)
 	{
-		if (ALPHA_CHECK_FATAL(device_, L"CreateRHIObject: デバイスが有効ではありません"))
+		if (ALPHA_CHECK_FATAL(device_, "CreateRHIObject: デバイスが有効ではありません"))
 			return nullptr;
 
 		auto object = std::make_unique<RHIObject>(device_);
 		if (object->Initialize(desc_) != true)
 		{
 			// Initializeの内部でログはあるけど一応ね
-			//ALPHA_LOG_ERROR(L"RHIリソースの生成に失敗しました: {}", Text(typeid(RHIObject).name()));
+			//ALPHA_LOG_ERROR("RHIリソースの生成に失敗しました: {}", Text(typeid(RHIObject).name()));
 			object.reset();
 			return nullptr;
 		}

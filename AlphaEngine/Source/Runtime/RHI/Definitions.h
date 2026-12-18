@@ -93,14 +93,14 @@ namespace Alpha
 
 	struct RHIShaderDesc
 	{
-		std::wstring file_directory{};
+		String file_directory{};
 		ERHIShaderType type{ ERHIShaderType::Vertex };
 		TArray<String> entry_points{};
 
-		std::wstring shader_model{};
+		String shader_model{};
 		bool enable_debug{ true };
 		bool enable_optimize{ false };
-		TArray<std::wstring> includes{};
+		TArray<String> includes{};
 	};
 
 	struct RHIResourceViewDesc
@@ -178,7 +178,7 @@ namespace Alpha
 
 	struct RHIVertexElementDesc
 	{
-		String semantic_name{L""};				// セマンティクス名
+		String semantic_name{""};				// セマンティクス名
 		UInt32 semantic_index{ 0 };				// セマンティクス番号(名前が被った時に使用する基本的には0)
 		ERHIResourceFormat format{ ERHIResourceFormat::RGBFloat };				// フォーマット
 		UInt32 input_slot{ 0 };					// bind番号
@@ -286,7 +286,7 @@ namespace Alpha
 
 	struct RHIDynamicPipelineDesc
 	{
-		String graph_name{ L"WorkGraph" };
+		String graph_name{ "WorkGraph" };
 		RHIPipelineLayout* global_layout{ nullptr };
 		TArray<RHIShader*> libraries{};
 		TArray<RHIWorkGraphNodeDesc> nodes{};

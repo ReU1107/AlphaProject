@@ -260,72 +260,72 @@ namespace Alpha
 	{
 		switch (format)
 		{
-		case ERHIResourceFormat::Unknown:             return L"Unknown";
+		case ERHIResourceFormat::Unknown:             return "Unknown";
 
-		case ERHIResourceFormat::RGBAUnorm:           return L"RGBAUnorm";
-		case ERHIResourceFormat::RGBAUnormSRGB:       return L"RGBAUnormSRGB";
-		case ERHIResourceFormat::RGBASnorm:           return L"RGBASnorm";
-		case ERHIResourceFormat::RGBA32UInt:          return L"RGBA32UInt";
-		case ERHIResourceFormat::RGBA32SInt:          return L"RGBA32SInt";
+		case ERHIResourceFormat::RGBAUnorm:           return "RGBAUnorm";
+		case ERHIResourceFormat::RGBAUnormSRGB:       return "RGBAUnormSRGB";
+		case ERHIResourceFormat::RGBASnorm:           return "RGBASnorm";
+		case ERHIResourceFormat::RGBA32UInt:          return "RGBA32UInt";
+		case ERHIResourceFormat::RGBA32SInt:          return "RGBA32SInt";
 
-		case ERHIResourceFormat::RGBA16Float:         return L"RGBA16Float";
-		case ERHIResourceFormat::RGBAHalf:            return L"RGBAHalf";
-		case ERHIResourceFormat::RGBA16Unorm:         return L"RGBA16Unorm";
-		case ERHIResourceFormat::RGBA16UInt:          return L"RGBA16UInt";
-		case ERHIResourceFormat::RGBA16SInt:          return L"RGBA16SInt";
+		case ERHIResourceFormat::RGBA16Float:         return "RGBA16Float";
+		case ERHIResourceFormat::RGBAHalf:            return "RGBAHalf";
+		case ERHIResourceFormat::RGBA16Unorm:         return "RGBA16Unorm";
+		case ERHIResourceFormat::RGBA16UInt:          return "RGBA16UInt";
+		case ERHIResourceFormat::RGBA16SInt:          return "RGBA16SInt";
 
-		case ERHIResourceFormat::RGBAFloat:           return L"RGBAFloat";
-		case ERHIResourceFormat::RGBA32Float:         return L"RGBA32Float";
-		case ERHIResourceFormat::RGBA32UInt128:       return L"RGBA32UInt128";
-		case ERHIResourceFormat::RGBA32SInt128:       return L"RGBA32SInt128";
+		case ERHIResourceFormat::RGBAFloat:           return "RGBAFloat";
+		case ERHIResourceFormat::RGBA32Float:         return "RGBA32Float";
+		case ERHIResourceFormat::RGBA32UInt128:       return "RGBA32UInt128";
+		case ERHIResourceFormat::RGBA32SInt128:       return "RGBA32SInt128";
 
-		case ERHIResourceFormat::RGBFloat:            return L"RGBFloat";
-		case ERHIResourceFormat::RGB10A2Unorm:        return L"RGB10A2Unorm";
-		case ERHIResourceFormat::R11G11B10Float:      return L"R11G11B10Float";
+		case ERHIResourceFormat::RGBFloat:            return "RGBFloat";
+		case ERHIResourceFormat::RGB10A2Unorm:        return "RGB10A2Unorm";
+		case ERHIResourceFormat::R11G11B10Float:      return "R11G11B10Float";
 
-		case ERHIResourceFormat::RG8Unorm:            return L"RG8Unorm";
-		case ERHIResourceFormat::RG8UInt:             return L"RG8UInt";
-		case ERHIResourceFormat::RGFloat:             return L"RGFloat";
-		case ERHIResourceFormat::RGHalf:              return L"RGHalf";
-		case ERHIResourceFormat::RG16Unorm:           return L"RG16Unorm";
-		case ERHIResourceFormat::RG16UInt:            return L"RG16UInt";
-		case ERHIResourceFormat::RGUInt:              return L"RGUInt";
+		case ERHIResourceFormat::RG8Unorm:            return "RG8Unorm";
+		case ERHIResourceFormat::RG8UInt:             return "RG8UInt";
+		case ERHIResourceFormat::RGFloat:             return "RGFloat";
+		case ERHIResourceFormat::RGHalf:              return "RGHalf";
+		case ERHIResourceFormat::RG16Unorm:           return "RG16Unorm";
+		case ERHIResourceFormat::RG16UInt:            return "RG16UInt";
+		case ERHIResourceFormat::RGUInt:              return "RGUInt";
 
-		case ERHIResourceFormat::R8Unorm:             return L"R8Unorm";
-		case ERHIResourceFormat::R8UInt:              return L"R8UInt";
-		case ERHIResourceFormat::RHalf:               return L"RHalf";
-		case ERHIResourceFormat::R16Unorm:            return L"R16Unorm";
-		case ERHIResourceFormat::R16UInt:             return L"R16UInt";
-		case ERHIResourceFormat::RFloat:              return L"RFloat";
-		case ERHIResourceFormat::RUInt:               return L"RUInt";
+		case ERHIResourceFormat::R8Unorm:             return "R8Unorm";
+		case ERHIResourceFormat::R8UInt:              return "R8UInt";
+		case ERHIResourceFormat::RHalf:               return "RHalf";
+		case ERHIResourceFormat::R16Unorm:            return "R16Unorm";
+		case ERHIResourceFormat::R16UInt:             return "R16UInt";
+		case ERHIResourceFormat::RFloat:              return "RFloat";
+		case ERHIResourceFormat::RUInt:               return "RUInt";
 
-		case ERHIResourceFormat::BGRA8Unorm:          return L"BGRA8Unorm";
-		case ERHIResourceFormat::BGRA8UnormSRGB:      return L"BGRA8UnormSRGB";
+		case ERHIResourceFormat::BGRA8Unorm:          return "BGRA8Unorm";
+		case ERHIResourceFormat::BGRA8UnormSRGB:      return "BGRA8UnormSRGB";
 
-		case ERHIResourceFormat::Depth32:             return L"Depth32";
-		case ERHIResourceFormat::Depth16:             return L"Depth16";
-		case ERHIResourceFormat::Depth24Stencil8:     return L"Depth24Stencil8";
-		case ERHIResourceFormat::Depth32Stencil8:     return L"Depth32Stencil8";
+		case ERHIResourceFormat::Depth32:             return "Depth32";
+		case ERHIResourceFormat::Depth16:             return "Depth16";
+		case ERHIResourceFormat::Depth24Stencil8:     return "Depth24Stencil8";
+		case ERHIResourceFormat::Depth32Stencil8:     return "Depth32Stencil8";
 
-		case ERHIResourceFormat::BC1Unorm:            return L"BC1Unorm";
-		case ERHIResourceFormat::BC1UnormSRGB:        return L"BC1UnormSRGB";
-		case ERHIResourceFormat::BC2Unorm:            return L"BC2Unorm";
-		case ERHIResourceFormat::BC2UnormSRGB:        return L"BC2UnormSRGB";
-		case ERHIResourceFormat::BC3Unorm:            return L"BC3Unorm";
-		case ERHIResourceFormat::BC3UnormSRGB:        return L"BC3UnormSRGB";
-		case ERHIResourceFormat::BC4Unorm:            return L"BC4Unorm";
-		case ERHIResourceFormat::BC4Snorm:            return L"BC4Snorm";
-		case ERHIResourceFormat::BC5Unorm:            return L"BC5Unorm";
-		case ERHIResourceFormat::BC5Snorm:            return L"BC5Snorm";
+		case ERHIResourceFormat::BC1Unorm:            return "BC1Unorm";
+		case ERHIResourceFormat::BC1UnormSRGB:        return "BC1UnormSRGB";
+		case ERHIResourceFormat::BC2Unorm:            return "BC2Unorm";
+		case ERHIResourceFormat::BC2UnormSRGB:        return "BC2UnormSRGB";
+		case ERHIResourceFormat::BC3Unorm:            return "BC3Unorm";
+		case ERHIResourceFormat::BC3UnormSRGB:        return "BC3UnormSRGB";
+		case ERHIResourceFormat::BC4Unorm:            return "BC4Unorm";
+		case ERHIResourceFormat::BC4Snorm:            return "BC4Snorm";
+		case ERHIResourceFormat::BC5Unorm:            return "BC5Unorm";
+		case ERHIResourceFormat::BC5Snorm:            return "BC5Snorm";
 
-		case ERHIResourceFormat::BC6HUFloat:          return L"BC6HUFloat";
-		case ERHIResourceFormat::BC6HSFloat:          return L"BC6HSFloat";
+		case ERHIResourceFormat::BC6HUFloat:          return "BC6HUFloat";
+		case ERHIResourceFormat::BC6HSFloat:          return "BC6HSFloat";
 
-		case ERHIResourceFormat::BC7Unorm:            return L"BC7Unorm";
-		case ERHIResourceFormat::BC7UnormSRGB:        return L"BC7UnormSRGB";
+		case ERHIResourceFormat::BC7Unorm:            return "BC7Unorm";
+		case ERHIResourceFormat::BC7UnormSRGB:        return "BC7UnormSRGB";
 		}
 
-		return L"Unknown";
+		return "Unknown";
 	}
 
 	constexpr bool IsSRGBFormat(ERHIResourceFormat format)

@@ -12,8 +12,16 @@ namespace Alpha
 {
 	TShared<AssetHandle> WICLoader::AsyncLoad(StringView file_path)
 	{
+		std::u8string utf8_path(file_path.begin(), file_path.end());
+		std::filesystem::path path(utf8_path);
+
 		FILE* fp = nullptr;
-		_wfopen_s(&fp, file_path.c_str(), L"rb");
+		errno_t err = _wfopen_s(&fp, path.c_str(), L"rb");
+		if (err != 0 || fp == nullptr)
+		{
+			// エラー
+			return nullptr;
+		}
 
 		int width, height, channels;
 

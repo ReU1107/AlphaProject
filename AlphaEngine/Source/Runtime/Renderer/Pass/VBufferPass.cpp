@@ -8,11 +8,11 @@ namespace Alpha::Renderer
 {
 	VBufferResources AddVBufferPass(RenderCore* render_core, PipelineLayout* layout, RenderGraph* graph)
 	{
-		auto as = RenderCore::Get().CreateShader(L"Asset/Shader/VBufferAS.hlsl", ERHIShaderType::Amplification);
-		auto ms = RenderCore::Get().CreateShader(L"Asset/Shader/VBufferMS.hlsl", ERHIShaderType::Mesh);
-		auto ps = RenderCore::Get().CreateShader(L"Asset/Shader/VBufferPS.hlsl", ERHIShaderType::Pixel);
+		auto as = RenderCore::Get().CreateShader("Asset/Shader/VBufferAS.hlsl", ERHIShaderType::Amplification);
+		auto ms = RenderCore::Get().CreateShader("Asset/Shader/VBufferMS.hlsl", ERHIShaderType::Mesh);
+		auto ps = RenderCore::Get().CreateShader("Asset/Shader/VBufferPS.hlsl", ERHIShaderType::Pixel);
 
-		auto visibility = graph->CreateTexture(L"Visibility",
+		auto visibility = graph->CreateTexture("Visibility",
 			{
 				1920, 1080, 1,
 				ERHIResourceDimension::Tex2D,
@@ -20,7 +20,7 @@ namespace Alpha::Renderer
 				ERHIResourceFormat::RGUInt
 			}
 		);
-		auto depth = graph->CreateTexture(L"Depth",
+		auto depth = graph->CreateTexture("Depth",
 			{
 				1920, 1080, 1,
 				ERHIResourceDimension::Tex2D,
@@ -49,7 +49,7 @@ namespace Alpha::Renderer
 			);
 
 
-		graph->AddPass(L"VBuffer",
+		graph->AddPass("VBuffer",
 			[=](RenderGraphBuilder& builder)
 			{
 				builder.WriteTexture(visibility, ERHIResourceState::RenderTarget);
@@ -80,11 +80,11 @@ namespace Alpha::Renderer
 	* Vbufferを使わないforwadパス
 	* void AddVBufferPass(RenderCore* render_core, PipelineLayout* layout, RenderGraph* graph)
 	{
-		auto as = RenderCore::Get().CreateShader(L"Asset/Shader/TaskShader.hlsl", ERHIShaderType::Amplification);
-		auto ms = RenderCore::Get().CreateShader(L"Asset/Shader/TestMeshShader.hlsl", ERHIShaderType::Mesh);
-		auto ps = RenderCore::Get().CreateShader(L"Asset/Shader/TestPixelShader.hlsl", ERHIShaderType::Pixel);
+		auto as = RenderCore::Get().CreateShader("Asset/Shader/TaskShader.hlsl", ERHIShaderType::Amplification);
+		auto ms = RenderCore::Get().CreateShader("Asset/Shader/TestMeshShader.hlsl", ERHIShaderType::Mesh);
+		auto ps = RenderCore::Get().CreateShader("Asset/Shader/TestPixelShader.hlsl", ERHIShaderType::Pixel);
 
-		auto visibility = graph->CreateTexture(L"Visibility",
+		auto visibility = graph->CreateTexture("Visibility",
 			{
 				1920, 1080, 1,
 				ERHIResourceDimension::Tex2D,
@@ -92,7 +92,7 @@ namespace Alpha::Renderer
 				ERHIResourceFormat::RGBAFloat
 			}
 		);
-		auto depth = graph->CreateTexture(L"Depth",
+		auto depth = graph->CreateTexture("Depth",
 			{
 				1920, 1080, 1,
 				ERHIResourceDimension::Tex2D,
@@ -121,7 +121,7 @@ namespace Alpha::Renderer
 			);
 
 
-		graph->AddPass(L"VBuffer",
+		graph->AddPass("VBuffer",
 			[=](RenderGraphBuilder& builder)
 			{
 				builder.WriteTexture(visibility, ERHIResourceState::RenderTarget);

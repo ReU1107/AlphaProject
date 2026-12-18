@@ -7,7 +7,7 @@ namespace Alpha
 	public:
 		static String ConvertU16ToString(const std::u16string& source);
 
-		static std::string ConvertToUtf8(StringView str);
+		static std::wstring ConveretToUtf16(StringView str);
 
 		static String GetFolderPath(StringView file_path);
 

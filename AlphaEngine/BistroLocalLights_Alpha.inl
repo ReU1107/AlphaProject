@@ -21,7 +21,7 @@ inline BistroLocalLightRig CreateBistroLightRig(
     if (rig.specs.empty())
         return rig;
 
-    SceneObject& root = scene.CreateObject(asset_prefix + L"/LocalLighting");
+    SceneObject& root = scene.CreateObject(asset_prefix + "/LocalLighting");
     rig.root = &root;
     root.GetComponent<TransformComponent>().SetLocalPosition(Vector3(0, 0, 0));
     root.GetComponent<TransformComponent>().SetLocalScale(Vector3(1, 1, 1));
@@ -30,8 +30,8 @@ inline BistroLocalLightRig CreateBistroLightRig(
     for (const auto& spec : rig.specs)
     {
         // Bistro fixture names are ASCII. Their original names are preserved for inspection.
-        const String suffix = std::filesystem::path(std::string(spec.name.begin(), spec.name.end())).c_str();
-        SceneObject& object = scene.CreateObject(asset_prefix + L"/LocalLighting/" + suffix);
+        const String suffix = spec.name;
+        SceneObject& object = scene.CreateObject(asset_prefix + "/LocalLighting/" + suffix);
         object.SetParent(&root);
 
         auto& transform = object.GetComponent<TransformComponent>();
@@ -41,7 +41,7 @@ inline BistroLocalLightRig CreateBistroLightRig(
             static_cast<float>(spec.position.z)));
 
         auto& light = object.AddComponent<LightComponent>();
-        light.type = spec.type;
+        light.type = (ELightType)spec.type;
         // Same world-space direction convention as the supplied FBX light importer.
         light.direction = Vector3(
             static_cast<float>(spec.direction.x),
@@ -73,5 +73,5 @@ inline BistroLocalLightRig AddBistroLocalLights(Scene& scene,const ufbx_scene* f
 // Existing scene already has the original 43: append only string bulbs, once.
 inline BistroLocalLightRig AddBistroStringLights(Scene& scene,const ufbx_scene* fbx,
     const String& prefix,const BistroLighting::Options& options={}) {
-    return CreateBistroLightRig(scene,BistroLighting::BuildStringLights(fbx,options),prefix+L"/StringBulbs");
+    return CreateBistroLightRig(scene,BistroLighting::BuildStringLights(fbx,options),prefix+"/StringBulbs");
 }

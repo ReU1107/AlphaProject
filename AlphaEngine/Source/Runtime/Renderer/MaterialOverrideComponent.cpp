@@ -68,7 +68,7 @@ namespace Alpha::Renderer
         materials[index].metallic_roughness.texture_index = tex_idx;
     }
 
-    void MaterialOverrideComponent::SetMaterialName(UInt32 index, const TString& name)
+    void MaterialOverrideComponent::SetMaterialName(UInt32 index, const String& name)
     {
         if (index >= static_cast<UInt32>(material_names.size())) return;
         material_names[index] = name;
