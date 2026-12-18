@@ -351,6 +351,13 @@ namespace Alpha
 
         }
 
+        std::sort(
+            m_fog_volumes.begin(), m_fog_volumes.end(),
+            [](const FogVolumeData& lhs, const FogVolumeData& rhs)
+            {
+                return lhs.blend_mode < rhs.blend_mode;
+            }
+        );
     }
 
     void RenderSceneBuilder::BuildAccelerationStructures(RenderContext& ctx, RenderScene& render_scene)

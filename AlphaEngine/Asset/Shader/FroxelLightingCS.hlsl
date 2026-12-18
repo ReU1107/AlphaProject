@@ -193,6 +193,20 @@ void main(uint3 dispatch_index : SV_DispatchThreadID)
 
             weighted_g += volume_weighted_g * weight;
         }
+        else if (volume.blend_mode == FOG_VOLUME_BLEND_MODE_SUBTRACT)
+        {
+            float old_weight = dot(total_sigma_s, luminance_weight);
+            // 負にならないよう
+            total_sigma_s = max(total_sigma_s - sigma_s * weight, 0.0f);
+            total_sigma_a = max(total_sigma_a - sigma_a * weight, 0.0f);
+
+            float new_weight = dot(total_sigma_s, luminance_weight);
+
+            float remaining = old_weight > 0.0f ? new_weight / old_weight : 0.0f;
+
+            weighted_g *= remaining;
+            
+        }
 
     }
 
