@@ -106,7 +106,7 @@ namespace Alpha
 
 	}
 
-	void RenderSystem::Render(entt::registry& registry, Renderer::RenderContext& ctx)
+	void RenderSystem::Render(entt::registry& registry, Renderer::RenderContext& ctx, RenderView& view)
 	{
 		// シーン構築前に読み込みによるモデルリソースのAS構築
 		RenderCore::Get().GetASBuilder()->RecordBuildCommands(ctx.command_list);
@@ -130,24 +130,19 @@ namespace Alpha
 
 		ctx.command_list->SetGraphicsCBV(transient->GetBuffer(), offset, 0);
 
-		auto camera_view = registry.view<CameraComponent, TransformComponent>();
-
-		entt::entity camera_entity = camera_view.front();
-		auto& camera = camera_view.get<CameraComponent>(camera_entity);
-		auto& camera_t = camera_view.get<TransformComponent>(camera_entity);
 
 		auto main_light_entity = registry.view<MainLight>().front();
 		auto& maint_light = registry.get<MainLight>(main_light_entity);
 
 
 		FrameRenderConstants constants = {};
-		constants.view = camera.view_matrix;
-		constants.view_proj = MatrixMultiply(camera.view_matrix, camera.GetProjectionMatrix());
+		constants.view = view.view;
+		constants.view_proj = MatrixMultiply(view.view, view.projection);
 		constants.inv_view_proj = Matrix4x4Inverse(constants.view_proj);
-		constants.camera_pos = camera_t.GetWorldMatrix()._4();
-		constants.camera_forward = Matrix4x4Forward(camera_t.GetWorldMatrix());
-		constants.camera_right = Matrix4x4Right(camera_t.GetWorldMatrix());
-		constants.camera_up = Matrix4x4Up(camera_t.GetWorldMatrix());
+		constants.camera_pos = view.camera_pos;
+		constants.camera_forward = view.camera_forward;
+		constants.camera_right = view.camera_right;
+		constants.camera_up = view.camera_up;
 		constants.debug_value = ctx.debug_value;
 		constants.main_light = maint_light.index;
 
@@ -182,13 +177,12 @@ namespace Alpha
 
 		m_particle_system->Update(registry, pctx);
 
-		
+
 
 		m_graph->Execute(ctx);
 
 
 		ctx.command_list->Transition(ctx.current_back_buffer, ERHIResourceState::Present);
-
 
 	}
 

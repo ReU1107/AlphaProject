@@ -31,6 +31,9 @@ namespace Alpha::Renderer
 		void SetNearPlane(float near_plane);
 		void SetFarPlane(float far_plane);
 
+		float GetNearPlane() const { return m_near_plane; }
+		float GetFarPlane() const { return m_far_plane; }
+
 		Matrix4x4 GetProjectionMatrix() const;
 
 

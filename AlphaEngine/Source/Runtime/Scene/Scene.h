@@ -31,6 +31,8 @@ namespace Alpha
 
 		void CompactHierarchy();
 
+		const Matrix4x4& GetWorldMatrix(SceneObject* object);
+
 		const TArray<SceneObject*>& GetRootObjects() const { return m_root_objects; }
 
 	};

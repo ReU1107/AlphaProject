@@ -246,4 +246,9 @@ namespace Alpha::Renderer
 		}
 
 	}
+
+	const TSlotPalette<RGTextureResource>& RenderGraph::GetTextureResources() const
+	{
+		return m_texture_palette;
+	}
 }

@@ -4,6 +4,19 @@
 
 namespace Alpha
 {
+    struct RenderView
+    {
+        float4x4 view;
+        float4x4 projection;
+
+        float3 camera_pos;
+        float3 camera_forward;
+        float3 camera_right;
+        float3 camera_up;
+
+        float near_plane;
+        float far_plane;
+    };
 
     struct FrameRenderConstants
     {

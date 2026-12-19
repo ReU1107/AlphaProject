@@ -1,6 +1,11 @@
 ﻿#include "Editor.h"
 #include <imgui/imgui.h>
+
+#include "ViewportPanel.h"
 #include "Core/Reflection.h"
+
+#include "System/RenderSystem.h"
+#include "Renderer/Module.h"
 
 namespace Alpha
 {
@@ -308,6 +313,174 @@ namespace Alpha
 			scene.CreateObject("New Object");
 
         }
+    }
+
+    bool Editor::Initialize()
+    {
+        m_camera.m_transform.SetLocalPosition(Vector3(-10.0f, 5.f, -10.0f));
+
+        
+        return true;
+    }
+
+    void Editor::Finalize()
+    {
+    }
+
+    void Editor::Update(Scene& scene)
+    {
+        float dt = 1.0f / 60;
+
+        m_camera.Update(dt);
+    }
+
+   /* void DrawApplicationInfo()
+    {
+        ImGui::Begin("Application Info");
+
+        const float fps = ImGui::GetIO().Framerate;
+        const float frame_time = fps > 0.0f ? 1000.0f / fps : 0.0f;
+
+        ImGui::Text("Application average: %.3f ms/frame (%.1f FPS)", frame_time, fps);
+
+        ImGui::Separator();
+        ImGui::Text("GPU Profile");
+
+        auto* profiler = RenderCore::Get().GetGPUProfiler();
+        auto& records = profiler->GetCollectedRecords();
+
+        float gpu_frame_total_ms = 0.0f;
+        for (auto& record : records)
+        {
+            gpu_frame_total_ms += record.elapsed_ms;
+        }
+
+        if (ImGui::BeginTable("GPU_Profile_Table", 3, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg))
+        {
+            ImGui::TableSetupColumn("Pass", ImGuiTableColumnFlags_WidthStretch);
+            ImGui::TableSetupColumn("Time", ImGuiTableColumnFlags_WidthFixed, 80.0f);
+            ImGui::TableSetupColumn("Ratio", ImGuiTableColumnFlags_WidthFixed, 60.0f);
+            ImGui::TableHeadersRow();
+
+            for (auto& record : records)
+            {
+                ImGui::TableNextRow();
+
+                ImGui::TableSetColumnIndex(0);
+                ImGui::Text("%s", record.name.c_str());
+
+                ImGui::TableSetColumnIndex(1);
+                ImGui::Text("%.3f ms", record.elapsed_ms);
+
+                ImGui::TableSetColumnIndex(2);
+                float percentage = (gpu_frame_total_ms > 0.0f) ? (record.elapsed_ms / gpu_frame_total_ms) * 100.0f : 0.0f;
+                ImGui::Text("%.1f%%", percentage);
+            }
+
+            ImGui::EndTable();
+        }
+
+        ImGui::Spacing();
+        ImGui::Separator();
+
+        ImGui::Text("GPU Frame:       %.3f ms", gpu_frame_total_ms);
+
+        const float target_60hz_ms = 1000.0f / 60.0f;
+        float headroom_ms = target_60hz_ms - gpu_frame_total_ms;
+
+        if (headroom_ms < 0.0f)
+        {
+            ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.4f, 1.0f), "GPU Headroom:    %.3f ms @60Hz (Over BUDGET!)", headroom_ms);
+        }
+        else
+        {
+            ImGui::Text("GPU Headroom:     %.3f ms @60Hz", headroom_ms);
+        }
+        auto scene_stats = render_system.GetSceneStats();
+        ImGui::Text("Instance Count: %u", scene_stats.instance_count);
+        ImGui::Text("Light Count: %u", scene_stats.light_count);
+
+
+
+        auto draw_allocator_stats = [](const char* table_name, const auto& stats)
+        {
+            if (ImGui::BeginTable(table_name, 5, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg))
+            {
+                ImGui::TableSetupColumn("Allocator", ImGuiTableColumnFlags_WidthStretch);
+                ImGui::TableSetupColumn("Used", ImGuiTableColumnFlags_WidthFixed, 90.0f);
+                ImGui::TableSetupColumn("Capacity", ImGuiTableColumnFlags_WidthFixed, 90.0f);
+                ImGui::TableSetupColumn("Remaining", ImGuiTableColumnFlags_WidthFixed, 90.0f);
+                ImGui::TableSetupColumn("Usage", ImGuiTableColumnFlags_WidthFixed, 80.0f);
+                ImGui::TableHeadersRow();
+
+                for (const auto& stat : stats)
+                {
+                    const float usage =
+                        stat.capacity > 0
+                        ? static_cast<float>(stat.used_size) / static_cast<float>(stat.capacity)
+                        : 0.0f;
+
+                    ImGui::TableNextRow();
+
+                    ImGui::TableSetColumnIndex(0);
+                    ImGui::Text("%s", stat.name.c_str());
+
+                    ImGui::TableSetColumnIndex(1);
+                    ImGui::Text("%.2f MiB", static_cast<double>(stat.used_size) / (1024.0 * 1024.0));
+
+                    ImGui::TableSetColumnIndex(2);
+                    ImGui::Text("%.2f MiB", static_cast<double>(stat.capacity) / (1024.0 * 1024.0));
+
+                    ImGui::TableSetColumnIndex(3);
+                    ImGui::Text("%.2f MiB", static_cast<double>(stat.remaining_size) / (1024.0 * 1024.0));
+
+                    ImGui::TableSetColumnIndex(4);
+                    ImGui::ProgressBar(usage, ImVec2(-FLT_MIN, 0.0f));
+                }
+
+                ImGui::EndTable();
+            }
+        };
+
+        ImGui::Spacing();
+        ImGui::Separator();
+        ImGui::Text("Resource Allocators");
+
+        const auto resource_alloc_stats = render_system.GetResourceAllocatorStats();
+        draw_allocator_stats("Resource_Allocator_Table", resource_alloc_stats);
+
+        ImGui::Spacing();
+        ImGui::Separator();
+        ImGui::Text("Scene Allocators");
+
+        const auto scene_alloc_stats = render_system.GetSceneAllocatorStats();
+        draw_allocator_stats("Scene_Allocator_Table", scene_alloc_stats);
+
+        ImGui::End();
+    }*/
+
+    void Editor::Draw(Scene& scene, RenderSystem& render_system)
+    {
+        ImGui::DockSpaceOverViewport();
+
+        if (ImGui::BeginMainMenuBar())
+        {
+            if (ImGui::BeginMenu("File")) { ImGui::EndMenu(); }
+            if (ImGui::BeginMenu("Window")) { ImGui::EndMenu(); }
+            ImGui::EndMainMenuBar();
+        }
+
+
+
+        DrawHierarchy(scene);
+        DrawInspector(scene);
+
+        auto texture = render_system.GetGraph()->FindTexture("LitSceneColor");
+
+        ViewportPanel viewport_panel;
+        viewport_panel.SetDisplayTexture(texture);
+		viewport_panel.Draw(scene, m_selected_object, m_camera);
+
     }
 
     void Editor::DrawInspector(Scene& scene)

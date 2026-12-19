@@ -42,7 +42,7 @@ namespace Alpha
 		bool Initialize(const Args& args);
 		void Finalize();
 
-		void Render(entt::registry& registry, Renderer::RenderContext& ctx);
+		void Render(entt::registry& registry, Renderer::RenderContext& ctx, RenderView& view);
 
 		Renderer::RenderGraph* GetGraph() const { return m_graph.get(); };
 

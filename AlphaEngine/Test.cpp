@@ -27,11 +27,10 @@
 #include "Source/Core/Serialization/ByteWriter.h"
 
 #include "ThirdParty/entt/entt.hpp"
-#include "ThirdParty/imgui/imgui.h"
+
 
 #include "Source/Runtime/System/RenderSystem.h"
 #include "Source/Runtime/System/RenderSceneBuilder.h"
-#include "Source/Runtime/System/CameraSystem.h"
 #include "Source/Runtime/Renderer/CameraComponent.h"
 
 #include "Source/Runtime/Spatial/TransformComponent.h"
@@ -773,36 +772,19 @@ void RunBistroDemo()
     auto& registry = scene.GetRegistry();
 
 
-    {
-        SceneObject& object = scene.CreateObject("MainCamera");
-
-        auto& transform = object.GetComponent<TransformComponent>();
-
-        transform.SetLocalPosition(Vector3(-10.0f, 5.f, -10.0f));
-
-        transform.LookAt(Vector3(0.0f, -0.023f, 1.0f));
-
-        object.AddComponent<CameraComponent>();
-    }
-
     TestLoader(
         scene,
         "Asset/Model/Bistro_v5_2/BistroExterior.fbx",
         "BistroExterior");
 
-    //TestLoader(
-    //    scene,
-    //    "Asset/Model/Bistro_v5_2/BistroInterior.fbx",
-    //    "BistroInterior");
-
     using namespace std::chrono;
 
     const duration<double, std::milli> target_frame_time(1000.0 / 60.0);
 
-    CameraSystem cm_sys;
     AnimationSystem anim_sys;
 
 	Editor editor;
+    editor.Initialize();
 
     static float speed = 2.0f;
 
@@ -811,164 +793,31 @@ void RunBistroDemo()
     {
         auto frame_start = high_resolution_clock::now();
 
-        scene.Update(1.0f / 60);
+        RenderCore::Get().BeginFrame();
 
-        cm_sys.Update(registry);
+        GUISystem::Get().BeginFrame();
+
+        editor.Update(scene);
+
+
+        scene.Update(1.0f / 60);
 
         anim_sys.Update(registry, 1.0f / 60);
 
-        RenderCore::Get().BeginFrame();
-        GUISystem::Get().BeginFrame();
+        editor.Draw(scene, render_system);
 
+        RenderView view{};
+        view.view = editor.m_camera.GetViewMatrix();
+        view.projection = editor.m_camera.GetProjectionMatrix();
+        view.camera_pos = editor.m_camera.m_transform.GetWorldMatrix()._4();
+        view.near_plane = editor.m_camera.m_component.GetNearPlane();
+        view.far_plane = editor.m_camera.m_component.GetFarPlane();
 
-        ImGui::DockSpaceOverViewport();
-
-        if (ImGui::BeginMainMenuBar())
-        {
-            if (ImGui::BeginMenu("File")) { ImGui::EndMenu(); }
-            if (ImGui::BeginMenu("Window")) { ImGui::EndMenu(); }
-            ImGui::EndMainMenuBar();
-        }
-
-
-
-		editor.DrawHierarchy(scene);
-		editor.DrawInspector(scene);
-
-        ImGui::Begin("Application Info");
-
-        const float fps = ImGui::GetIO().Framerate;
-        const float frame_time = fps > 0.0f ? 1000.0f / fps : 0.0f;
-
-        ImGui::Text("Application average: %.3f ms/frame (%.1f FPS)", frame_time, fps);
-
-        ImGui::Separator();
-        ImGui::Text("GPU Profile");
-
-        auto* profiler = RenderCore::Get().GetGPUProfiler();
-        auto& records = profiler->GetCollectedRecords();
-
-        float gpu_frame_total_ms = 0.0f;
-        for (auto& record : records)
-        {
-            gpu_frame_total_ms += record.elapsed_ms;
-        }
-
-        if (ImGui::BeginTable("GPU_Profile_Table", 3, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg))
-        {
-            ImGui::TableSetupColumn("Pass", ImGuiTableColumnFlags_WidthStretch);
-            ImGui::TableSetupColumn("Time", ImGuiTableColumnFlags_WidthFixed, 80.0f);
-            ImGui::TableSetupColumn("Ratio", ImGuiTableColumnFlags_WidthFixed, 60.0f);
-            ImGui::TableHeadersRow();
-
-            for (auto& record : records)
-            {
-                ImGui::TableNextRow();
-
-                ImGui::TableSetColumnIndex(0);
-                ImGui::Text("%s", record.name.c_str());
-
-                ImGui::TableSetColumnIndex(1);
-                ImGui::Text("%.3f ms", record.elapsed_ms);
-
-                ImGui::TableSetColumnIndex(2);
-                float percentage = (gpu_frame_total_ms > 0.0f) ? (record.elapsed_ms / gpu_frame_total_ms) * 100.0f : 0.0f;
-                ImGui::Text("%.1f%%", percentage);
-            }
-
-            ImGui::EndTable();
-        }
-
-        ImGui::Spacing();
-        ImGui::Separator();
-
-        ImGui::Text("GPU Frame:       %.3f ms", gpu_frame_total_ms);
-
-        const float target_60hz_ms = 1000.0f / 60.0f;
-        float headroom_ms = target_60hz_ms - gpu_frame_total_ms;
-
-        if (headroom_ms < 0.0f)
-        {
-            ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.4f, 1.0f), "GPU Headroom:    %.3f ms @60Hz (Over BUDGET!)", headroom_ms);
-        }
-        else
-        {
-            ImGui::Text("GPU Headroom:     %.3f ms @60Hz", headroom_ms);
-        }
-        auto scene_stats = render_system.GetSceneStats();
-        ImGui::Text("Instance Count: %u", scene_stats.instance_count);
-        ImGui::Text("Light Count: %u", scene_stats.light_count);
-
-
-
-        auto draw_allocator_stats = [](const char* table_name, const auto& stats)
-        {
-            if (ImGui::BeginTable(table_name, 5, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg))
-            {
-                ImGui::TableSetupColumn("Allocator", ImGuiTableColumnFlags_WidthStretch);
-                ImGui::TableSetupColumn("Used", ImGuiTableColumnFlags_WidthFixed, 90.0f);
-                ImGui::TableSetupColumn("Capacity", ImGuiTableColumnFlags_WidthFixed, 90.0f);
-                ImGui::TableSetupColumn("Remaining", ImGuiTableColumnFlags_WidthFixed, 90.0f);
-                ImGui::TableSetupColumn("Usage", ImGuiTableColumnFlags_WidthFixed, 80.0f);
-                ImGui::TableHeadersRow();
-
-                for (const auto& stat : stats)
-                {
-                    const float usage =
-                        stat.capacity > 0
-                        ? static_cast<float>(stat.used_size) / static_cast<float>(stat.capacity)
-                        : 0.0f;
-
-                    ImGui::TableNextRow();
-
-                    ImGui::TableSetColumnIndex(0);
-                    ImGui::Text("%s", stat.name.c_str());
-
-                    ImGui::TableSetColumnIndex(1);
-                    ImGui::Text("%.2f MiB", static_cast<double>(stat.used_size) / (1024.0 * 1024.0));
-
-                    ImGui::TableSetColumnIndex(2);
-                    ImGui::Text("%.2f MiB", static_cast<double>(stat.capacity) / (1024.0 * 1024.0));
-
-                    ImGui::TableSetColumnIndex(3);
-                    ImGui::Text("%.2f MiB", static_cast<double>(stat.remaining_size) / (1024.0 * 1024.0));
-
-                    ImGui::TableSetColumnIndex(4);
-                    ImGui::ProgressBar(usage, ImVec2(-FLT_MIN, 0.0f));
-                }
-
-                ImGui::EndTable();
-            }
-        };
-
-        ImGui::Spacing();
-        ImGui::Separator();
-        ImGui::Text("Resource Allocators");
-
-        const auto resource_alloc_stats = render_system.GetResourceAllocatorStats();
-        draw_allocator_stats("Resource_Allocator_Table", resource_alloc_stats);
-
-        ImGui::Spacing();
-        ImGui::Separator();
-        ImGui::Text("Scene Allocators");
-
-        const auto scene_alloc_stats = render_system.GetSceneAllocatorStats();
-        draw_allocator_stats("Scene_Allocator_Table", scene_alloc_stats);
-
-        ImGui::End();
-
-
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-        ImGui::Begin("Viewport");
-        {
-            ImVec2 viewport_size = ImGui::GetContentRegionAvail();
-
-            Texture* lit_scene_tex = render_system.GetGraph()->FindTexture("LitSceneColor");
-
-            ImGui::Image(lit_scene_tex, viewport_size);
-        }
-        ImGui::End();
-        ImGui::PopStyleVar();
+        const Matrix4x4 world = editor.m_camera.m_transform.GetWorldMatrix();
+        view.camera_pos = world._4();
+        view.camera_forward = Matrix4x4Forward(world);
+        view.camera_right = Matrix4x4Right(world);
+        view.camera_up = Matrix4x4Up(world);
 
         RenderContext ctx = {};
         ctx.command_list = RenderCore::Get().AcquireCommandList();
@@ -980,7 +829,7 @@ void RunBistroDemo()
 
         GUISystem::Get().EndFrame();
 
-        render_system.Render(registry, ctx);
+        render_system.Render(registry, ctx, view);
 
         ctx.profiler->Flush(ctx.command_list);
 

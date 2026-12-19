@@ -67,6 +67,9 @@ namespace Alpha::Renderer
         Buffer* GetBuffer(RGBufferHandle handle) const;
 
         void Execute(RenderContext& ctx);
+
+
+        const TSlotPalette<RGTextureResource>& GetTextureResources() const;
  
 
     };
