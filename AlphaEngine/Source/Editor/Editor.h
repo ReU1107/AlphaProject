@@ -13,6 +13,7 @@ namespace Alpha
 	public:
 		SceneObject* m_selected_object{ nullptr };
 		EditorCamera m_camera{};
+		String m_selected_resource_name{ "LitSceneColor" };
 
 	public:
 

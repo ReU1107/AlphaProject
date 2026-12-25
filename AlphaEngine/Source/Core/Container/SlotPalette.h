@@ -5,6 +5,8 @@
 #include "Core/Allocator/SlotAllocator.h"
 #include "Core/Assertion.h"
 
+#include <functional>
+
 namespace Alpha
 {
     // Tの実体オブジェクト配列をハッシュとindexで監理するクラス
@@ -99,5 +101,24 @@ namespace Alpha
 
         T& GetAt(UInt32 index) { return (*this)[index]; }
         const T& GetAt(UInt32 index) const { return (*this)[index]; }
+
+        using ForEachFunc = std::function<void(T&)>;
+        using ConstForEachFunc = std::function<void(const T&)>;
+
+        void ForEach(const ForEachFunc& func)
+        {
+            for (const auto& [key, index] : m_key_to_index_map)
+            {
+                func(m_palette[index]);
+            }
+        }
+
+        void ForEach(const ConstForEachFunc& func) const
+        {
+            for (const auto& [key, index] : m_key_to_index_map)
+            {
+                func(m_palette[index]);
+            }
+        }
     };
 }

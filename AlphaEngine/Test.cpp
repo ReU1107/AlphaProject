@@ -723,6 +723,35 @@ void TestLoader(
 
 }
 
+SceneObject& CreateFogVolume(
+    Scene& scene,
+    const char* name,
+    const float3& position,
+    const float3& size,
+    const float3& color,
+    float density,
+    EFogVolumeBlendMode blend_mode = EFogVolumeBlendMode::Add,
+    float falloff = 0.0f)
+{
+    SceneObject& object = scene.CreateObject(name);
+
+    auto& transform = object.GetComponent<TransformComponent>();
+    transform.SetLocalPosition(position);
+
+    auto& fog = object.AddComponent<FogVolumeComponent>();
+
+    fog.SetSize(size);
+    fog.SetColor(color);
+    fog.SetDensity(density);
+    fog.SetAnisotropy(0.0f);
+    fog.SetAbsorption(0.0f);
+    fog.SetScattering(1.0f);
+    fog.SetBlendWeight(1.0f);
+    fog.SetFalloff(falloff);
+    fog.SetBlendMode(blend_mode);
+
+    return object;
+}
 
 #include <thread>
 #include <chrono>
@@ -776,6 +805,26 @@ void RunBistroDemo()
         scene,
         "Asset/Model/Bistro_v5_2/BistroExterior.fbx",
         "BistroExterior");
+
+    auto& base_fog = CreateFogVolume(
+        scene,
+        "BaseFog",
+        float3(-3.0f, 5.0f, 0.0f),
+        float3(36.0f, 18.0f, 40.0f),
+        float3(0.85f, 0.90f, 0.95f),
+        0.045f,
+        EFogVolumeBlendMode::Add
+    );
+
+    auto& blend_fog = CreateFogVolume(
+        scene,
+        "BlendFog",
+        float3(-3.0f, 3.0f, -1.0f),
+        float3(36.0f, 8.0f, 9.0f),
+        float3(0.85f, 0.90f, 0.95f),
+        0.045f,
+        EFogVolumeBlendMode::Subtract
+    );
 
     using namespace std::chrono;
 

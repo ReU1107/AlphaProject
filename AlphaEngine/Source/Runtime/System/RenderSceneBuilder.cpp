@@ -327,8 +327,9 @@ namespace Alpha
             AxisAlignedBoundingBox aabb = volume_com.GetAABB();
 
             OrientedBoundingBox obb = CreateOBBFromAABB(aabb, transform.GetWorldMatrix());
-
+#if _DEBUG
             DebugRenderer::Get().DrawBox(obb, Color4::Red, 2.0f);
+#endif
 
             FogVolumeData volume{};
             volume.center = obb.center;

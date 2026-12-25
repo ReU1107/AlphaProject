@@ -398,6 +398,17 @@ namespace Alpha
 		return -VectorNormalize(mat._2().XYZ());
 	}
 
+	bool IsInsideClipSpace(const float4& clip_pos)
+	{
+		return clip_pos.W() > 0.000001f
+			&& clip_pos.X() >= -clip_pos.W()
+			&& clip_pos.X() <= clip_pos.W()
+			&& clip_pos.Y() >= -clip_pos.W()
+			&& clip_pos.Y() <= clip_pos.W()
+			&& clip_pos.Z() >= 0.0f
+			&& clip_pos.Z() <= clip_pos.W();
+	}
+
 	float QuaternionLengthSq(const Quaternion& q)
 	{
 		const float x = q.X();

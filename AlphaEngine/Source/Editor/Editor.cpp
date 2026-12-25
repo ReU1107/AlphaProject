@@ -475,7 +475,46 @@ namespace Alpha
         DrawHierarchy(scene);
         DrawInspector(scene);
 
-        auto texture = render_system.GetGraph()->FindTexture("LitSceneColor");
+        auto* graph = render_system.GetGraph();
+
+        ImGui::Begin("RenderGraph Resources");
+
+        if (ImGui::BeginTable("Textures", 1, ImGuiTableFlags_RowBg))
+        {
+            graph->GetTextureResources().ForEach(
+                [&](const Renderer::RGTextureResource& resource)
+            {
+                if (!resource.target)
+                    return;
+
+                ImGui::TableNextRow();
+                ImGui::TableSetColumnIndex(0);
+
+                bool selected =
+                    m_selected_resource_name == resource.name;
+
+                if (ImGui::Selectable(
+                    resource.name.c_str(),
+                    selected,
+                    ImGuiSelectableFlags_SpanAllColumns
+                    ))
+                {
+                    m_selected_resource_name = resource.name;
+                }
+            }
+            );
+
+            ImGui::EndTable();
+        }
+
+        ImGui::End();
+
+        Texture* texture = graph->FindTexture(m_selected_resource_name);
+
+        if (!texture)
+        {
+            texture = graph->FindTexture("LitSceneColor");
+        }
 
         ViewportPanel viewport_panel;
         viewport_panel.SetDisplayTexture(texture);

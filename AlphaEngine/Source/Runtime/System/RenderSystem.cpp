@@ -67,6 +67,7 @@ namespace Alpha
 
 		RenderSettings render_settings = {};
 		render_settings.cluster.max_lights_per_cluster = 64;
+		render_settings.froxel.grid_dimensions *= 2;
 
 		auto cluster_resources = AddClusterLightCullingPass(args.render_core, m_pipeline_layout, m_graph.get(), render_settings.cluster);
 		

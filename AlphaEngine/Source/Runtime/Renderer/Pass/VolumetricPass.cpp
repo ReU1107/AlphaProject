@@ -55,9 +55,12 @@ namespace Alpha::Renderer
 
 		auto depth = vbuffer_resources.depth_texture;
 
+		static const UInt32 width = 480;
+		static const UInt32 height = 270;
+
 		auto radiance = graph->CreateTexture("RadianceVolume",
 			{
-				480, 270, 1,
+				width, height, 1,
 				ERHIResourceDimension::Tex2D,
 				ERHIResourceBindFlags::ShaderResource | ERHIResourceBindFlags::UnorderedAccess,
 				ERHIResourceFormat::RGBAFloat
@@ -66,7 +69,7 @@ namespace Alpha::Renderer
 
 		auto transmittance = graph->CreateTexture("Transmittance",
 			{
-				480, 270, 1,
+				width, height, 1,
 				ERHIResourceDimension::Tex2D,
 				ERHIResourceBindFlags::ShaderResource | ERHIResourceBindFlags::UnorderedAccess,
 				ERHIResourceFormat::RGBAFloat
@@ -111,8 +114,8 @@ namespace Alpha::Renderer
 
 				RayTraceDispatchArgs desc = {
 					.pipeline = rtpso,
-					.width = 480,
-					.height = 270,
+					.width = width,
+					.height = height,
 					.depth = 1,
 				};
 

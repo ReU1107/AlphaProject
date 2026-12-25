@@ -94,6 +94,8 @@ namespace Alpha
 	Vector3 Matrix4x4Up(const Matrix4x4& mat);
 	Vector3 Matrix4x4Down(const Matrix4x4& mat);
 
+	bool IsInsideClipSpace(const float4& clip_pos);
+
 	// 四元数
 	float QuaternionLengthSq(const Quaternion& q);
 
