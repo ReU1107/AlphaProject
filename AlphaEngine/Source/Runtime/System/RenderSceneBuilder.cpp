@@ -327,8 +327,9 @@ namespace Alpha
             AxisAlignedBoundingBox aabb = volume_com.GetAABB();
 
             OrientedBoundingBox obb = CreateOBBFromAABB(aabb, transform.GetWorldMatrix());
-
+#if _DEBUG
             DebugRenderer::Get().DrawBox(obb, Color4::Red, 2.0f);
+#endif
 
             FogVolumeData volume{};
             volume.center = obb.center;
@@ -351,6 +352,13 @@ namespace Alpha
 
         }
 
+        std::sort(
+            m_fog_volumes.begin(), m_fog_volumes.end(),
+            [](const FogVolumeData& lhs, const FogVolumeData& rhs)
+            {
+                return lhs.blend_mode < rhs.blend_mode;
+            }
+        );
     }
 
     void RenderSceneBuilder::BuildAccelerationStructures(RenderContext& ctx, RenderScene& render_scene)

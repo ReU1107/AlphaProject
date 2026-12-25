@@ -41,10 +41,10 @@ namespace
             .data<&FogVolumeComponent::SetDensity, &FogVolumeComponent::GetDensity>("Density")
             .custom<PropertyMetadata>(
                 PropertyMetadata{
-                    .widget = EPropertyWidget::SliderInput,
+                    .widget = EPropertyWidget::Drag,
                     .min = 0.0f,
-                    .max = 10.0f,
-                    .step = 0.1f,
+                    .max = 2.0f,
+                    .step = 0.001f,
                 }
             )
 
@@ -61,9 +61,9 @@ namespace
             .data<&FogVolumeComponent::SetAbsorption, &FogVolumeComponent::GetAbsorption>("Absorption")
             .custom<PropertyMetadata>(
                 PropertyMetadata{
-                    .widget = EPropertyWidget::SliderInput,
+                    .widget = EPropertyWidget::Drag,
                     .min = 0.0f,
-                    .max = 10.0f,
+                    .max = 5.0f,
                     .step = 0.01f,
                 }
             )
@@ -71,9 +71,9 @@ namespace
             .data<&FogVolumeComponent::SetScattering, &FogVolumeComponent::GetScattering>("Scattering")
             .custom<PropertyMetadata>(
                 PropertyMetadata{
-                    .widget = EPropertyWidget::SliderInput,
+                    .widget = EPropertyWidget::Drag,
                     .min = 0.0f,
-                    .max = 10.0f,
+                    .max = 5.0f,
                     .step = 0.01f,
                 }
             )
@@ -91,7 +91,10 @@ namespace
             .data<&FogVolumeComponent::SetFalloff, &FogVolumeComponent::GetFalloff>("Falloff")
             .custom<PropertyMetadata>(
                 PropertyMetadata{
-                    .widget = EPropertyWidget::Input,
+                    .widget = EPropertyWidget::SliderInput,
+                    .min = 0.0f,
+                    .max = 1.0f,
+                    .step = 0.01f,
                 }
             )
 

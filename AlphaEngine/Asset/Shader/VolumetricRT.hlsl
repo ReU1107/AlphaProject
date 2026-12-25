@@ -59,8 +59,8 @@ void RayGenerate()
     // カメラから遮蔽物（不透明オブジェクト）までの距離（最大距離）
     float max_t = length(geometry_world_pos.xyz - origin);
     
-    uint step_count = 100;
-    float step_size = 1.0f;
+    uint step_count = 200;
+    float step_size = 0.5f;
 
     float3 radiance = 0.0;          // 深度値までの空間の色
     float3 transmittance = 1.0;     // 深度値までで残った透過度

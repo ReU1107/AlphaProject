@@ -10,6 +10,7 @@
 #include "RenderGraphBuilder.h"
 
 #include <imgui/imgui.h>
+#include <imguizmo/ImGuizmo.h>
 #include <windowsx.h>
 
 namespace
@@ -406,6 +407,7 @@ namespace Alpha::Renderer
 		io.DisplaySize = ImVec2((float)1920, (float)1080);
 
 		ImGui::NewFrame();
+		ImGuizmo::BeginFrame();
 	}
 
 	void GUISystem::EndFrame()

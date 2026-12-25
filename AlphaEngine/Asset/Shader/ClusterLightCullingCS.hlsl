@@ -10,23 +10,26 @@ struct PassConstants
 
 ConstantBuffer<PassConstants> pass_info : register(b2);
 
-
-
+// uvwは0～1の範囲
 float3 FroxelUVWToWorldPosition(float3 uvw, float4x4 inv_view_proj, float3 camera_pos, float near, float far)
 {
-    // フラスタムにおける一番近い面のとある一点
-
-    float2 clip_space_pos = float2(uvw.xy) * float2(2.0f, -2.0f) + float2(-1.0f, 1.0f);
-    float4 ndc_pos = float4(clip_space_pos, 1.0f, 1.0f);
+    // UV座標をDirectXのNDCである-1～1の範囲に変換
+    float2 ndc_xy = float2(uvw.xy) * float2(2.0f, -2.0f) + float2(-1.0f, 1.0f);
     
+    
+    // Reverse-Zを採用しているため、Z = 1でフラスタムにおける一番近い面のとある一点
+    float4 ndc_pos = float4(ndc_xy, 1.0f, 1.0f);
+    
+    // NDCから逆変換すると(1/wc) * Pw(x, y, z, 1)になる = (x/wc, y/wc, z/wc, 1/wc)
     float4 near_world_pos = mul(inv_view_proj, ndc_pos);
 
+    // w = 1/wc になってる　それを除算することでwを1にしたPw(x,y,z,1)にできる
     near_world_pos /= near_world_pos.w; // w除算
 
     // カメラから一番近い面までのベクトル
     float3 view_vector = near_world_pos.xyz - camera_pos;
 
-    // 
+    // 対数深度分割
     float linear_depth = near * pow(far / near, uvw.z);
     float depth_ratio = linear_depth / near;
     

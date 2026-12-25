@@ -167,4 +167,17 @@ namespace Alpha
 		}
 	}
 
+	const Matrix4x4& Scene::GetWorldMatrix(SceneObject* object)
+	{
+		auto& transform = m_registry.get<TransformComponent>(object->GetEntity());
+
+		auto parent = object->GetParent();
+		if (parent)
+			transform.SetWorldMatrix(MatrixMultiply(transform.GetLocalMatrix(), GetWorldMatrix(parent)));
+		else
+			transform.SetWorldMatrix(transform.GetLocalMatrix());
+
+		return transform.GetWorldMatrix();
+	}
+
 };
