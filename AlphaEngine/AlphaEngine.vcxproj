@@ -167,6 +167,7 @@
     <ClCompile Include="Source\Runtime\Animation\AnimationDefinitions.cpp" />
     <ClCompile Include="Source\Runtime\Asset\Importer\DDS\DDSLoader.cpp" />
     <ClCompile Include="Source\Runtime\D3D12\D3D12QueryHeap.cpp" />
+    <ClCompile Include="Source\Runtime\ForceField\ForceFieldSystem.cpp" />
     <ClCompile Include="Source\Runtime\Particle\ParticleEmitterComponent.cpp" />
     <ClCompile Include="Source\Runtime\Particle\ParticleRender.cpp" />
     <ClCompile Include="Source\Runtime\Particle\ParticleSystem.cpp" />
@@ -334,6 +335,7 @@
     <ClInclude Include="Source\Runtime\Asset\Importer\DDS\DDSLoader.h" />
     <ClInclude Include="Source\Runtime\D3D12\D3D12QueryHeap.h" />
     <ClInclude Include="Source\Runtime\D3D12\D3D12RayTracePipeline.h" />
+    <ClInclude Include="Source\Runtime\ForceField\Module.h" />
     <ClInclude Include="Source\Runtime\Particle\Definitions.h" />
     <ClInclude Include="Source\Runtime\Particle\Module.h" />
     <ClInclude Include="Source\Runtime\Particle\ParticleEmitterComponent.h" />
@@ -368,6 +370,8 @@
     <ClInclude Include="Source\Runtime\Scene\SceneGraph.h" />
     <ClInclude Include="Source\Runtime\Renderer\Pass\CompositePass.h" />
     <ClInclude Include="Source\Runtime\System\Definitions.h" />
+    <ClInclude Include="Source\Runtime\ForceField\ForceFieldSystem.h" />
+    <ClInclude Include="Source\Runtime\System\EffectSystem.h" />
     <ClInclude Include="Source\Runtime\System\RenderSceneBuilder.h" />
     <ClInclude Include="Source\Runtime\Renderer\Pass\VolumetricPass.h" />
     <ClInclude Include="Source\Runtime\Renderer\Pass\FroxelLightingPass.h" />
@@ -561,6 +565,7 @@
     <None Include="Asset\Particle.hlsli" />
     <None Include="Asset\Resource.hlsli" />
     <None Include="Asset\Shader\Geometry.hlsli" />
+    <None Include="Asset\Shader\TestField.hlsli" />
     <None Include="Asset\Utility.hlsli" />
     <None Include="packages.config" />
     <None Include="Asset\Sample.hlsli" />

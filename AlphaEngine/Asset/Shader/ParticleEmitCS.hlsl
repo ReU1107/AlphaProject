@@ -150,6 +150,7 @@ void main(uint3 id : SV_DispatchThreadID)
         particle.end_size = emit_command.end_size;
         particle.packed_start_color = PackUnorm4x8(emit_command.start_color);
         particle.packed_end_color = PackUnorm4x8(emit_command.end_color);
+        //particle.inverse_mass = emit_command.m
 
         particle_buffer[particle_offset + i] = particle;
     }

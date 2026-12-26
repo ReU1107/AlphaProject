@@ -18,8 +18,12 @@
 
 #include "RenderSceneBuilder.h"
 
+// Todo : 後で移動させる
 #include "Particle/ParticleSystem.h"
 #include "Particle/ParticleRender.h"
+
+#include "ForceField/Module.h"
+//
 
 
 #include <imgui/imgui.h>
@@ -27,15 +31,16 @@ namespace Alpha
 {
 	using namespace Renderer;
 	using namespace Particle;
+	using namespace ForceField;
 	RenderSystem::~RenderSystem() = default;
-
-	static TUnique<Texture> test = nullptr;
 
 	struct RenderSettings
 	{
 		ClusterGridSettings cluster{};
 		FroxelLightingSettings froxel{};
 	};
+
+	static ForceFieldSystem force_field_system;
 
 	bool RenderSystem::Initialize(const Args& args)
 	{
@@ -54,6 +59,13 @@ namespace Alpha
 		};
 		m_particle_system = std::make_unique<ParticleSystem>();
 		m_particle_system->Initialize(ps_args);
+
+		ForceFieldSystem::Args fs_args = {
+			.render_core = RenderCore::GetPtr(),
+			.layout = m_pipeline_layout,
+		};
+		
+		force_field_system.Initialize(fs_args);
 
 		m_scene = std::make_unique<RenderScene>();
 		m_scene->Initialize({ args.render_core });
@@ -168,6 +180,22 @@ namespace Alpha
 		}
 		ctx.instance_count = constants.instance_count;
 
+		const float3 center = float3(0.0f, 5.0f, 0.0f);
+
+		force_field_system.AddRadialField(
+			center,
+			20.0f,
+			-30.0f
+		);
+
+		force_field_system.AddVortexField(
+			center,
+			20.0f,
+			float3(0.0f, 1.0f, 0.0f),
+			2.0f
+		);
+		force_field_system.Update(ctx);
+
 		// ここで
 		ParticleContext pctx = {};
 		pctx.command_list = ctx.command_list;
@@ -175,6 +203,7 @@ namespace Alpha
 		pctx.transient_buffer = RenderCore::Get().GetTransientAllocator();
 		pctx.profiler = RenderCore::Get().GetGPUProfiler();
 		pctx.delta_time = 1.0f / 60;
+		pctx.force_field = force_field_system.GetBufferIndices().read_force_field;
 
 		m_particle_system->Update(registry, pctx);
 

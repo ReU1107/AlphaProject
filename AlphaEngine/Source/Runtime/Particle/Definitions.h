@@ -84,6 +84,7 @@ namespace Alpha::Particle
         float time;               // シミュレーションの経過秒
         float delta_time;         // 今回の更新時間
         UInt32 simulation_step;   // シミュレーションの更新回数
+        UInt32 force_field;
     };
 
     struct ParticleContext
@@ -92,6 +93,7 @@ namespace Alpha::Particle
         TransientBufferAllocator* transient_buffer{ nullptr };
 		GPUProfiler* profiler{ nullptr };
         UInt32 current_frame_index{ 0 };
+        uint force_field;
 
         float delta_time{ 0.0f };
     };

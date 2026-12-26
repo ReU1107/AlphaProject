@@ -74,6 +74,8 @@ struct ParticleFrameConstants
     float delta_time;
     uint step_count;
     
+    uint force_field;
+    
 };
 
 ConstantBuffer<ParticleBufferIndices> particle_buffers : register(b2);
