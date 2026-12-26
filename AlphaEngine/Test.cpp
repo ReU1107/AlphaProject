@@ -20,6 +20,7 @@
 #include "Source/Runtime/Asset/Module.h"
 #include "Source/Runtime/Animation/Module.h"
 #include "Source/Runtime/Renderer/Module.h"
+#include "Source/Runtime/ForceField/Module.h"
 
 #include "Source/Runtime/Scene/Module.h"
 
@@ -56,6 +57,7 @@ using namespace Alpha;
 using namespace Alpha::Renderer;
 using namespace Alpha::Particle;
 using namespace Alpha::Animation;
+using namespace Alpha::ForceField;
 #include "BistroLocalLights_Alpha.inl"
 
 struct FBXImportContext
@@ -756,8 +758,120 @@ SceneObject& CreateFogVolume(
 #include <thread>
 #include <chrono>
 
-void RunBistroDemo()
+void RunBistroDemo(Scene& scene)
 {
+
+
+    TestLoader(
+        scene,
+        "Asset/Model/Bistro_v5_2/BistroExterior.fbx",
+        "BistroExterior");
+
+    auto& base_fog = CreateFogVolume(
+        scene,
+        "BaseFog",
+        float3(-3.0f, 5.0f, 0.0f),
+        float3(36.0f, 18.0f, 40.0f),
+        float3(0.85f, 0.90f, 0.95f),
+        0.045f,
+        EFogVolumeBlendMode::Add
+    );
+
+    auto& blend_fog = CreateFogVolume(
+        scene,
+        "BlendFog",
+        float3(-3.0f, 3.0f, -1.0f),
+        float3(36.0f, 8.0f, 9.0f),
+        float3(0.85f, 0.90f, 0.95f),
+        0.045f,
+        EFogVolumeBlendMode::Subtract
+    );
+
+}
+
+void CreateParticleTestScene(Scene& scene)
+{
+    // 床
+    {
+        auto& object = scene.CreateObject("Floor");
+
+        object.AddComponent<MeshComponent>();
+
+        auto& transform = object.GetComponent<TransformComponent>();
+
+        transform.SetLocalPosition(float3(0.0f, -0.5f, 0.0f));
+        transform.SetLocalScale(float3(50.0f, 1.0f, 50.0f));
+    }
+
+    // 床
+    {
+        auto& floor = scene.CreateObject("Floor");
+        floor.AddComponent<MeshComponent>();
+
+        auto& transform = floor.GetComponent<TransformComponent>();
+        transform.SetLocalPosition(float3(0, -0.5f, 0));
+        transform.SetLocalScale(float3(50, 1, 50));
+    }
+
+    auto create_emitter = [&](
+        const char* name,
+        const float3& pos,
+        const float4& color)
+    {
+        auto& object = scene.CreateObject(name);
+
+        auto& transform = object.GetComponent<TransformComponent>();
+        transform.SetLocalPosition(pos);
+
+        auto& emitter = object.AddComponent<ParticleEmitterComponent>();
+
+        emitter.SetShapeSphereSurface(1.0f);
+        emitter.start_color = color;
+        emitter.end_color = float4(color.XYZ(), 0.0f);
+    };
+
+    create_emitter(
+        "RedEmitter",
+        float3(8.0f, 5.0f, 0.0f),
+        float4(1, 0.05f, 0.05f, 1)
+    );
+
+    create_emitter(
+        "GreenEmitter",
+        float3(-4.0f, 5.0f, 6.928f),
+        float4(0.05f, 1, 0.05f, 1)
+    );
+
+    create_emitter(
+        "BlueEmitter",
+        float3(-4.0f, 5.0f, -6.928f),
+        float4(0.05f, 0.2f, 1, 1)
+    );
+    {
+        auto& object = scene.CreateObject("Light");
+
+        auto& transform = object.GetComponent<TransformComponent>();
+        transform.SetLocalPosition(float3(0.0f, 5.0f, 0.0f));
+        const float deg2rad = 3.14159265f / 180.0f;
+        transform.SetLocalRotation(QuaternionRollPitchYaw(
+            0.0f,               // roll (Z)
+            50.0f * deg2rad,    // pitch (X)
+            -30.0f * deg2rad    // yaw (Y)
+        ));
+
+        auto& emitter = object.AddComponent<LightComponent>();
+        emitter.SetIntensity(3.0f);
+        emitter.SetColor(Color3::NavajoWhite);
+        emitter.type = ELightType::Directional;
+        object.AddComponent<MainLight>();
+    }
+
+}
+
+int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LPSTR lpCmdLine, _In_ int nCmdShow)
+{
+    
+
     WindowSystem::Args win_args =
     {
         .title = "AlphaEngine",
@@ -767,7 +881,7 @@ void RunBistroDemo()
     };
 
     if (!WindowSystem::Startup(win_args))
-        return ;
+        return true;
 
     AssetManager::Args asset_args =
     {
@@ -800,31 +914,8 @@ void RunBistroDemo()
 
     auto& registry = scene.GetRegistry();
 
-
-    TestLoader(
-        scene,
-        "Asset/Model/Bistro_v5_2/BistroExterior.fbx",
-        "BistroExterior");
-
-    auto& base_fog = CreateFogVolume(
-        scene,
-        "BaseFog",
-        float3(-3.0f, 5.0f, 0.0f),
-        float3(36.0f, 18.0f, 40.0f),
-        float3(0.85f, 0.90f, 0.95f),
-        0.045f,
-        EFogVolumeBlendMode::Add
-    );
-
-    auto& blend_fog = CreateFogVolume(
-        scene,
-        "BlendFog",
-        float3(-3.0f, 3.0f, -1.0f),
-        float3(36.0f, 8.0f, 9.0f),
-        float3(0.85f, 0.90f, 0.95f),
-        0.045f,
-        EFogVolumeBlendMode::Subtract
-    );
+    CreateParticleTestScene(scene);
+    //RunBistroDemo(scene);
 
     using namespace std::chrono;
 
@@ -832,7 +923,7 @@ void RunBistroDemo()
 
     AnimationSystem anim_sys;
 
-	Editor editor;
+    Editor editor;
     editor.Initialize();
 
     static float speed = 2.0f;
@@ -903,13 +994,6 @@ void RunBistroDemo()
 
     WindowSystem::Shutdown();
 
-}
-
-
-int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LPSTR lpCmdLine, _In_ int nCmdShow)
-{
-    
-    RunBistroDemo();
 
     return 0;
 }

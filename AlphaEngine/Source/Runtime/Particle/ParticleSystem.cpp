@@ -152,6 +152,7 @@ namespace Alpha::Particle
 		constants.time = m_time;
 		constants.delta_time = ctx.delta_time;
 		constants.simulation_step = m_simulation_step++;
+		constants.force_field = ctx.force_field;
 		// カウントリセット
 		ctx.command_list->SetComputePipeline(m_reset_pipeline);
 
