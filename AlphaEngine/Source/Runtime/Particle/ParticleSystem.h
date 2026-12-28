@@ -37,6 +37,7 @@ namespace Alpha::Particle
 
 		TArray<ParticleEmitCommand> m_emit_commands{};
 
+		PipelineLayout* m_pipeline_layout{ nullptr };
 		ComputePipeline* m_emit_pipeline{ nullptr };
 
 		ComputePipeline* m_update_pipeline{ nullptr };
@@ -60,7 +61,6 @@ namespace Alpha::Particle
 		{
 			RenderCore* render_core{ nullptr };
 			
-			PipelineLayout* layout{ nullptr };
 
 			UInt32 max_particle_count{ 10000 };
 

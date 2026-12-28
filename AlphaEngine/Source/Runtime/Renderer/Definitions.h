@@ -405,18 +405,54 @@ namespace Alpha::Renderer
 
 	};
 
+	struct RenderView
+	{
+		float4x4 view;
+		float4x4 projection;
+
+		float3 camera_pos;
+		float3 camera_forward;
+		float3 camera_right;
+		float3 camera_up;
+
+		float near_plane;
+		float far_plane;
+	};
+
+	struct FrameRenderConstants
+	{
+		float4x4 view;
+		float4x4 view_proj;
+		float4x4 inv_view_proj;
+		float4 camera_pos;
+		float4 frustum_planes;
+
+		float3 camera_up;
+		uint instance_count;
+
+		float3 camera_right;
+		uint light_count;
+		float3 camera_forward;
+		uint main_light;
+		uint fog_volume_count;
+
+		uint debug_value{ 0 };
+	};
+
+	class RenderScene;
+
 	struct RenderContext
 	{
 		CommandList* command_list{ nullptr };
 		TransientBufferAllocator* transient_buffer{ nullptr };
 		GPUProfiler* profiler{ nullptr };
 		Texture* current_back_buffer{ nullptr };
+		RenderScene* scene{ nullptr };
+
+		UInt32 main_light_index{ 0 };
 		UInt32 current_frame_index{ 0 };
 
-		UInt64 current_camera_offset{ 0 };
-
 		UInt32 instance_count{ 0 };
-		Matrix4x4 inv_view_proj{ Matrix4x4::Identity };
 
 		UInt32 width{ 0 };
 		UInt32 height{ 0 };

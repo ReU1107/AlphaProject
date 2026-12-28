@@ -167,7 +167,9 @@
     <ClCompile Include="Source\Runtime\Animation\AnimationDefinitions.cpp" />
     <ClCompile Include="Source\Runtime\Asset\Importer\DDS\DDSLoader.cpp" />
     <ClCompile Include="Source\Runtime\D3D12\D3D12QueryHeap.cpp" />
-    <ClCompile Include="Source\Runtime\ForceField\ForceFieldSystem.cpp" />
+    <ClCompile Include="Source\Runtime\Spatial\RadialFieldInjector.cpp" />
+    <ClCompile Include="Source\Runtime\Spatial\VectorFieldSystem.cpp" />
+    <ClCompile Include="Source\Runtime\Spatial\VortexFieldInjector.cpp" />
     <ClCompile Include="Source\Runtime\Particle\ParticleEmitterComponent.cpp" />
     <ClCompile Include="Source\Runtime\Particle\ParticleRender.cpp" />
     <ClCompile Include="Source\Runtime\Particle\ParticleSystem.cpp" />
@@ -253,7 +255,7 @@
     <ClCompile Include="Source\Runtime\Renderer\Pass\VolumetricPass.cpp" />
     <ClCompile Include="Source\Runtime\Renderer\Pass\FroxelLightingPass.cpp" />
     <ClCompile Include="Source\Runtime\Renderer\RenderScene.cpp" />
-    <ClCompile Include="Source\Runtime\System\RenderSystem.cpp" />
+    <ClCompile Include="Source\Runtime\Renderer\RenderSystem.cpp" />
     <ClCompile Include="Source\Runtime\Spatial\TransformComponent.cpp" />
     <ClCompile Include="Source\Runtime\Renderer\Pass\VBufferPass.cpp" />
     <ClCompile Include="Source\Runtime\Renderer\Pass\VertexComputePass.cpp" />
@@ -322,6 +324,8 @@
     <ClInclude Include="Source\Core\Math\Frustum.h" />
     <ClInclude Include="Source\Core\Math\Plane.h" />
     <ClInclude Include="Source\Core\Reflection.h" />
+    <ClInclude Include="Source\Core\Time\TimeCurve.h" />
+    <ClInclude Include="Source\Core\Time\Timeline.h" />
     <ClInclude Include="Source\Editor\AssetBrowser.h" />
     <ClInclude Include="Source\Editor\Console.h" />
     <ClInclude Include="Source\Editor\Editor.h" />
@@ -335,7 +339,10 @@
     <ClInclude Include="Source\Runtime\Asset\Importer\DDS\DDSLoader.h" />
     <ClInclude Include="Source\Runtime\D3D12\D3D12QueryHeap.h" />
     <ClInclude Include="Source\Runtime\D3D12\D3D12RayTracePipeline.h" />
-    <ClInclude Include="Source\Runtime\ForceField\Module.h" />
+    <ClInclude Include="Source\Runtime\Spatial\Definitions.h" />
+    <ClInclude Include="Source\Runtime\Spatial\Module.h" />
+    <ClInclude Include="Source\Runtime\Spatial\RadialFieldInjector.h" />
+    <ClInclude Include="Source\Runtime\Spatial\VortexFieldInjector.h" />
     <ClInclude Include="Source\Runtime\Particle\Definitions.h" />
     <ClInclude Include="Source\Runtime\Particle\Module.h" />
     <ClInclude Include="Source\Runtime\Particle\ParticleEmitterComponent.h" />
@@ -370,7 +377,7 @@
     <ClInclude Include="Source\Runtime\Scene\SceneGraph.h" />
     <ClInclude Include="Source\Runtime\Renderer\Pass\CompositePass.h" />
     <ClInclude Include="Source\Runtime\System\Definitions.h" />
-    <ClInclude Include="Source\Runtime\ForceField\ForceFieldSystem.h" />
+    <ClInclude Include="Source\Runtime\Spatial\VectorFieldSystem.h" />
     <ClInclude Include="Source\Runtime\System\EffectSystem.h" />
     <ClInclude Include="Source\Runtime\System\RenderSceneBuilder.h" />
     <ClInclude Include="Source\Runtime\Renderer\Pass\VolumetricPass.h" />
@@ -494,7 +501,7 @@
     <ClInclude Include="Source\Runtime\Renderer\MeshComponent.h" />
     <ClInclude Include="Source\Runtime\RenderCore\TransientBufferAllocator.h" />
     <ClInclude Include="Source\Runtime\Renderer\RenderResourceManager.h" />
-    <ClInclude Include="Source\Runtime\System\RenderSystem.h" />
+    <ClInclude Include="Source\Runtime\Renderer\RenderSystem.h" />
     <ClInclude Include="Source\Runtime\Renderer\Types.h" />
     <ClInclude Include="Source\Runtime\Scene\Scene.h" />
     <ClInclude Include="Source\Runtime\Scene\SceneObject.h" />

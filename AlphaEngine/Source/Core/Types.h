@@ -1,26 +1,36 @@
 ﻿#pragma once
+
+#ifdef __cplusplus
+
 #include <cstdint>
 #include <cstddef>
 
 namespace Alpha
 {
-    using UInt8 = uint8_t;
-    using UInt16 = uint16_t;
-    using UInt32 = uint32_t;
-    using UInt64 = uint64_t;
+    using UInt8 = std::uint8_t;
+    using UInt16 = std::uint16_t;
+    using UInt32 = std::uint32_t;
+    using UInt64 = std::uint64_t;
 
-    using Int8 = int8_t;
-    using Int16 = int16_t;
-    using Int32 = int32_t;
-    using Int64 = int64_t;
+    using Int8 = std::int8_t;
+    using Int16 = std::int16_t;
+    using Int32 = std::int32_t;
+    using Int64 = std::int64_t;
 
-    // hlsl用
+    // HLSL用
     using uint = UInt32;
 
-    // 浮動小数点はdouble使うことないと思うし
+    // かっこつけて用意したんだけど辞める;;
+    using USize = std::size_t;
     using Float = float;
-
     using Bool = bool;
-
-    using USize = size_t;
 }
+
+#define SHARED_CONST inline constexpr
+
+#else
+
+// HLSL
+#define SHARED_CONST static const
+
+#endif

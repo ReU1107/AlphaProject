@@ -32,13 +32,24 @@ namespace Alpha
         m_fog_volumes.reserve(100);
         m_procedural_primitives.reserve(1000);
 
+        m_pipeline_layout = RenderCore::Get().CreatePipelineLayout(
+            [](PipelineLayout& layout)
+            {
+                layout.AddRootCBV(10, ERHIShaderFlags::All);
+                layout.SetFlags(ERHIPipelineLayoutFlags::Bindless);
+            }
+        );
+
         m_vertex_compute_pass = std::make_unique<VertexComputePass>();
 
         m_vertex_compute_pass->Initialize(
             {
                 args.render_core,
-                args.layout
+                m_pipeline_layout
             });
+
+        m_scene = std::make_unique<RenderScene>();
+        m_scene->Initialize({ args.render_core });
 
         return true;
     }
@@ -48,16 +59,25 @@ namespace Alpha
     {
     }
 
-    void RenderSceneBuilder::Build(entt::registry& registry, RenderContext& ctx, Renderer::RenderScene& render_scene)
+    void RenderSceneBuilder::Build(entt::registry& registry, RenderContext& ctx)
     {
+        // シーン構築前に読み込みによるモデルリソースのAS構築
+        RenderCore::Get().GetASBuilder()->RecordBuildCommands(ctx.command_list);
+
+        m_scene->Reset(ctx.current_frame_index);
+
         m_instances.clear();
         m_lights.clear();
         m_fog_volumes.clear();
         m_procedural_primitives.clear();
 
-        const Frustum frustum = CreateFrustum(ctx.inv_view_proj, 1.0f, 0.0f);
+        //const Frustum frustum = CreateFrustum(ctx.inv_view_proj, 1.0f, 0.0f);
 
+        auto render_scene = m_scene.get();
         UInt64 vertex_count = BuildMeshes(registry, ctx, render_scene);
+        
+        // 本来フラスタムの当たり判定をとるんだけど一旦なし
+        Frustum frustum;
 
         BuildVolumes(registry, frustum, render_scene);
 
@@ -66,28 +86,45 @@ namespace Alpha
 
         if (!m_instances.empty())
         {
-            render_scene.WriteInstances(m_instances.data(), static_cast<UInt32>(m_instances.size()));
+            render_scene->WriteInstances(m_instances.data(), static_cast<UInt32>(m_instances.size()));
         }
         if (!m_lights.empty())
         {
-            render_scene.WriteLights(m_lights.data(), static_cast<UInt32>(m_lights.size()));
+            render_scene->WriteLights(m_lights.data(), static_cast<UInt32>(m_lights.size()));
         }
 
         if (!m_fog_volumes.empty())
         {
-            render_scene.WriteFogVolumes(m_fog_volumes.data(), static_cast<UInt32>(m_fog_volumes.size()));
+            render_scene->WriteFogVolumes(m_fog_volumes.data(), static_cast<UInt32>(m_fog_volumes.size()));
         }
 
         if (!m_procedural_primitives.empty())
         {
-			render_scene.WriteProceduralPrimitives(m_procedural_primitives.data(), static_cast<UInt32>(m_procedural_primitives.size()));
+			render_scene->WriteProceduralPrimitives(m_procedural_primitives.data(), static_cast<UInt32>(m_procedural_primitives.size()));
         }
 
+        ctx.command_list->SetPipelineLayout(m_pipeline_layout);
+
+        SystemBufferIndices indices =
+        {
+            .static_res = RenderResourceManager::Get().GetBufferIndices(),
+            .dynamic_res = m_scene->GetBufferIndices(),
+        };
+
+        auto* transient = ctx.transient_buffer;
+
+        {
+            UInt64 offset = transient->WriteData(&indices);
+
+            ctx.command_list->SetComputeCBV(transient->GetBuffer(), offset, 0);
+
+            ctx.command_list->SetGraphicsCBV(transient->GetBuffer(), offset, 0);
+        }
 
         {
             auto handle = ctx.profiler->Begin("VertexComputePass", ctx.command_list);
 
-            m_vertex_compute_pass->Execute(ctx, render_scene.GetDynamicVertexAllocator()->GetBuffer(), vertex_count);
+            m_vertex_compute_pass->Execute(ctx, render_scene->GetDynamicVertexAllocator()->GetBuffer(), vertex_count);
 
             ctx.profiler->End(handle, ctx.command_list);
         }
@@ -102,7 +139,12 @@ namespace Alpha
 
     }
 
-    UInt64 RenderSceneBuilder::BuildMeshes(entt::registry& registry, RenderContext& ctx, RenderScene& render_scene)
+    Renderer::RenderScene* RenderSceneBuilder::GetScene() const
+    {
+        return m_scene.get();
+    }
+
+    UInt64 RenderSceneBuilder::BuildMeshes(entt::registry& registry, RenderContext& ctx, RenderScene* render_scene)
     {
         auto& resource_manager = RenderResourceManager::Get();
 
@@ -113,7 +155,7 @@ namespace Alpha
         UInt64 dynamic_vertex_count = 0;
 
         UInt32 static_position_index = resource_manager.GetBufferIndices().position;
-        UInt32 dynamic_position_index = render_scene.GetBufferIndices().position_srv;
+        UInt32 dynamic_position_index = render_scene->GetBufferIndices().position_srv;
 
         for (auto [entity, mesh_com, transform] : view.each())
         {
@@ -140,7 +182,7 @@ namespace Alpha
 
                 ResolveMaterialTextures(gpu_materials);
 
-				UInt64 material_byte_offset = render_scene.GetOverrideMaterialAllocator()->WriteData(gpu_materials.data(), gpu_materials.size());
+				UInt64 material_byte_offset = render_scene->GetOverrideMaterialAllocator()->WriteData(gpu_materials.data(), gpu_materials.size());
 
                 instance.override_material_element_offset = material_byte_offset / sizeof(MaterialData);
             }
@@ -160,33 +202,33 @@ namespace Alpha
 
                     if (!palette.empty())
                     {
-                        const UInt64 palette_byte_offset = render_scene.GetMatrixPaletteAllocator()->WriteData(palette.data(), palette.size());
+                        const UInt64 palette_byte_offset = render_scene->GetMatrixPaletteAllocator()->WriteData(palette.data(), palette.size());
 
                         instance.matrix_palette_offset = palette_byte_offset / sizeof(Matrix4x4);
                     }
 
                 }
 
-                UInt64 vertex_byte_offset = render_scene.GetDynamicVertexAllocator()->AllocateOffset(mesh.vertex_position_alloc.size);
+                UInt64 vertex_byte_offset = render_scene->GetDynamicVertexAllocator()->AllocateOffset(mesh.vertex_position_alloc.size);
 
                 instance.vertex_element_offset = vertex_byte_offset / sizeof(Vector3);
 
 
-                render_scene.GetVertToInstanceAllocator()->FillData(current_instance_id, mesh.vertex_count);
+                render_scene->GetVertToInstanceAllocator()->FillData(current_instance_id, mesh.vertex_count);
 
 
                 dynamic_vertex_count += mesh.vertex_count;
 
 
-                UInt64 as_byte_offset = render_scene.GetBLASAllocator()->AllocateOffset(mesh.as.size);
+                UInt64 as_byte_offset = render_scene->GetBLASAllocator()->AllocateOffset(mesh.as.size);
 
                 BLASRequest request =
                 {
-                    .vertex_buffer = render_scene.GetDynamicVertexAllocator()->GetBuffer(),
+                    .vertex_buffer = render_scene->GetDynamicVertexAllocator()->GetBuffer(),
                     .vertex_offset = vertex_byte_offset,
                     .index_buffer = buffers.index,
                     .index_offset = mesh.index_alloc.offset,
-                    .result_buffer = render_scene.GetBLASAllocator()->GetBuffer(),
+                    .result_buffer = render_scene->GetBLASAllocator()->GetBuffer(),
                     .result_offset = as_byte_offset,
                     .source_as_buffer = buffers.source_as,
                     .source_as_offset = mesh.as.source_alloc.offset,
@@ -208,7 +250,7 @@ namespace Alpha
 
                 m_render_core->GetASBuilder()->AddUpdateRequest(request);
 
-                as_instance.blas_gpu_address = render_scene.GetBLASAllocator()->GetBuffer()->GetGPUAddress() + as_byte_offset;
+                as_instance.blas_gpu_address = render_scene->GetBLASAllocator()->GetBuffer()->GetGPUAddress() + as_byte_offset;
 
 
                 instance.vertex_position_index = dynamic_position_index;
@@ -223,7 +265,7 @@ namespace Alpha
             }
             // Dynamic実装したらASの再構築
 
-            render_scene.GetTLASInstanceAllocator()->WriteData(&as_instance);
+            render_scene->GetTLASInstanceAllocator()->WriteData(&as_instance);
 
 
             m_instances.push_back(instance);
@@ -259,7 +301,7 @@ namespace Alpha
         }
     }
 
-    void RenderSceneBuilder::BuildLights(entt::registry& registry,RenderScene& render_scene)
+    void RenderSceneBuilder::BuildLights(entt::registry& registry,RenderScene* render_scene)
     {
 		auto view = registry.view<LightComponent, TransformComponent>();
 
@@ -318,7 +360,7 @@ namespace Alpha
         return obb;
     }
 
-    void RenderSceneBuilder::BuildVolumes(entt::registry& registry, const Frustum& frustum, RenderScene& render_scene)
+    void RenderSceneBuilder::BuildVolumes(entt::registry& registry, const Frustum& frustum, RenderScene* render_scene)
     {
 		auto view = registry.view<FogVolumeComponent, TransformComponent>();
 
@@ -361,24 +403,24 @@ namespace Alpha
         );
     }
 
-    void RenderSceneBuilder::BuildAccelerationStructures(RenderContext& ctx, RenderScene& render_scene)
+    void RenderSceneBuilder::BuildAccelerationStructures(RenderContext& ctx, RenderScene* render_scene)
     {
         // BLASの更新
         m_render_core->GetASBuilder()->RecordUpdateCommands(ctx.command_list);
 
-        ctx.command_list->UAVBarrier(render_scene.GetBLASAllocator()->GetBuffer());
+        ctx.command_list->UAVBarrier(render_scene->GetBLASAllocator()->GetBuffer());
 
 
         RHIBuildTLASDesc desc{};
-        desc.instance_count = render_scene.GetTLASInstanceAllocator()->GetUsedSize() / sizeof(ASInstanceData);
-        desc.instance_desc_buffer = render_scene.GetTLASInstanceAllocator()->GetBuffer()->GetRHI();
-        desc.result_as_buffer = render_scene.GetTLASAllocator()->GetBuffer()->GetRHI();
-        desc.scratch_as_buffer = render_scene.GetTLASScratchAllocator()->GetBuffer()->GetRHI();
+        desc.instance_count = render_scene->GetTLASInstanceAllocator()->GetUsedSize() / sizeof(ASInstanceData);
+        desc.instance_desc_buffer = render_scene->GetTLASInstanceAllocator()->GetBuffer()->GetRHI();
+        desc.result_as_buffer = render_scene->GetTLASAllocator()->GetBuffer()->GetRHI();
+        desc.scratch_as_buffer = render_scene->GetTLASScratchAllocator()->GetBuffer()->GetRHI();
 
 
         ctx.command_list->BuildRaytracingAccelerationStructure(desc);
 
-        ctx.command_list->UAVBarrier(render_scene.GetTLASAllocator()->GetBuffer());
+        ctx.command_list->UAVBarrier(render_scene->GetTLASAllocator()->GetBuffer());
 
     }
 

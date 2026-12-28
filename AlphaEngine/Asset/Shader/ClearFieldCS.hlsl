@@ -1,7 +1,6 @@
-﻿#include "Resource.hlsli"
-#include "TestField.hlsli"
+﻿#include "TestField.hlsli"
 
-ConstantBuffer<ForceFieldBufferIndices> field_buffers : register(b2);
+ConstantBuffer<VectorFieldBufferIndices> field_buffers : register(b0);
 
 
 [numthreads(8, 8, 8)]

@@ -4,10 +4,13 @@
 #include "Scene/SceneObject.h"
 #include "EditorCamera.h"
 
-namespace Alpha
+namespace Alpha::Renderer
 {
 	class RenderSystem;
+}
 
+namespace Alpha
+{
 	class Editor
 	{
 	public:
@@ -21,7 +24,7 @@ namespace Alpha
 		void Finalize();
 
 		void Update(Scene& scene);
-		void Draw(Scene& scene, RenderSystem& render_system);
+		void Draw(Scene& scene, Renderer::RenderSystem& render_system);
 
 		void DrawInspector(Scene& scene);
 

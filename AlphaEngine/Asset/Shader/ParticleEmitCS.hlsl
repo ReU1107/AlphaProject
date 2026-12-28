@@ -14,12 +14,17 @@ void main(uint3 id : SV_DispatchThreadID)
     StructuredBuffer<ParticleEmitCommand> emit_commands = ResourceDescriptorHeap[particle_buffers.emit_command];
     RWStructuredBuffer<ParticleData> particle_buffer = ResourceDescriptorHeap[particle_buffers.write_particle];
     RWStructuredBuffer<uint> particle_counter = ResourceDescriptorHeap[particle_buffers.particle_counter];
-    StructuredBuffer<InstanceData> instance_buffer = ResourceDescriptorHeap[render_buffers.instance];
+    
+    
+    /*
+    一回メッシュからの生成廃止
+    */
+    //StructuredBuffer<InstanceData> instance_buffer = ResourceDescriptorHeap[render_buffers.instance];
 
-    StructuredBuffer<uint> index_buffer = ResourceDescriptorHeap[render_buffers.index];
+    //StructuredBuffer<uint> index_buffer = ResourceDescriptorHeap[render_buffers.index];
 
-    StructuredBuffer<MeshData> mesh_buffer = ResourceDescriptorHeap[render_buffers.mesh];
-    ByteAddressBuffer attribute_buffer = ResourceDescriptorHeap[render_buffers.attribute];
+    //StructuredBuffer<MeshData> mesh_buffer = ResourceDescriptorHeap[render_buffers.mesh];
+    //ByteAddressBuffer attribute_buffer = ResourceDescriptorHeap[render_buffers.attribute];
     
     const uint emitter_index = id.x;
 
@@ -124,16 +129,16 @@ void main(uint3 id : SV_DispatchThreadID)
 
             case PARTICLE_SHAPE_MESH:
             {
-                    instance = instance_buffer[emit_command.source_instance_index];
-                    mesh = mesh_buffer[instance.mesh_index];
-                    StructuredBuffer<float3> position_buffer = ResourceDescriptorHeap[instance.vertex_position_index];
+                    //instance = instance_buffer[emit_command.source_instance_index];
+                    //mesh = mesh_buffer[instance.mesh_index];
+                    //StructuredBuffer<float3> position_buffer = ResourceDescriptorHeap[instance.vertex_position_index];
 
     
-                    if (emit_command.distribution == PARTICLE_DISTRIBUTION_VERTEX)
-                        local_position = SampleMeshVertex(position_buffer, index_buffer, instance.vertex_position_element_offset, mesh.index_element_offset, mesh.index_count, seed);
-                    else
-                        local_position = SampleMeshSurface(position_buffer, index_buffer, instance.vertex_position_element_offset, mesh.index_element_offset, mesh.index_count, seed);
-                    break;
+                    //if (emit_command.distribution == PARTICLE_DISTRIBUTION_VERTEX)
+                    //    local_position = SampleMeshVertex(position_buffer, index_buffer, instance.vertex_position_element_offset, mesh.index_element_offset, mesh.index_count, seed);
+                    //else
+                    //    local_position = SampleMeshSurface(position_buffer, index_buffer, instance.vertex_position_element_offset, mesh.index_element_offset, mesh.index_count, seed);
+                    //break;
              }
             default:
                 local_position = float3(0.0f, 0.0f, 0.0f);
