@@ -363,7 +363,7 @@
     <ClCompile Include="Source\Core\Math\Random.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Runtime\System\RenderSystem.cpp">
+    <ClCompile Include="Source\Runtime\Renderer\RenderSystem.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Source\Runtime\Asset\MaterialTableHandle.cpp">
@@ -504,7 +504,13 @@
     <ClCompile Include="Source\Editor\EditorCamera.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Runtime\ForceField\ForceFieldSystem.cpp">
+    <ClCompile Include="Source\Runtime\Spatial\VectorFieldSystem.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Runtime\Spatial\VortexFieldInjector.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Runtime\Spatial\RadialFieldInjector.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
   </ItemGroup>
@@ -1031,7 +1037,7 @@
     <ClInclude Include="Source\Runtime\Spatial\TransformComponent.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Runtime\System\RenderSystem.h">
+    <ClInclude Include="Source\Runtime\Renderer\RenderSystem.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Source\Core\Container\SlotPalette.h">
@@ -1244,13 +1250,28 @@
     <ClInclude Include="Source\Editor\EditorCamera.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Runtime\ForceField\ForceFieldSystem.h">
+    <ClInclude Include="Source\Runtime\Spatial\VectorFieldSystem.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Runtime\ForceField\Module.h">
+    <ClInclude Include="Source\Runtime\Spatial\Module.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Source\Runtime\System\EffectSystem.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\Time\Timeline.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Core\Time\TimeCurve.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Runtime\Spatial\RadialFieldInjector.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Runtime\Spatial\VortexFieldInjector.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Runtime\Spatial\Definitions.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>

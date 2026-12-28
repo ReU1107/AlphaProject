@@ -20,3 +20,5 @@
 #include "RenderSettings.h"
 
 #include "PassResources.h"
+
+#include "RenderSystem.h"

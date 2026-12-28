@@ -25,27 +25,35 @@ namespace Alpha::Particle
 		m_particle_counter = args.render_core->CreateBuffer(sizeof(UInt32), sizeof(UInt64), EBufferPresetType::RWStructured);
 		m_particle_counter->SetName("ParticleCounter");
 		
+		m_pipeline_layout = RenderCore::Get().CreatePipelineLayout(
+			[](PipelineLayout& layout)
+			{
+				layout.AddRootCBV(10, ERHIShaderFlags::All);
+				layout.SetFlags(ERHIPipelineLayoutFlags::Bindless);
+			}
+		);
+
 		auto emit_cs = args.render_core->CreateShader("Asset/Shader/ParticleEmitCS.hlsl", ERHIShaderType::Compute);
 		auto update_cs = args.render_core->CreateShader("Asset/Shader/ParticleUpdateCS.hlsl", ERHIShaderType::Compute);
 		auto reset_cs = args.render_core->CreateShader("Asset/Shader/ParticleResetCS.hlsl", ERHIShaderType::Compute);
 
 		m_emit_pipeline = args.render_core->CreateComputePipeline(
 			{
-				.pipeline_layout = args.layout,
+				.pipeline_layout = m_pipeline_layout,
 				.compute_shader = emit_cs,
 			}
 		);
 
 		m_update_pipeline = args.render_core->CreateComputePipeline(
 			{
-				.pipeline_layout = args.layout,
+				.pipeline_layout = m_pipeline_layout,
 				.compute_shader = update_cs,
 			}
 		);
 
 		m_reset_pipeline = args.render_core->CreateComputePipeline(
 			{
-				.pipeline_layout = args.layout,
+				.pipeline_layout = m_pipeline_layout,
 				.compute_shader = reset_cs,
 			}
 		);
@@ -71,6 +79,9 @@ namespace Alpha::Particle
 
 		auto read_allocator = m_particle_allocator[read_index].get();
 		auto write_allocator = m_particle_allocator[write_index].get();
+
+		ctx.command_list->SetPipelineLayout(m_pipeline_layout);
+
 
 		ParticleBufferIndices buffer_indices = {};
 		buffer_indices.emit_command = m_emit_command_allocator->GetSRVIndex();
@@ -153,6 +164,7 @@ namespace Alpha::Particle
 		constants.delta_time = ctx.delta_time;
 		constants.simulation_step = m_simulation_step++;
 		constants.force_field = ctx.force_field;
+
 		// カウントリセット
 		ctx.command_list->SetComputePipeline(m_reset_pipeline);
 

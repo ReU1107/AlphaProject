@@ -9,8 +9,17 @@ namespace Alpha
 	* これ作ったらAsset側にEffectAssetを作ってRenderResourceManagerに登録するかこっちで完結させるかは検討
 	*/
 
+	/*
+	* やりたいこととしてはEffectAssetというタイムラインかな
+	* それを使って力場なんかの生成を行っていくって感じ
+	*/
+
 	class EffectSystem
 	{
+	private:
+		// パーティクルシステム
+
+	public:
 
 	};
 }

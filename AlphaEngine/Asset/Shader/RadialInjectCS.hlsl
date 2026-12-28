@@ -1,5 +1,4 @@
-﻿#include "Resource.hlsli"
-#include "TestField.hlsli"
+﻿#include "TestField.hlsli"
 
 struct RadialInjectConstants
 {
@@ -7,8 +6,16 @@ struct RadialInjectConstants
     uint radial_count;
 };
 
-ConstantBuffer<ForceFieldBufferIndices> field_buffers : register(b2);
-ConstantBuffer<RadialInjectConstants> pass_info : register(b3);
+
+struct RadialFieldData
+{
+    float3 center;
+    float radius;
+    float strength;
+};
+
+ConstantBuffer<VectorFieldBufferIndices> field_buffers : register(b0);
+ConstantBuffer<RadialInjectConstants> pass_info : register(b2);
 
 [numthreads(8, 8, 8)]
 void main(uint3 dispatch_index : SV_DispatchThreadID)
@@ -22,16 +29,26 @@ void main(uint3 dispatch_index : SV_DispatchThreadID)
     // とりあえず原点を中心にしておく
     float3 pos = (float3(dispatch_index) + 0.5f) - dimension / 2.0f;
     
-    float3 force = float3(0.0f, 0.0f, 0.0f);
-    
-    for (int i = 0; i < pass_info.radial_count; ++i)
+    float3 force = 0.0f;
+
+    for (uint i = 0; i < pass_info.radial_count; ++i)
     {
         RadialFieldData radial = radial_field_buffer[i];
-     
-        force += Radial(radial.center, radial.radius, pos) * radial.strength;
-    }
-    
 
-    force_field_tex[dispatch_index] += float4(force, 0.0);
+        float3 diff = pos - radial.center;
+        float dist = length(diff);
+
+        if (dist >= radial.radius || dist < 0.0001f)
+            continue;
+
+        float falloff = saturate(1.0f - dist / radial.radius);
+        falloff *= falloff;
+
+        float3 dir = diff / dist;
+
+        force += dir * falloff * radial.strength;
+    }
+
+    force_field_tex[dispatch_index] += float4(force, 0.0f);
 
 }

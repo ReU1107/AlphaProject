@@ -1,21 +1,29 @@
-﻿#include "Resource.hlsli"
-#include "TestField.hlsli"
+﻿#include "TestField.hlsli"
 
-struct RadialInjectConstants
+struct VortexInjectConstants
 {
-    uint radial;
-    uint radial_count;
+    uint vortex;
+    uint vortex_count;
 };
 
-ConstantBuffer<ForceFieldBufferIndices> field_buffers : register(b2);
-ConstantBuffer<RadialInjectConstants> pass_info : register(b3);
+struct VortexFieldData
+{
+    float3 center;
+    float radius;
+    
+    float3 axis;
+    float angular_velocity;
+};
+
+ConstantBuffer<VectorFieldBufferIndices> field_buffers : register(b0);
+ConstantBuffer<VortexInjectConstants> pass_info : register(b2);
 
 [numthreads(8, 8, 8)]
 void main(uint3 dispatch_index : SV_DispatchThreadID)
 {
     RWTexture3D<float4> force_field_tex = ResourceDescriptorHeap[field_buffers.write_force_field];
 
-    StructuredBuffer<VortexFieldData> vortex_field_buffer = ResourceDescriptorHeap[pass_info.radial];
+    StructuredBuffer<VortexFieldData> vortex_field_buffer = ResourceDescriptorHeap[pass_info.vortex];
     
     uint3 dimension = 64;
 
@@ -24,11 +32,24 @@ void main(uint3 dispatch_index : SV_DispatchThreadID)
     
     float3 force = float3(0.0f, 0.0f, 0.0f);
     
-    for (int i = 0; i < pass_info.radial_count; ++i)
+    for (int i = 0; i < pass_info.vortex_count; ++i)
     {
         VortexFieldData vortex = vortex_field_buffer[i];
-     
-        force += Vortex(vortex.center, vortex.radius, vortex.axis, vortex.angular_velocity, pos);
+             
+        float3 diff = pos - vortex.center;
+    
+        float dist = length(diff);
+    
+        if (dist >= vortex.radius || dist < 0.0001f)
+            continue;
+    
+        float3 angular_velocity = vortex.axis * vortex.angular_velocity;
+
+        float falloff = saturate(1.0f - dist / vortex.radius);
+        falloff *= falloff;
+
+        force += cross(angular_velocity, diff) * falloff;
+        
     }
     
 

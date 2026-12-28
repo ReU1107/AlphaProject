@@ -4,7 +4,6 @@
 #include "ViewportPanel.h"
 #include "Core/Reflection.h"
 
-#include "System/RenderSystem.h"
 #include "Renderer/Module.h"
 
 namespace Alpha
@@ -459,7 +458,7 @@ namespace Alpha
         ImGui::End();
     }*/
 
-    void Editor::Draw(Scene& scene, RenderSystem& render_system)
+    void Editor::Draw(Scene& scene, Renderer::RenderSystem& render_system)
     {
         ImGui::DockSpaceOverViewport();
 
