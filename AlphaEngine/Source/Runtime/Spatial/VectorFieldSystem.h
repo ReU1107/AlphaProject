@@ -3,9 +3,11 @@
 
 #include "Definitions.h"
 
+#include "AxialFieldInjector.h"
+#include "DirectionalFieldInjector.h"
 #include "RadialFieldInjector.h"
 #include "VortexFieldInjector.h"
-
+#include "NoiseFieldInjector.h"
 
 namespace Alpha
 {
@@ -30,6 +32,9 @@ namespace Alpha::Spatial
 		ComputePipeline* m_clear_field_pipeline{ nullptr };
 
 		// 今後基底クラスを作ってポインタで管理するかも
+		AxialFieldInjector m_axial_injector;
+		DirectionalFieldInjector m_directional_injector;
+		NoiseFieldInjector m_noise_injector;
 		RadialFieldInjector m_radial_injector;
 		VortexFieldInjector m_vortex_injector;
 
@@ -47,9 +52,12 @@ namespace Alpha::Spatial
 
 		void Update(FieldContext& ctx);
 
-		void AddRadialField(float3 center, float radius, float strength);
-		void AddVortexField(float3 center, float radius, float3 axis, float angular_velocity);
+		void AddAxialField(float3 origin, float3 axis, float radius, float height, float strength);
+		void AddDirectionalField(float3 center, float3 direction, float radius, float strength);
+		void AddNoiseField(float3 center, float radius, float frequency, float strength, uint seed);
 
+		void AddRadialField(float3 center, float radius, float strength);
+		void AddVortexField(float3 center, float3 axis, float radius, float angular_velocity);
 		VectorFieldBufferIndices GetBufferIndices() const;
 	};
 }

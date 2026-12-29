@@ -37,6 +37,9 @@ namespace Alpha::Spatial
 			}
 		);
 
+		m_axial_injector.Initialize(args.render_core, m_pipeline_layout);
+		m_directional_injector.Initialize(args.render_core, m_pipeline_layout);
+		m_noise_injector.Initialize(args.render_core, m_pipeline_layout);
 		m_radial_injector.Initialize(args.render_core, m_pipeline_layout);
 		m_vortex_injector.Initialize(args.render_core, m_pipeline_layout);
 
@@ -45,6 +48,9 @@ namespace Alpha::Spatial
 
 	void VectorFieldSystem::Finalize()
 	{
+		m_axial_injector.Finalize();
+		m_directional_injector.Finalize();
+		m_noise_injector.Finalize();
 		m_radial_injector.Finalize();
 		m_vortex_injector.Finalize();
 
@@ -80,6 +86,16 @@ namespace Alpha::Spatial
 		ctx.command_list->UAVBarrier(m_acceleration_texture.get());
 
 
+		m_axial_injector.Inject(ctx);
+
+		ctx.command_list->UAVBarrier(m_force_texture.get());
+
+		m_directional_injector.Inject(ctx);
+		ctx.command_list->UAVBarrier(m_force_texture.get());
+
+		m_noise_injector.Inject(ctx);
+		ctx.command_list->UAVBarrier(m_force_texture.get());
+
 		// Radial
 		m_radial_injector.Inject(ctx);
 
@@ -98,12 +114,27 @@ namespace Alpha::Spatial
 		ctx.command_list->Transition(textures, 3, ERHIResourceState::AllShaderResource);
 	}
 
+	void VectorFieldSystem::AddAxialField(float3 origin, float3 axis, float radius, float height, float strength)
+	{
+		m_axial_injector.AddField(origin, axis, radius, height, strength);
+	}
+
+	void VectorFieldSystem::AddDirectionalField(float3 center, float3 direction, float radius, float strength)
+	{
+		m_directional_injector.AddField(center, radius, direction, strength);
+	}
+
+	void VectorFieldSystem::AddNoiseField(float3 center, float radius, float frequency, float strength, uint seed)
+	{
+		m_noise_injector.AddField(center, radius, frequency, strength, seed);
+	}
+
 	void VectorFieldSystem::AddRadialField(float3 center, float radius, float strength)
 	{
 		m_radial_injector.AddField(center, radius, strength);
 	}
 
-	void VectorFieldSystem::AddVortexField(float3 center, float radius, float3 axis, float angular_velocity)
+	void VectorFieldSystem::AddVortexField(float3 center, float3 axis, float radius, float angular_velocity)
 	{
 		m_vortex_injector.AddField(center, radius, axis, angular_velocity);
 	}
