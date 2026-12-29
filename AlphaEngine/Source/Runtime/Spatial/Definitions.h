@@ -27,6 +27,11 @@ namespace Alpha::Spatial
 		uint write_acceleration_field;
 	};
 
+	struct InjectConstants
+	{
+		uint buffer_index;
+		uint count;
+	};
 
 	struct FieldContext
 	{

@@ -3,6 +3,7 @@
 #include "RenderCore/Module.h"
 #include "Definitions.h"
 
+#include "Core/Math/MathF.h"
 
 namespace Alpha::Spatial
 {
@@ -80,6 +81,6 @@ namespace Alpha::Spatial
 
 	void VortexFieldInjector::AddField(float3 center, float radius, float3 axis, float angular_velocity)
 	{
-		m_fields.push_back({ center, radius, axis, angular_velocity });
+		m_fields.push_back({ center, radius, VectorNormalize(axis), angular_velocity });
 	}
 }

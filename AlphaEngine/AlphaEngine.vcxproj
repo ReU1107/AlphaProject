@@ -167,6 +167,9 @@
     <ClCompile Include="Source\Runtime\Animation\AnimationDefinitions.cpp" />
     <ClCompile Include="Source\Runtime\Asset\Importer\DDS\DDSLoader.cpp" />
     <ClCompile Include="Source\Runtime\D3D12\D3D12QueryHeap.cpp" />
+    <ClCompile Include="Source\Runtime\Spatial\AxialFieldInjector.cpp" />
+    <ClCompile Include="Source\Runtime\Spatial\DirectionalFieldInjector.cpp" />
+    <ClCompile Include="Source\Runtime\Spatial\NoiseFieldInjector.cpp" />
     <ClCompile Include="Source\Runtime\Spatial\RadialFieldInjector.cpp" />
     <ClCompile Include="Source\Runtime\Spatial\VectorFieldSystem.cpp" />
     <ClCompile Include="Source\Runtime\Spatial\VortexFieldInjector.cpp" />
@@ -339,8 +342,11 @@
     <ClInclude Include="Source\Runtime\Asset\Importer\DDS\DDSLoader.h" />
     <ClInclude Include="Source\Runtime\D3D12\D3D12QueryHeap.h" />
     <ClInclude Include="Source\Runtime\D3D12\D3D12RayTracePipeline.h" />
+    <ClInclude Include="Source\Runtime\Spatial\AxialFieldInjector.h" />
     <ClInclude Include="Source\Runtime\Spatial\Definitions.h" />
+    <ClInclude Include="Source\Runtime\Spatial\DirectionalFieldInjector.h" />
     <ClInclude Include="Source\Runtime\Spatial\Module.h" />
+    <ClInclude Include="Source\Runtime\Spatial\NoiseFieldInjector.h" />
     <ClInclude Include="Source\Runtime\Spatial\RadialFieldInjector.h" />
     <ClInclude Include="Source\Runtime\Spatial\VortexFieldInjector.h" />
     <ClInclude Include="Source\Runtime\Particle\Definitions.h" />

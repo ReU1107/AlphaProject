@@ -808,16 +808,6 @@ void CreateParticleTestScene(Scene& scene)
         transform.SetLocalScale(float3(50.0f, 1.0f, 50.0f));
     }
 
-    // 床
-    {
-        auto& floor = scene.CreateObject("Floor");
-        floor.AddComponent<MeshComponent>();
-
-        auto& transform = floor.GetComponent<TransformComponent>();
-        transform.SetLocalPosition(float3(0, -0.5f, 0));
-        transform.SetLocalScale(float3(50, 1, 50));
-    }
-
     auto create_emitter = [&](
         const char* name,
         const float3& pos,
@@ -834,7 +824,31 @@ void CreateParticleTestScene(Scene& scene)
         emitter.start_color = color;
         emitter.end_color = float4(color.XYZ(), 0.0f);
     };
+    {
+        auto& object = scene.CreateObject("AA");
 
+        auto& transform = object.GetComponent<TransformComponent>();
+        transform.SetLocalPosition(float3(0.0f, 1.0f, 0.0f));
+
+        auto& emitter = object.AddComponent<ParticleEmitterComponent>();
+
+        // 形状：Circle / Distribution：Edge / Radius：5
+        emitter.SetShapeCircleEdge(5.0f);
+
+        // 速度・発生設定
+        emitter.initial_velocity = float3(0.0f, 3.0f, 0.0f);
+        emitter.emission_rate = 500.0f;
+        emitter.lifetime = 5.0f;
+        emitter.max_particle_count = 3000; // 500 * 5 = 2500個以上になるよう調整
+
+        // サイズ設定
+        emitter.start_size = 0.1f;
+        emitter.end_size = 0.0f;
+
+        // 色設定（元のコードの変数をそのまま利用）
+        emitter.start_color = Color4::Silver;
+        emitter.end_color = float4(emitter.start_color.XYZ(), 0.0f);
+    }
     create_emitter(
         "RedEmitter",
         float3(8.0f, 5.0f, 0.0f),
@@ -865,7 +879,7 @@ void CreateParticleTestScene(Scene& scene)
         ));
 
         auto& emitter = object.AddComponent<LightComponent>();
-        emitter.SetIntensity(3.0f);
+        emitter.SetIntensity(.5f);
         emitter.SetColor(Color3::NavajoWhite);
         emitter.type = ELightType::Directional;
         object.AddComponent<MainLight>();
@@ -992,15 +1006,29 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
 
 
         t+= 1.0f / 60;
+        const float3 origin = float3(0.0f, 0.0f, 0.0f);
+        const float3 axis = float3(0.0f, 1.0f, 0.0f);
 
-        const float3 center = float3(0.0f, 5.0f, 0.0f);
+        // 軸への吸引
+        field_system.AddAxialField(origin, axis, 10.0f, 20.0f, -5.0f);
 
-        float pulse = -10.0f + sinf(t * 2.5f) * 25.0f;
-        field_system.AddRadialField(center, 20.0f, pulse);
+        // 回転
+        field_system.AddVortexField(float3(0.0f, 10.0f, 0.0f), axis, 20.0f, 3.0f);
 
-        field_system.AddVortexField(center, 18.0f, float3(0.0f, 1.0f, 0.0f), 3.0f);
-        field_system.AddVortexField(center, 18.0f, float3(1.0f, 0.0f, 0.0f), 2.0f);
-        field_system.AddVortexField(center, 18.0f, float3(0.0f, 0.0f, 1.0f), 1.5f);
+        field_system.AddDirectionalField(
+            float3(0.0f, 5.0f, 0.0f),
+            float3(1.0f, 0.0f, 0.0f),
+            20.0f,
+            15.0f
+        );
+
+        field_system.AddNoiseField(
+            float3(0.0f, 5.0f, 0.0f),
+            20.0f,
+            1.0f,
+            30.0f,
+            12345u
+        );
 
         FieldContext field_ctx = {};
         field_ctx.command_list = RenderCore::Get().AcquireCommandList();
