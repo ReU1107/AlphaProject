@@ -1,9 +1,11 @@
 ﻿#include "ClusterLightCullingPass.h"
 #include "RenderCore/Module.h"
-#include "../RenderGraph.h"
-#include "../RenderGraphBuilder.h"
+#include "RenderFoundation/Module.h"
 #include "../RenderSettings.h"
+
 #include "Core/Math/MathUtil.h"
+
+using namespace Alpha::RenderFoundation;
 
 namespace Alpha::Renderer
 {

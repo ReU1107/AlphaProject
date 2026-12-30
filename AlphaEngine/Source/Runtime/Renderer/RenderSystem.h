@@ -1,6 +1,6 @@
 ﻿#pragma once
 #include "Core/Common.h"
-#include "Definitions.h"
+#include "RenderFoundation/Definitions.h"
 
 namespace Alpha
 {
@@ -14,17 +14,27 @@ namespace Alpha::Particle
 	class ParticleSystem;
 }
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 	class RenderScene;
 	class RenderGraph;
 	struct RenderContext;
 
+}
+/*
+* とりあえず描画に関連するシステムを吸い上げてこいつが全部の処理を担当する
+* もしかしたらPre〇〇やらPost〇〇みたいな関数を外部に公開して
+* 外から登録するっていう方式にするかもしれない
+*/
+
+namespace Alpha::Renderer
+{
+
 
 	class RenderSystem
 	{
 	private:
-		TUnique<Renderer::RenderGraph> m_graph{ nullptr };
+		TUnique<RenderFoundation::RenderGraph> m_graph{ nullptr };
 		PipelineLayout* m_pipeline_layout{ nullptr };
 		
 
@@ -40,9 +50,9 @@ namespace Alpha::Renderer
 		bool Initialize(const Args& args);
 		void Finalize();
 
-		void Render(Renderer::RenderContext& ctx, RenderView& view);
+		void Render(RenderFoundation::RenderContext& ctx, RenderFoundation::RenderView& view);
 
-		Renderer::RenderGraph* GetGraph() const { return m_graph.get(); };
+		RenderFoundation::RenderGraph* GetGraph() const;
 
 		//Renderer::RenderSceneStats GetSceneStats() const;
 

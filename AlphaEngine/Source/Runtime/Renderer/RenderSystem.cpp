@@ -1,7 +1,8 @@
 ﻿#include "RenderSystem.h"
 
 #include "RenderCore/Module.h"
-#include "Renderer/Module.h"
+#include "RenderFoundation/Module.h"
+
 #include "Renderer/Pass/ClusterLightCullingPass.h"
 #include "Renderer/Pass/VBufferPass.h"
 #include "Renderer/Pass/FroxelLightingPass.h"
@@ -10,28 +11,33 @@
 #include "Renderer/Pass/VertexComputePass.h"
 #include "Renderer/Pass/OpaqueShadingPass.h"
 
-
-#include "Definitions.h"
-#include "Spatial/TransformComponent.h"
+#include "DebugRenderer.h"
+#include "GUISystem.h"
 
 #include "Core/Math/MathF.h"
 
-// Todo : 後で移動させる
+#include "RenderSettings.h"
+
+// Todo : 後で移動させるかも?
 #include "Particle/ParticleSystem.h"
 #include "Particle/ParticleRender.h"
 
 
 //
 
+/*
+* memo
+* 今後フロクセルライトカリングやクラスタードライトカリングといった機能はSpatialモジュールに移行
+* フロクセルも廃止してVectorFieldみたいにRadianceFieldていう感じのものに変える
+*/
 
-#include <imgui/imgui.h>
-namespace Alpha
+using namespace Alpha::Particle;
+
+using namespace Alpha::RenderFoundation;
+
+namespace Alpha::Renderer
 {
-	using namespace Renderer;
-	using namespace Particle;
-
-
-
+	
 	RenderSystem::~RenderSystem() = default;
 
 	struct RenderSettings
@@ -40,6 +46,7 @@ namespace Alpha
 		FroxelLightingSettings froxel{};
 	};
 
+	static DebugRenderer debug_renderer;
 
 	bool RenderSystem::Initialize(const Args& args)
 	{
@@ -77,9 +84,8 @@ namespace Alpha
 		DebugRenderer::Args debug_args = {
 			.render_core = RenderCore::GetPtr(),
 			.graph = m_graph.get(),
-			.max_line_num = 1024 * 64,
 		};
-		DebugRenderer::Startup(debug_args);
+		debug_renderer.Initialize(debug_args);
 
 
 		GUISystem::Args gui_args = {
@@ -98,7 +104,7 @@ namespace Alpha
 
 	}
 
-	void RenderSystem::Render(Renderer::RenderContext& ctx, RenderView& view)
+	void RenderSystem::Render(RenderContext& ctx, RenderView& view)
 	{
 		ctx.command_list->SetPipelineLayout(m_pipeline_layout);
 
@@ -148,6 +154,11 @@ namespace Alpha
 
 		ctx.command_list->Transition(ctx.current_back_buffer, ERHIResourceState::Present);
 
+	}
+
+	RenderFoundation::RenderGraph* RenderSystem::GetGraph() const
+	{
+		return m_graph.get();
 	}
 
 	TArray<AllocatorStats> RenderSystem::GetResourceAllocatorStats() const

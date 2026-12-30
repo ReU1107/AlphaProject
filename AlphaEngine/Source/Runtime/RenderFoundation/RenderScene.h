@@ -2,7 +2,7 @@
 #include "Core/Common.h"
 #include "Core/Math/AxisAlignedBoundingBox.h"
 #include "RenderCore/Definitions.h"
-#include "Renderer/Definitions.h"
+#include "Definitions.h"
 
 namespace Alpha
 {
@@ -11,7 +11,7 @@ namespace Alpha
 
 }
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
     class RenderScene
     {

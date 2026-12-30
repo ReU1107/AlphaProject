@@ -8,7 +8,7 @@
 namespace
 {
 	using namespace Alpha;
-	using namespace Alpha::Renderer;
+	using namespace Alpha::RenderFoundation;
 
 	inline UInt64 GetHash(const RGTextureDesc& desc)
 	{
@@ -23,7 +23,7 @@ namespace
 	}
 }
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 	RenderGraph::~RenderGraph() = default;
 

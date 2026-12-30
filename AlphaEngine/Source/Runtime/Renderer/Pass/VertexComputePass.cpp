@@ -1,7 +1,10 @@
 ﻿#include "VertexComputePass.h"
 #include "RenderCore/Module.h"
-#include "Renderer/Module.h"
+#include "RenderFoundation/Module.h"
+
 #include "Core/Math/MathUtil.h"
+
+using namespace Alpha::RenderFoundation;
 
 namespace Alpha::Renderer
 {

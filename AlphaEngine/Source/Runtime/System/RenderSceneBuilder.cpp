@@ -1,9 +1,7 @@
 ﻿#include "RenderSceneBuilder.h"
 
-#include "Renderer/RenderScene.h"
-
 #include "RenderCore/Module.h"
-#include "Renderer/Module.h"
+#include "RenderFoundation/Module.h"
 
 #include "Animation/Module.h"
 
@@ -17,6 +15,7 @@
 
 namespace Alpha
 {
+	using namespace RenderFoundation;
 	using namespace Renderer;
     using namespace Animation;
 
@@ -139,7 +138,7 @@ namespace Alpha
 
     }
 
-    Renderer::RenderScene* RenderSceneBuilder::GetScene() const
+    RenderFoundation::RenderScene* RenderSceneBuilder::GetScene() const
     {
         return m_scene.get();
     }
@@ -370,7 +369,7 @@ namespace Alpha
 
             OrientedBoundingBox obb = CreateOBBFromAABB(aabb, transform.GetWorldMatrix());
 #if _DEBUG
-            DebugRenderer::Get().DrawBox(obb, Color4::Red, 2.0f);
+            //DebugRenderer::Get().DrawBox(obb, Color4::Red, 2.0f);
 #endif
 
             FogVolumeData volume{};

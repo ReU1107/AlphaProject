@@ -10,9 +10,14 @@ namespace Alpha
 	class Buffer;
 }
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 	struct RenderContext;
+}
+
+
+namespace Alpha::Renderer
+{
 
 	class VertexComputePass
 	{
@@ -31,7 +36,7 @@ namespace Alpha::Renderer
 		bool Initialize(const Args& args);
 		void Finalize();
 
-		void Execute(RenderContext& ctx, Buffer* dynamic_vertex_buffer, UInt64 vertex_count);
+		void Execute(RenderFoundation::RenderContext& ctx, Buffer* dynamic_vertex_buffer, UInt64 vertex_count);
 	};
 
 }

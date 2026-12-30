@@ -3,12 +3,13 @@
 #include "ParticleEmitterComponent.h"
 
 #include "RenderCore/Module.h"
-#include "Renderer/MeshComponent.h"
-#include "Renderer/RenderResourceManager.h"
+#include "RenderFoundation/Module.h"
 
 #include "Spatial/TransformComponent.h"
 
 #include "Core/Math/MathUtil.h"
+
+using namespace Alpha::RenderFoundation;
 
 namespace Alpha::Particle
 {
@@ -138,11 +139,11 @@ namespace Alpha::Particle
 			command.flags = 0;
 			command.mass = emitter.mass;
 			command.render_shape = 0; // 後で設定する
-			command.render_mesh_index = Renderer::RenderResourceManager::Get().GetGPUMeshOffset(emitter.mesh_index);
+			command.render_mesh_index = RenderResourceManager::Get().GetGPUMeshOffset(emitter.mesh_index);
 
 			if (emitter.source_shape == SourceShape::Mesh)
 			{
-				const auto* mesh = registry.try_get<Renderer::MeshComponent>(entity);
+				const auto* mesh = registry.try_get<MeshComponent>(entity);
 
 				// このフレームの生成元インスタンスがない場合は生成しない。
 				if (!mesh || mesh->render_instance_index == invalid_index)

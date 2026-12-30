@@ -29,7 +29,7 @@ namespace
 namespace Alpha
 {
 	using namespace Animation;
-	using namespace Renderer;
+	using namespace RenderFoundation;
 
 	PMXParser::PMXParser(StringView file_name)
 	{

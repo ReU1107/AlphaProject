@@ -1,6 +1,10 @@
 ﻿#pragma once
 #include "Core/EnumClassUtil.h"
 
+/*
+* プロジェクト初期に作ったやつほとんど使ってないし消すかも
+*/
+
 namespace Alpha
 {
 	enum class EMeshType

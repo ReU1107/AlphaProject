@@ -137,7 +137,7 @@ namespace Alpha
 			for (size_t i = 0; i < local_count; ++i)
 			{
 				const auto& opt_meshlet = local_meshlets[i];
-				Renderer::Meshlet meshlet = {};
+				RenderFoundation::Meshlet meshlet = {};
 				meshlet.vertex_element_offset = submesh_vert_idx_offset + opt_meshlet.vertex_offset;
 				meshlet.vertex_count = opt_meshlet.vertex_count;
 				meshlet.triangle_element_offset = submesh_tri_idx_offset + (opt_meshlet.triangle_offset / 3);

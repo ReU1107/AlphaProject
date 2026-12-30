@@ -1,7 +1,8 @@
 ﻿#include "VBufferPass.h"
 #include "RenderCore/Module.h"
-#include "../RenderGraph.h"
-#include "../RenderGraphBuilder.h"
+#include "RenderFoundation/Module.h"
+
+using namespace Alpha::RenderFoundation;
 
 
 namespace Alpha::Renderer

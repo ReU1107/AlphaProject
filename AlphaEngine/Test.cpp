@@ -20,7 +20,9 @@
 
 #include "Source/Runtime/Asset/Module.h"
 #include "Source/Runtime/Animation/Module.h"
-#include "Source/Runtime/Renderer/Module.h"
+#include "Source/Runtime/RenderFoundation/Module.h"
+#include "Source/Runtime/Renderer/RenderSystem.h"
+#include "Source/Runtime/Renderer/GUISystem.h"
 #include "Source/Runtime/Renderer/Pass/VertexComputePass.h"
 
 #include "Source/Runtime/Scene/Module.h"
@@ -55,6 +57,7 @@
 
 using Microsoft::WRL::ComPtr;
 using namespace Alpha;
+using namespace Alpha::RenderFoundation;
 using namespace Alpha::Renderer;
 using namespace Alpha::Particle;
 using namespace Alpha::Animation;
@@ -907,6 +910,10 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
     m_particle_system = std::make_unique<ParticleSystem>();
     m_particle_system->Initialize(ps_args);
 
+    DebugDraw::Args debug_args = {
+        .max_line_num = 1024 * 2,
+    };
+    DebugDraw::Startup(debug_args);
 
     RenderSystem::Args rs_args = {
         .render_core = RenderCore::GetPtr(),

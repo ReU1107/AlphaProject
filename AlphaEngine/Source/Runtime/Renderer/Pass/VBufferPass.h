@@ -8,10 +8,13 @@ namespace Alpha
 	class PipelineLayout;
 }
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 	class RenderGraph;
+}
 
-	VBufferResources AddVBufferPass(RenderCore* render_core, PipelineLayout* layout, RenderGraph* graph);
+namespace Alpha::Renderer
+{
+	VBufferResources AddVBufferPass(RenderCore* render_core, PipelineLayout* layout, RenderFoundation::RenderGraph* graph);
 
 }

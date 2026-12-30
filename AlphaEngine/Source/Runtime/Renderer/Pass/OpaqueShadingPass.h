@@ -8,10 +8,13 @@ namespace Alpha
 	class PipelineLayout;
 }
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 	class RenderGraph;
+}
 
-	void AddOpaqueShadingPass(RenderCore* render_core, PipelineLayout* layout, RenderGraph* graph,
+namespace Alpha::Renderer
+{
+	void AddOpaqueShadingPass(RenderCore* render_core, PipelineLayout* layout, RenderFoundation::RenderGraph* graph,
 		const ClusterLightResources& cluster_resources, const VBufferResources& vbuffer_resources);
 }

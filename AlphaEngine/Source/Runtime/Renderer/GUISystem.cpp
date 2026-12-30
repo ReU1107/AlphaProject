@@ -1,13 +1,10 @@
 ﻿#include "GUISystem.h"
 #include "RenderCore/Module.h"
+#include "RenderFoundation/Module.h"
 
-#include "Definitions.h"
 
 #include "Core/Math/MathF.h"
 #include "Core/Window/WindowSystem.h"
-
-#include "RenderGraph.h"
-#include "RenderGraphBuilder.h"
 
 #include <imgui/imgui.h>
 #include <imguizmo/ImGuizmo.h>
@@ -125,6 +122,8 @@ namespace
 		}
 	}
 }
+
+using namespace Alpha::RenderFoundation;
 
 namespace Alpha::Renderer
 {

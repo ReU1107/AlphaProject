@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include "Core/IO/BinaryReader.h"
 #include "PMXData.h"
-#include "Renderer/Definitions.h"
+#include "RenderFoundation/Definitions.h"
 #include "Asset/ModelHandle.h"
 
 namespace Alpha

@@ -8,12 +8,15 @@ namespace Alpha
 	class PipelineLayout;
 }
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 	class RenderGraph;
+}
 
+namespace Alpha::Renderer
+{
 	struct FroxelLightingSettings;
 
-	FroxelLightingResources AddFroxelLightingPass(RenderCore* render_core, PipelineLayout* layout, RenderGraph* graph, const FroxelLightingSettings& froxel_settings, const ClusterLightResources& cluster_resources);
+	FroxelLightingResources AddFroxelLightingPass(RenderCore* render_core, PipelineLayout* layout, RenderFoundation::RenderGraph* graph, const FroxelLightingSettings& froxel_settings, const ClusterLightResources& cluster_resources);
 
 }

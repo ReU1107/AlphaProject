@@ -2,7 +2,7 @@
 #include "Core/Common.h"
 #include "Core/Math/AxisAlignedBoundingBox.h"
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
     enum class EFogVolumeBlendMode : UInt32
     {

@@ -14,7 +14,7 @@ namespace Alpha
 
 }
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 	class RenderGraph;
 
@@ -23,12 +23,12 @@ namespace Alpha::Renderer
 namespace Alpha::Particle
 {
 	class ParticleSystem;
-	void AddParticlePreRenderPass(RenderCore* render_core, PipelineLayout* layout, ParticleSystem* system, Renderer::RenderGraph* graph);
+	void AddParticlePreRenderPass(RenderCore* render_core, PipelineLayout* layout, ParticleSystem* system, RenderFoundation::RenderGraph* graph);
 
-	void AddParticleMeshRenderPass(RenderCore* render_core, PipelineLayout* layout, ParticleSystem* system, Renderer::RenderGraph* graph);
+	void AddParticleMeshRenderPass(RenderCore* render_core, PipelineLayout* layout, ParticleSystem* system, RenderFoundation::RenderGraph* graph);
 
 
-	void AddParticleRenderPass(RenderCore* render_core, PipelineLayout* layout, ParticleSystem* system, Renderer::RenderGraph* graph);
+	void AddParticleRenderPass(RenderCore* render_core, PipelineLayout* layout, ParticleSystem* system, RenderFoundation::RenderGraph* graph);
 
 
 }

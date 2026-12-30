@@ -25,7 +25,7 @@ namespace Alpha
 	class GPUProfiler;
 }
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 	/*
 	* GPU側に贈る時のデータ構造

@@ -1,6 +1,5 @@
 ﻿#include "RenderScene.h"
 #include "RenderCore/Module.h"
-#include "Renderer/Module.h"
 
 #include "Spatial/TransformComponent.h"
 
@@ -8,7 +7,7 @@
 #include "Core/Math/MathF.h"
 #include "Core/Math/GeometryUtil.h"
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 	RenderScene::~RenderScene() = default;
 

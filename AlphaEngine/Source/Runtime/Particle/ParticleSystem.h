@@ -19,11 +19,6 @@ namespace Alpha
 	class Texture;
 }
 
-namespace Alpha::Renderer
-{
-	class RenderResourceManager;
-}
-
 namespace Alpha::Particle
 {
 

@@ -1,10 +1,10 @@
 ﻿#include "ParticleRender.h"
 #include "RenderCore/Module.h"
-#include "Renderer/Module.h"
+#include "RenderFoundation/Module.h"
 
 #include "ParticleSystem.h"
 
-using namespace Alpha::Renderer;
+using namespace Alpha::RenderFoundation;
 
 namespace Alpha::Particle
 {
