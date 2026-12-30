@@ -60,41 +60,41 @@ void main(uint3 id : SV_DispatchThreadID)
         switch (emit_command.source_shape)
         {
             case PARTICLE_SHAPE_BOX:
-                if (emit_command.distribution == PARTICLE_DISTRIBUTION_VERTEX)
+                if (emit_command.shape_distribution == PARTICLE_DISTRIBUTION_VERTEX)
                     local_position = SampleBoxVertex(emit_command.shape_params.xyz, seed);
-                else if (emit_command.distribution == PARTICLE_DISTRIBUTION_EDGE)
+                else if (emit_command.shape_distribution == PARTICLE_DISTRIBUTION_EDGE)
                     local_position = SampleBoxEdge(emit_command.shape_params.xyz, seed);
-                else if (emit_command.distribution == PARTICLE_DISTRIBUTION_VOLUME)
+                else if (emit_command.shape_distribution == PARTICLE_DISTRIBUTION_VOLUME)
                     local_position = SampleBoxVolume(emit_command.shape_params.xyz, seed);
                 else
                     local_position = SampleBoxSurface(emit_command.shape_params.xyz, seed);
                 break;
 
             case PARTICLE_SHAPE_SPHERE:
-                if (emit_command.distribution == PARTICLE_DISTRIBUTION_VOLUME)
+                if (emit_command.shape_distribution == PARTICLE_DISTRIBUTION_VOLUME)
                     local_position = SampleSphereVolume(emit_command.shape_params.x, seed);
                 else
                     local_position = SampleSphereSurface(emit_command.shape_params.x, seed);
                 break;
 
             case PARTICLE_SHAPE_HEMISPHERE:
-                if (emit_command.distribution == PARTICLE_DISTRIBUTION_VOLUME)
+                if (emit_command.shape_distribution == PARTICLE_DISTRIBUTION_VOLUME)
                     local_position = SampleHemisphereVolume(emit_command.shape_params.x, seed);
                 else
                     local_position = SampleHemisphereSurface(emit_command.shape_params.x, seed);
                 break;
 
             case PARTICLE_SHAPE_CONE:
-                if (emit_command.distribution == PARTICLE_DISTRIBUTION_VOLUME)
+                if (emit_command.shape_distribution == PARTICLE_DISTRIBUTION_VOLUME)
                     local_position = SampleConeVolume(emit_command.shape_params.x, emit_command.shape_params.y, seed);
                 else
                     local_position = SampleConeSurface(emit_command.shape_params.x, emit_command.shape_params.y, seed);
                 break;
 
             case PARTICLE_SHAPE_CYLINDER:
-                if (emit_command.distribution == PARTICLE_DISTRIBUTION_EDGE)
+                if (emit_command.shape_distribution == PARTICLE_DISTRIBUTION_EDGE)
                     local_position = SampleCylinderEdge(emit_command.shape_params.x, emit_command.shape_params.y, seed);
-                else if (emit_command.distribution == PARTICLE_DISTRIBUTION_VOLUME)
+                else if (emit_command.shape_distribution == PARTICLE_DISTRIBUTION_VOLUME)
                     local_position = SampleCylinderVolume(emit_command.shape_params.x, emit_command.shape_params.y, seed);
                 else
                     local_position = SampleCylinderSurface(emit_command.shape_params.x, emit_command.shape_params.y, seed);
@@ -105,23 +105,23 @@ void main(uint3 id : SV_DispatchThreadID)
                 break;
 
             case PARTICLE_SHAPE_CIRCLE:
-                if (emit_command.distribution == PARTICLE_DISTRIBUTION_EDGE)
+                if (emit_command.shape_distribution == PARTICLE_DISTRIBUTION_EDGE)
                     local_position = SampleCircleEdge(emit_command.shape_params.x, seed);
                 else
                     local_position = SampleCircleSurface(emit_command.shape_params.x, seed);
                 break;
 
             case PARTICLE_SHAPE_RECTANGLE:
-                if (emit_command.distribution == PARTICLE_DISTRIBUTION_VERTEX)
+                if (emit_command.shape_distribution == PARTICLE_DISTRIBUTION_VERTEX)
                     local_position = SampleRectangleVertex(emit_command.shape_params.xy, seed);
-                else if (emit_command.distribution == PARTICLE_DISTRIBUTION_EDGE)
+                else if (emit_command.shape_distribution == PARTICLE_DISTRIBUTION_EDGE)
                     local_position = SampleRectangleEdge(emit_command.shape_params.xy, seed);
                 else
                     local_position = SampleRectangleSurface(emit_command.shape_params.xy, seed);
                 break;
 
             case PARTICLE_SHAPE_LINE:
-                if (emit_command.distribution == PARTICLE_DISTRIBUTION_VERTEX)
+                if (emit_command.shape_distribution == PARTICLE_DISTRIBUTION_VERTEX)
                     local_position = SampleLineVertex(emit_command.shape_params.x, seed);
                 else
                     local_position = SampleLineEdge(emit_command.shape_params.x, seed);
@@ -134,7 +134,7 @@ void main(uint3 id : SV_DispatchThreadID)
                     //StructuredBuffer<float3> position_buffer = ResourceDescriptorHeap[instance.vertex_position_index];
 
     
-                    //if (emit_command.distribution == PARTICLE_DISTRIBUTION_VERTEX)
+                    //if (emit_command.shape_distribution == PARTICLE_DISTRIBUTION_VERTEX)
                     //    local_position = SampleMeshVertex(position_buffer, index_buffer, instance.vertex_position_element_offset, mesh.index_element_offset, mesh.index_count, seed);
                     //else
                     //    local_position = SampleMeshSurface(position_buffer, index_buffer, instance.vertex_position_element_offset, mesh.index_element_offset, mesh.index_count, seed);
@@ -154,8 +154,9 @@ void main(uint3 id : SV_DispatchThreadID)
         particle.end_size = emit_command.end_size;
         particle.packed_start_color = PackUnorm4x8(emit_command.start_color);
         particle.packed_end_color = PackUnorm4x8(emit_command.end_color);
-        //particle.inverse_mass = emit_command.m
-
+        particle.inverse_mass = 1.0f / emit_command.mass;
+        particle.render_mesh_index = emit_command.render_mesh_index;
+        
         particle_buffer[particle_offset + i] = particle;
     }
     

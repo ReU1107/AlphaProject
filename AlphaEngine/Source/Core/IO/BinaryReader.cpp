@@ -6,7 +6,11 @@ namespace Alpha
 {
 	void BinaryReader::Open(StringView file_name)
 	{
-		std::ifstream stream(std::filesystem::path(file_name), std::ios::binary | std::ios::ate);
+		std::u8string utf8_path(file_name.begin(), file_name.end());
+
+		std::filesystem::path path(utf8_path);
+
+		std::ifstream stream(path, std::ios::binary | std::ios::ate);
 		if (!stream.fail())
 		{
 			auto size = stream.tellg();

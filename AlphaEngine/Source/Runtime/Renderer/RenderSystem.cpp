@@ -68,7 +68,9 @@ namespace Alpha
 		
 		AddOpaqueShadingPass(args.render_core, m_pipeline_layout, m_graph.get(), cluster_resources, vbuffer_resources);
 		
-		AddParticleRenderPass(args.render_core, m_pipeline_layout, args.particle, m_graph.get());
+		AddParticlePreRenderPass(args.render_core, m_pipeline_layout, args.particle, m_graph.get());
+		AddParticleMeshRenderPass(args.render_core, m_pipeline_layout, args.particle, m_graph.get());
+		//AddParticleRenderPass(args.render_core, m_pipeline_layout, args.particle, m_graph.get());
 		
 		AddCompositePass(args.render_core, m_pipeline_layout, m_graph.get());
 

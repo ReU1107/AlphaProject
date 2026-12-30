@@ -78,6 +78,7 @@ namespace Alpha::Particle
     {
         UInt32 max_particle_count{ 1000 };
 
+        float mass{ 0.1f };
         float emission_rate{ 100.0f };
         float lifetime{ 5.0f };             // 生成したパーティクル1つの生存時間
 
@@ -93,6 +94,7 @@ namespace Alpha::Particle
         float end_size{ 0.0f };
 
         UInt32 random_seed{ 0 };
+        UInt32 mesh_index{ 0 };
 
         SourceShape source_shape{ SourceShape::Point };
         EmitDistribution distribution{ EmitDistribution::Center };

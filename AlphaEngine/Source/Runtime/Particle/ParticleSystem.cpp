@@ -4,6 +4,7 @@
 
 #include "RenderCore/Module.h"
 #include "Renderer/MeshComponent.h"
+#include "Renderer/RenderResourceManager.h"
 
 #include "Spatial/TransformComponent.h"
 
@@ -121,7 +122,6 @@ namespace Alpha::Particle
 			command.shape_params = emitter.shape_params;
 
 			command.initial_velocity = emitter.initial_velocity;
-			command.velocity_random = emitter.velocity_random;
 			command.random_seed = emitter.random_seed;
 
 			command.start_color = emitter.start_color;
@@ -132,11 +132,13 @@ namespace Alpha::Particle
 			command.spawn_count = spawn_count;
 
 			command.source_shape = static_cast<UInt32>(emitter.source_shape);
-			command.distribution = static_cast<UInt32>(emitter.distribution);
+			command.shape_distribution = static_cast<UInt32>(emitter.distribution);
 			command.source_instance_index = invalid_index;
 			command.material_index = invalid_index;
 			command.flags = 0;
-
+			command.mass = emitter.mass;
+			command.render_shape = 0; // 後で設定する
+			command.render_mesh_index = Renderer::RenderResourceManager::Get().GetGPUMeshOffset(emitter.mesh_index);
 
 			if (emitter.source_shape == SourceShape::Mesh)
 			{

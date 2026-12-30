@@ -824,31 +824,7 @@ void CreateParticleTestScene(Scene& scene)
         emitter.start_color = color;
         emitter.end_color = float4(color.XYZ(), 0.0f);
     };
-    {
-        auto& object = scene.CreateObject("AA");
-
-        auto& transform = object.GetComponent<TransformComponent>();
-        transform.SetLocalPosition(float3(0.0f, 1.0f, 0.0f));
-
-        auto& emitter = object.AddComponent<ParticleEmitterComponent>();
-
-        // 形状：Circle / Distribution：Edge / Radius：5
-        emitter.SetShapeCircleEdge(5.0f);
-
-        // 速度・発生設定
-        emitter.initial_velocity = float3(0.0f, 3.0f, 0.0f);
-        emitter.emission_rate = 500.0f;
-        emitter.lifetime = 5.0f;
-        emitter.max_particle_count = 3000; // 500 * 5 = 2500個以上になるよう調整
-
-        // サイズ設定
-        emitter.start_size = 0.1f;
-        emitter.end_size = 0.0f;
-
-        // 色設定（元のコードの変数をそのまま利用）
-        emitter.start_color = Color4::Silver;
-        emitter.end_color = float4(emitter.start_color.XYZ(), 0.0f);
-    }
+   
     create_emitter(
         "RedEmitter",
         float3(8.0f, 5.0f, 0.0f),
@@ -908,7 +884,6 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
     };
     AssetManager::Startup(asset_args);
 
-
     RenderCore::Args render_core_args = {};
     render_core_args.hWnd = (HWND)WindowSystem::Get().GetNativeHandle();
     render_core_args.transient_buffer_size = 1_MB;
@@ -920,6 +895,8 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
         .asset_manager = AssetManager::GetPtr(),
     };
     RenderResourceManager::Startup(resource_args);
+
+    
 
     TUnique<Particle::ParticleSystem> m_particle_system{ nullptr };
 
@@ -959,6 +936,32 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
 
     CreateParticleTestScene(scene);
     //RunBistroDemo(scene);
+
+    {
+        auto& object = scene.CreateObject("AA");
+
+        auto& transform = object.GetComponent<TransformComponent>();
+        transform.SetLocalPosition(float3(0.0f, 1.0f, 0.0f));
+
+        auto& emitter = object.AddComponent<ParticleEmitterComponent>();
+
+        emitter.SetShapeCircleEdge(5.0f);
+
+        emitter.initial_velocity = float3(0.0f, 3.0f, 0.0f);
+        emitter.emission_rate = 500.0f;
+        emitter.lifetime = 5.0f;
+        emitter.max_particle_count = 3000; // 500 * 5 = 2500個以上になるよう調整
+
+        //emitter.mesh_index = RenderResourceManager::Get().RegisterMesh(ha);
+
+        // サイズ設定
+        emitter.start_size = 0.5f;
+        emitter.end_size = 0.0f;
+
+        // 色設定（元のコードの変数をそのまま利用）
+        emitter.start_color = Color4::Silver;
+        emitter.end_color = float4(emitter.start_color.XYZ(), 0.0f);
+    }
 
     using namespace std::chrono;
 
