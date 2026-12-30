@@ -8,6 +8,7 @@
 #include "RenderCore/ComputePipeline.h"
 #include "RenderCore/RayTracePipeline.h"
 #include "RenderCore/Types.h"
+#include "RenderCore/Definitions.h"
 
 #include <variant>
 
@@ -19,10 +20,7 @@ namespace Alpha
 	class ComputePipeline;
 	class RayTracePipeline;
 
-	class TransientBufferAllocator;
-
 	class Texture;
-	class GPUProfiler;
 }
 
 namespace Alpha::RenderFoundation
@@ -443,15 +441,12 @@ namespace Alpha::RenderFoundation
 
 	struct RenderContext
 	{
-		CommandList* command_list{ nullptr };
-		TransientBufferAllocator* transient_buffer{ nullptr };
-		GPUProfiler* profiler{ nullptr };
+		RenderKit kit{};
 		Texture* current_back_buffer{ nullptr };
+
 		RenderScene* scene{ nullptr };
 
 		UInt32 main_light_index{ 0 };
-		UInt32 current_frame_index{ 0 };
-
 		UInt32 instance_count{ 0 };
 
 		UInt32 width{ 0 };
@@ -459,6 +454,11 @@ namespace Alpha::RenderFoundation
 
 		UInt32 debug_value{ 0 };
 
+	};
+
+	struct SceneBuildContext
+	{
+		RenderKit kit{};
 	};
 
 	struct RenderSceneStats

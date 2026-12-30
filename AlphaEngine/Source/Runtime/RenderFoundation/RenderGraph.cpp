@@ -198,12 +198,16 @@ namespace Alpha::RenderFoundation
 
 	void RenderGraph::Execute(RenderContext& ctx)
 	{
+		auto command_list = ctx.kit.command_list;
+		auto transient_buffer = ctx.kit.transient_buffer;
+		auto profiler = ctx.kit.profiler;
+
 		RenderGraphContext graph_ctx = {};
-		graph_ctx.command_list = ctx.command_list;
+		graph_ctx.command_list = command_list;
 		graph_ctx.instance_count = ctx.instance_count;
 		graph_ctx.graph = this;
 		graph_ctx.current_back_buffer = ctx.current_back_buffer;
-		graph_ctx.current_frame_index = ctx.current_frame_index;
+		graph_ctx.current_frame_index = ctx.kit.current_frame_index;
 
 
 		for (auto& pass : m_passes)
@@ -212,13 +216,13 @@ namespace Alpha::RenderFoundation
 			{
 				const RGTextureResource& resource = m_texture_palette.GetAt(texture.handle.index);
 
-				ctx.command_list->Transition(resource.target, texture.state);
+				command_list->Transition(resource.target, texture.state);
 			}
 			for (auto& buffer : pass.buffers)
 			{
 				const RGBufferResource& resource = m_buffer_palette.GetAt(buffer.handle.index);
 
-				ctx.command_list->Transition(resource.target, buffer.state);
+				command_list->Transition(resource.target, buffer.state);
 			}
 
 			std::visit([&](auto&& val) -> void {
@@ -230,19 +234,19 @@ namespace Alpha::RenderFoundation
 				else {
 					if (!val) return;
 					if constexpr (std::is_same_v<T, GraphicsPipeline*>)
-						ctx.command_list->SetGraphicsPipeline(val);
+						command_list->SetGraphicsPipeline(val);
 					else if constexpr (std::is_same_v<T, ComputePipeline*>)
-						ctx.command_list->SetComputePipeline(val);
+						command_list->SetComputePipeline(val);
 					else if constexpr (std::is_same_v<T, RayTracePipeline*>)
-						ctx.command_list->SetRayTracePipeline(val);
+						command_list->SetRayTracePipeline(val);
 				}
 			}, pass.pipeline.handle);
 
-			auto handle = ctx.profiler->Begin(pass.name, ctx.command_list);
+			auto handle = profiler->Begin(pass.name, command_list);
 
 			pass.execute(graph_ctx);
 
-			ctx.profiler->End(handle, ctx.command_list);
+			profiler->End(handle, command_list);
 		}
 
 	}

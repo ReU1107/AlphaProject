@@ -39,6 +39,7 @@ namespace Alpha
 
 	class GPUDataTransfer;
 	class ASBuilder;
+	class FrameDataUploader;
 	class TransientBufferAllocator;
 	class CommandListPool;
 	class ShaderCache;
@@ -46,6 +47,8 @@ namespace Alpha
 
 	class GPUQueryHeap;
 	class GPUProfiler;
+
+
 
 	class RenderCore : public Subsystem<RenderCore>
 	{
@@ -69,6 +72,7 @@ namespace Alpha
 
 		TUnique<GPUDataTransfer> m_gpu_data_transfer{};
 		TUnique<ASBuilder> m_as_builder{};
+		TUnique<FrameDataUploader> m_frame_data_uploader{};
 		TUnique<CommandListPool> m_direct_pool{};
 
 		TUnique<ShaderCache> m_shader_cache{};
@@ -152,7 +156,7 @@ namespace Alpha
 
 		ERHIResourceFormat GetBackBufferFormat() const { return m_back_buffer_format; }
 
-		UINT32 GetCurrentBackBufferIndex() const;
+		UInt32 GetCurrentBackBufferIndex() const;
 
 		Texture* GetCurrentRenderTarget() const;
 		Texture* GetDepthTexture() const;
@@ -161,6 +165,8 @@ namespace Alpha
 		Timeline* GetTimeline() const { return m_timeline.get(); }
 
 		CommandList* AcquireCommandList() const;
+
+		RenderKit AcquireRenderKit() const;
 
 		DescriptorHeap* GetResourceHeap() const { return m_resource_heap.get(); }
 		DescriptorHeap* GetSamplerHeap() const { return m_sampler_heap.get(); }

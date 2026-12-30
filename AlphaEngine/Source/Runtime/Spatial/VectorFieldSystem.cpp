@@ -63,55 +63,58 @@ namespace Alpha::Spatial
 
 	void VectorFieldSystem::Update(FieldContext& ctx)
 	{
-		ctx.command_list->Transition(m_force_texture.get(), ERHIResourceState::UnorderedAccess);
-		ctx.command_list->Transition(m_velocity_texture.get(), ERHIResourceState::UnorderedAccess);
-		ctx.command_list->Transition(m_acceleration_texture.get(), ERHIResourceState::UnorderedAccess);
+		auto command_list = ctx.kit.command_list;
+		auto transient_buffer = ctx.kit.transient_buffer;
 
-		ctx.command_list->SetPipelineLayout(m_pipeline_layout);
+		command_list->Transition(m_force_texture.get(), ERHIResourceState::UnorderedAccess);
+		command_list->Transition(m_velocity_texture.get(), ERHIResourceState::UnorderedAccess);
+		command_list->Transition(m_acceleration_texture.get(), ERHIResourceState::UnorderedAccess);
+
+		command_list->SetPipelineLayout(m_pipeline_layout);
 
 		VectorFieldBufferIndices indices = GetBufferIndices();
 
 		{
-			auto offset = ctx.transient_buffer->WriteData(&indices);
-			ctx.command_list->SetComputeCBV(ctx.transient_buffer->GetBuffer(), offset, BUFFER_INDICES_CBV_SLOT);
+			auto offset = transient_buffer->WriteData(&indices);
+			command_list->SetComputeCBV(transient_buffer->GetBuffer(), offset, BUFFER_INDICES_CBV_SLOT);
 		}
 
 		// Clear
-		ctx.command_list->SetComputePipeline(m_clear_field_pipeline);
+		command_list->SetComputePipeline(m_clear_field_pipeline);
 
-		ctx.command_list->Dispatch(8, 8, 8);
+		command_list->Dispatch(8, 8, 8);
 
-		ctx.command_list->UAVBarrier(m_force_texture.get());
-		ctx.command_list->UAVBarrier(m_velocity_texture.get());
-		ctx.command_list->UAVBarrier(m_acceleration_texture.get());
+		command_list->UAVBarrier(m_force_texture.get());
+		command_list->UAVBarrier(m_velocity_texture.get());
+		command_list->UAVBarrier(m_acceleration_texture.get());
 
 
 		m_axial_injector.Inject(ctx);
 
-		ctx.command_list->UAVBarrier(m_force_texture.get());
+		command_list->UAVBarrier(m_force_texture.get());
 
 		m_directional_injector.Inject(ctx);
-		ctx.command_list->UAVBarrier(m_force_texture.get());
+		command_list->UAVBarrier(m_force_texture.get());
 
 		m_noise_injector.Inject(ctx);
-		ctx.command_list->UAVBarrier(m_force_texture.get());
+		command_list->UAVBarrier(m_force_texture.get());
 
 		// Radial
 		m_radial_injector.Inject(ctx);
 
-		ctx.command_list->UAVBarrier(m_force_texture.get());
+		command_list->UAVBarrier(m_force_texture.get());
 
 
 		// Vortex
 		m_vortex_injector.Inject(ctx);
 
-		ctx.command_list->UAVBarrier(m_velocity_texture.get());
-		ctx.command_list->UAVBarrier(m_acceleration_texture.get());
+		command_list->UAVBarrier(m_velocity_texture.get());
+		command_list->UAVBarrier(m_acceleration_texture.get());
 
 
 
 		Texture* textures[] = { m_force_texture.get(),  m_velocity_texture.get() , m_force_texture.get() };
-		ctx.command_list->Transition(textures, 3, ERHIResourceState::AllShaderResource);
+		command_list->Transition(textures, 3, ERHIResourceState::AllShaderResource);
 	}
 
 	void VectorFieldSystem::AddAxialField(float3 origin, float3 axis, float radius, float height, float strength)

@@ -1,11 +1,6 @@
 ﻿#pragma once
 #include "Core/Common.h"
-
-namespace Alpha
-{
-	class CommandList;
-	class TransientBufferAllocator;
-}
+#include "RenderCore/Definitions.h"
 
 namespace Alpha::Spatial
 {
@@ -35,10 +30,7 @@ namespace Alpha::Spatial
 
 	struct FieldContext
 	{
-		CommandList* command_list{ nullptr };
-		TransientBufferAllocator* transient_buffer{ nullptr };
-
-		UInt32 current_frame_index{ 0 };
+		RenderKit kit{};
 		float delta_time{ 0.0f };
 	};
 }

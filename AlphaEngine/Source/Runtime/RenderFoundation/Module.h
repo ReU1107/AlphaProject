@@ -14,4 +14,6 @@
 #include "RenderGraph.h"
 #include "RenderGraphBuilder.h"
 
+#include "VertexDeformer.h"
+
 #include "Definitions.h"

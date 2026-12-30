@@ -168,6 +168,7 @@
     <ClCompile Include="Source\Runtime\Animation\AnimationDefinitions.cpp" />
     <ClCompile Include="Source\Runtime\Asset\Importer\DDS\DDSLoader.cpp" />
     <ClCompile Include="Source\Runtime\D3D12\D3D12QueryHeap.cpp" />
+    <ClCompile Include="Source\Runtime\RenderCore\FrameDataUploader.cpp" />
     <ClCompile Include="Source\Runtime\Renderer\DebugRenderer.cpp" />
     <ClCompile Include="Source\Runtime\Renderer\GUISystem.cpp" />
     <ClCompile Include="Source\Runtime\Renderer\Pass\ClusterLightCullingPass.cpp" />
@@ -175,7 +176,6 @@
     <ClCompile Include="Source\Runtime\Renderer\Pass\FroxelLightingPass.cpp" />
     <ClCompile Include="Source\Runtime\Renderer\Pass\OpaqueShadingPass.cpp" />
     <ClCompile Include="Source\Runtime\Renderer\Pass\VBufferPass.cpp" />
-    <ClCompile Include="Source\Runtime\Renderer\Pass\VertexComputePass.cpp" />
     <ClCompile Include="Source\Runtime\Renderer\Pass\VolumetricPass.cpp" />
     <ClCompile Include="Source\Runtime\Renderer\RenderSystem.cpp" />
     <ClCompile Include="Source\Runtime\RenderFoundation\CameraComponent.cpp" />
@@ -189,6 +189,7 @@
     <ClCompile Include="Source\Runtime\RenderFoundation\RenderGraphBuilder.cpp" />
     <ClCompile Include="Source\Runtime\RenderFoundation\RenderResourceManager.cpp" />
     <ClCompile Include="Source\Runtime\RenderFoundation\RenderScene.cpp" />
+    <ClCompile Include="Source\Runtime\RenderFoundation\VertexDeformer.cpp" />
     <ClCompile Include="Source\Runtime\Spatial\AxialFieldInjector.cpp" />
     <ClCompile Include="Source\Runtime\Spatial\DirectionalFieldInjector.cpp" />
     <ClCompile Include="Source\Runtime\Spatial\NoiseFieldInjector.cpp" />
@@ -343,6 +344,7 @@
     <ClInclude Include="Source\Runtime\Asset\Importer\DDS\DDSLoader.h" />
     <ClInclude Include="Source\Runtime\D3D12\D3D12QueryHeap.h" />
     <ClInclude Include="Source\Runtime\D3D12\D3D12RayTracePipeline.h" />
+    <ClInclude Include="Source\Runtime\RenderCore\FrameDataUploader.h" />
     <ClInclude Include="Source\Runtime\Renderer\DebugRenderer.h" />
     <ClInclude Include="Source\Runtime\Renderer\GUISystem.h" />
     <ClInclude Include="Source\Runtime\Renderer\PassResources.h" />
@@ -351,7 +353,6 @@
     <ClInclude Include="Source\Runtime\Renderer\Pass\FroxelLightingPass.h" />
     <ClInclude Include="Source\Runtime\Renderer\Pass\OpaqueShadingPass.h" />
     <ClInclude Include="Source\Runtime\Renderer\Pass\VBufferPass.h" />
-    <ClInclude Include="Source\Runtime\Renderer\Pass\VertexComputePass.h" />
     <ClInclude Include="Source\Runtime\Renderer\Pass\VolumetricPass.h" />
     <ClInclude Include="Source\Runtime\Renderer\RenderSettings.h" />
     <ClInclude Include="Source\Runtime\Renderer\RenderSystem.h" />
@@ -369,6 +370,7 @@
     <ClInclude Include="Source\Runtime\RenderFoundation\RenderResourceManager.h" />
     <ClInclude Include="Source\Runtime\RenderFoundation\RenderScene.h" />
     <ClInclude Include="Source\Runtime\RenderFoundation\Types.h" />
+    <ClInclude Include="Source\Runtime\RenderFoundation\VertexDeformer.h" />
     <ClInclude Include="Source\Runtime\Spatial\AxialFieldInjector.h" />
     <ClInclude Include="Source\Runtime\Spatial\Definitions.h" />
     <ClInclude Include="Source\Runtime\Spatial\DirectionalFieldInjector.h" />

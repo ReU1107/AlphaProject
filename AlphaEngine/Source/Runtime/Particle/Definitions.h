@@ -1,13 +1,6 @@
 ﻿#pragma once
 #include "Core/Common.h"
-
-namespace Alpha
-{
-
-    class CommandList;
-    class TransientBufferAllocator;
-	class GPUProfiler;
-}
+#include "RenderCore/Definitions.h"
 
 namespace Alpha::Particle
 {
@@ -93,10 +86,7 @@ namespace Alpha::Particle
 
     struct ParticleContext
     {
-        CommandList* command_list{ nullptr };
-        TransientBufferAllocator* transient_buffer{ nullptr };
-		GPUProfiler* profiler{ nullptr };
-        UInt32 current_frame_index{ 0 };
+        RenderKit kit;
         uint force_field;
 
         float delta_time{ 0.0f };

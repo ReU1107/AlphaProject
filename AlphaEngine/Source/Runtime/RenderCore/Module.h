@@ -21,6 +21,7 @@
 
 #include "ASBuilder.h"
 #include "GPUDataTransfer.h"
+#include "FrameDataUploader.h"
 
 #include "GPUQueryHeap.h"
 #include "GPUProfiler.h"

@@ -21,6 +21,17 @@ namespace Alpha
 		m_alignment = args.alignment;
 	}
 
+	void TransientBufferAllocator::Finalize()
+	{
+		for (auto& block : m_blocks)
+		{
+			block.map_ptr = nullptr;
+			block.buffer->Destroy(0);
+			block.buffer.reset();
+		}
+
+	}
+
 	UInt8* TransientBufferAllocator::Allocate(UInt64 size, UInt64* out_offset)
 	{
 		auto& block = m_blocks[m_current_block_index];

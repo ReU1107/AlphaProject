@@ -5,8 +5,6 @@
 
 #include "Animation/Module.h"
 
-#include "Renderer/Pass/VertexComputePass.h"
-
 #include "Spatial/TransformComponent.h"
 
 #include "Core/Math/MathF.h"
@@ -16,7 +14,6 @@
 namespace Alpha
 {
 	using namespace RenderFoundation;
-	using namespace Renderer;
     using namespace Animation;
 
     RenderSceneBuilder::~RenderSceneBuilder() = default;
@@ -39,7 +36,7 @@ namespace Alpha
             }
         );
 
-        m_vertex_compute_pass = std::make_unique<VertexComputePass>();
+        m_vertex_compute_pass = std::make_unique<VertexDeformer>();
 
         m_vertex_compute_pass->Initialize(
             {
@@ -58,12 +55,18 @@ namespace Alpha
     {
     }
 
-    void RenderSceneBuilder::Build(entt::registry& registry, RenderContext& ctx)
+    void RenderSceneBuilder::Build(entt::registry& registry, SceneBuildContext& ctx)
     {
-        // シーン構築前に読み込みによるモデルリソースのAS構築
-        RenderCore::Get().GetASBuilder()->RecordBuildCommands(ctx.command_list);
 
-        m_scene->Reset(ctx.current_frame_index);
+        auto command_list = ctx.kit.command_list;
+        auto transient_buffer = ctx.kit.transient_buffer;
+        auto profiler = ctx.kit.profiler;
+
+
+        // シーン構築前に読み込みによるモデルリソースのAS構築
+        RenderCore::Get().GetASBuilder()->RecordBuildCommands(command_list);
+
+        m_scene->Reset(ctx.kit.current_frame_index);
 
         m_instances.clear();
         m_lights.clear();
@@ -102,7 +105,7 @@ namespace Alpha
 			render_scene->WriteProceduralPrimitives(m_procedural_primitives.data(), static_cast<UInt32>(m_procedural_primitives.size()));
         }
 
-        ctx.command_list->SetPipelineLayout(m_pipeline_layout);
+        command_list->SetPipelineLayout(m_pipeline_layout);
 
         SystemBufferIndices indices =
         {
@@ -110,30 +113,28 @@ namespace Alpha
             .dynamic_res = m_scene->GetBufferIndices(),
         };
 
-        auto* transient = ctx.transient_buffer;
-
         {
-            UInt64 offset = transient->WriteData(&indices);
+            UInt64 offset = transient_buffer->WriteData(&indices);
 
-            ctx.command_list->SetComputeCBV(transient->GetBuffer(), offset, 0);
+            command_list->SetComputeCBV(transient_buffer->GetBuffer(), offset, 0);
 
-            ctx.command_list->SetGraphicsCBV(transient->GetBuffer(), offset, 0);
+            command_list->SetGraphicsCBV(transient_buffer->GetBuffer(), offset, 0);
         }
 
         {
-            auto handle = ctx.profiler->Begin("VertexComputePass", ctx.command_list);
+            auto handle = profiler->Begin("VertexComputePass", command_list);
 
             m_vertex_compute_pass->Execute(ctx, render_scene->GetDynamicVertexAllocator()->GetBuffer(), vertex_count);
 
-            ctx.profiler->End(handle, ctx.command_list);
+            profiler->End(handle, command_list);
         }
 
         {
-            auto handle = ctx.profiler->Begin("BuildAccelerationStructures", ctx.command_list);
+            auto handle = profiler->Begin("BuildAccelerationStructures", command_list);
 
             BuildAccelerationStructures(ctx, render_scene);
 
-            ctx.profiler->End(handle, ctx.command_list);
+            profiler->End(handle, command_list);
         }
 
     }
@@ -143,7 +144,7 @@ namespace Alpha
         return m_scene.get();
     }
 
-    UInt64 RenderSceneBuilder::BuildMeshes(entt::registry& registry, RenderContext& ctx, RenderScene* render_scene)
+    UInt64 RenderSceneBuilder::BuildMeshes(entt::registry& registry, SceneBuildContext& ctx, RenderScene* render_scene)
     {
         auto& resource_manager = RenderResourceManager::Get();
 
@@ -402,12 +403,16 @@ namespace Alpha
         );
     }
 
-    void RenderSceneBuilder::BuildAccelerationStructures(RenderContext& ctx, RenderScene* render_scene)
+    void RenderSceneBuilder::BuildAccelerationStructures(SceneBuildContext& ctx, RenderScene* render_scene)
     {
-        // BLASの更新
-        m_render_core->GetASBuilder()->RecordUpdateCommands(ctx.command_list);
+        auto command_list = ctx.kit.command_list;
+        auto transient_buffer = ctx.kit.transient_buffer;
+        auto profiler = ctx.kit.profiler;
 
-        ctx.command_list->UAVBarrier(render_scene->GetBLASAllocator()->GetBuffer());
+        // BLASの更新
+        m_render_core->GetASBuilder()->RecordUpdateCommands(command_list);
+
+        command_list->UAVBarrier(render_scene->GetBLASAllocator()->GetBuffer());
 
 
         RHIBuildTLASDesc desc{};
@@ -417,9 +422,9 @@ namespace Alpha
         desc.scratch_as_buffer = render_scene->GetTLASScratchAllocator()->GetBuffer()->GetRHI();
 
 
-        ctx.command_list->BuildRaytracingAccelerationStructure(desc);
+        command_list->BuildRaytracingAccelerationStructure(desc);
 
-        ctx.command_list->UAVBarrier(render_scene->GetTLASAllocator()->GetBuffer());
+        command_list->UAVBarrier(render_scene->GetTLASAllocator()->GetBuffer());
 
     }
 

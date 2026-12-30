@@ -48,10 +48,13 @@ namespace Alpha::Spatial
 	{
 		if (m_fields.empty())
 			return;
+		auto command_list = ctx.kit.command_list;
+		auto transient_buffer = ctx.kit.transient_buffer;
+		auto profiler = ctx.kit.profiler;
 
-		ctx.command_list->SetComputePipeline(m_pipeline);
+		command_list->SetComputePipeline(m_pipeline);
 
-		m_field_allocator->Reset(ctx.current_frame_index);
+		m_field_allocator->Reset(ctx.kit.current_frame_index);
 
 		m_field_allocator->WriteData(m_fields.data(), m_fields.size());
 
@@ -63,11 +66,11 @@ namespace Alpha::Spatial
 		m_fields.clear();
 
 		{
-			auto offset = ctx.transient_buffer->WriteData(&constants);
-			ctx.command_list->SetComputeCBV(ctx.transient_buffer->GetBuffer(), offset, INJECTOR_CBV_BASE_SLOT);
+			auto offset = transient_buffer->WriteData(&constants);
+			command_list->SetComputeCBV(transient_buffer->GetBuffer(), offset, INJECTOR_CBV_BASE_SLOT);
 		}
 
-		ctx.command_list->Dispatch(8, 8, 8);
+		command_list->Dispatch(8, 8, 8);
 	}
 
 	void DirectionalFieldInjector::AddField(float3 center, float radius, float3 direction, float strength)

@@ -8,7 +8,6 @@
 #include "Renderer/Pass/FroxelLightingPass.h"
 #include "Renderer/Pass/VolumetricPass.h"
 #include "Renderer/Pass/CompositePass.h"
-#include "Renderer/Pass/VertexComputePass.h"
 #include "Renderer/Pass/OpaqueShadingPass.h"
 
 #include "DebugRenderer.h"
@@ -106,7 +105,11 @@ namespace Alpha::Renderer
 
 	void RenderSystem::Render(RenderContext& ctx, RenderView& view)
 	{
-		ctx.command_list->SetPipelineLayout(m_pipeline_layout);
+		auto command_list = ctx.kit.command_list;
+		auto transient_buffer = ctx.kit.transient_buffer;
+		auto profiler = ctx.kit.profiler;
+
+		command_list->SetPipelineLayout(m_pipeline_layout);
 
 		SystemBufferIndices indices =
 		{
@@ -114,14 +117,12 @@ namespace Alpha::Renderer
 			.dynamic_res = ctx.scene->GetBufferIndices(),
 		};
 
-		auto* transient = ctx.transient_buffer;
-
 		{
-			UInt64 offset = transient->WriteData(&indices);
+			UInt64 offset = transient_buffer->WriteData(&indices);
 
-			ctx.command_list->SetComputeCBV(transient->GetBuffer(), offset, 0);
+			command_list->SetComputeCBV(transient_buffer->GetBuffer(), offset, 0);
 
-			ctx.command_list->SetGraphicsCBV(transient->GetBuffer(), offset, 0);
+			command_list->SetGraphicsCBV(transient_buffer->GetBuffer(), offset, 0);
 		}
 
 		FrameRenderConstants constants = {};
@@ -140,10 +141,10 @@ namespace Alpha::Renderer
 		constants.fog_volume_count = ctx.scene->GetFogVolumeCount();
 
 		{
-			auto offset = RenderCore::Get().GetTransientAllocator()->WriteData(&constants);
+			auto offset = transient_buffer->WriteData(&constants);
 
-			ctx.command_list->SetGraphicsCBV(RenderCore::Get().GetTransientAllocator()->GetBuffer(), offset, 1);
-			ctx.command_list->SetComputeCBV(RenderCore::Get().GetTransientAllocator()->GetBuffer(), offset, 1);
+			command_list->SetGraphicsCBV(transient_buffer->GetBuffer(), offset, 1);
+			command_list->SetComputeCBV(transient_buffer->GetBuffer(), offset, 1);
 
 		}
 		ctx.instance_count = constants.instance_count;
@@ -152,7 +153,7 @@ namespace Alpha::Renderer
 		m_graph->Execute(ctx);
 
 
-		ctx.command_list->Transition(ctx.current_back_buffer, ERHIResourceState::Present);
+		command_list->Transition(ctx.current_back_buffer, ERHIResourceState::Present);
 
 	}
 
