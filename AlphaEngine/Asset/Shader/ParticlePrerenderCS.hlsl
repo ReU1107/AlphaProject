@@ -19,6 +19,15 @@ void main(uint3 id : SV_DispatchThreadID)
 
     uint particle_count = min(particle_counter[particle_constants.write_counter_index], particle_constants.max_particle_count);
 
+    /*
+    Particleのrender_shapeを見ながらソートする
+    0ならビルボード、1ならメッシュみたいに他のリボンとかは一旦おいておいて
+    それぞれのビルボード用のコマンドバッファ、メッシュ用のコマンドバッファと別々に積んでおく
+    でそのコマンドバッファに基づいて
+    CPU側でDispathMeshを呼び出す。
+    とりあえず分けないでメッシュだけ描画してみる
+    */
+    
     DispatchMeshArgs args;
     args.thread_group_count_x = particle_count;
     args.thread_group_count_y = 1;

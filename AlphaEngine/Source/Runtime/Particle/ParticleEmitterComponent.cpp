@@ -35,7 +35,15 @@ namespace
             .func<&AddComponent<ParticleEmitterComponent>>("AddComponent")
 
             .data<&ParticleEmitterComponent::max_particle_count>("MaxParticleCount")
-
+            .data<&ParticleEmitterComponent::mass>("Mass")
+            .custom<PropertyMetadata>(
+                PropertyMetadata{
+                    .widget = EPropertyWidget::SliderInput,
+                    .min = 0.0001f,
+                    .max = 10.0f,
+                    .step = 0.01f
+                }
+            )
             .data<&ParticleEmitterComponent::emission_rate>("EmissionRate")
             .custom<PropertyMetadata>(
                 PropertyMetadata{

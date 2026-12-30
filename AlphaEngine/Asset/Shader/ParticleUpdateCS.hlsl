@@ -2,8 +2,6 @@
 #include "Particle.hlsli"
 #include "Sample.hlsli"
 
-static const float3 Gravity = float3(0.0f, -9.8f, 0.0f);
-
 float3 WorldPositionToFieldUVW(float3 pos)
 {
     return (pos + 32.0f) / 64.0f;
@@ -51,12 +49,6 @@ void main(uint3 id : SV_DispatchThreadID)
     particle.velocity += force * (1 / 2.0f) * delta_time;
     particle.position += particle.velocity * delta_time;
     
-
-   // particle.velocity *= exp(-particle.drag * delta_time);
-
-   //// particle.velocity += Gravity * delta_time;
-
-   // particle.position += particle.velocity * delta_time;
     
     
     uint write_index;

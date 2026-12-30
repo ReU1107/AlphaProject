@@ -16,12 +16,13 @@ struct ParticleData
 
     float3 acceleration;
     float drag;
-    
+
     uint packed_start_color;
     uint packed_end_color;
 
     float start_size;
     float end_size;
+    uint render_mesh_index;
 
 };
 
@@ -34,20 +35,23 @@ struct ParticleEmitCommand
     float3 initial_velocity;
     uint spawn_count;
 
-    float3 velocity_random;
-    uint random_seed;
-
     float4 start_color;
     float4 end_color;
 
     float start_size;
     float end_size;
     float lifetime;
-    uint source_shape;
+    float mass;
 
-    uint distribution;
-    uint source_instance_index;
+    uint source_shape; // 発生させる座標に使用する形状
+    uint source_instance_index; // 発生場所がメッシュだった場合の
+
+    uint render_shape; // 実際に描画する形状
+    uint render_mesh_index; // 描画対象がメッシュだった場合のbindlessmesh番号
+
+    uint shape_distribution;
     uint material_index;
+    uint random_seed;
     uint flags;
 };
 

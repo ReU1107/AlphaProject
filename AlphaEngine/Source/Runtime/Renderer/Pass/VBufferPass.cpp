@@ -46,7 +46,7 @@ namespace Alpha::Renderer
 				.depth_format = ERHIResourceFormat::Depth32,
 				.depth_enable = true,
 			}
-			);
+		);
 
 
 		graph->AddPass("VBuffer",

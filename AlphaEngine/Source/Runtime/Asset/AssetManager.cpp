@@ -214,7 +214,9 @@ namespace Alpha
 		if (found != m_assets.cend())
 			return found->second;
 
-		std::filesystem::path path(file_path);
+		std::u8string utf8_path(file_path.begin(), file_path.end());
+
+		std::filesystem::path path(utf8_path);
 
 		auto loader = m_loaders.find(path.extension().string().c_str());
 		if (loader != m_loaders.cend())

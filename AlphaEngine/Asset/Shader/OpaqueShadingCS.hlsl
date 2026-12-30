@@ -74,7 +74,7 @@ struct SurfaceData
 
     float3 emissive;
 };
-// 1. 法線分布関数 D (GGX)
+
 // 微小面（マイクロファセット）の向きのばらつきを計算します
 float DistributionGGX(float3 N, float3 H, float roughness)
 {
@@ -90,7 +90,6 @@ float DistributionGGX(float3 N, float3 H, float roughness)
     return num / max(denom, 0.000001); // 0除算防止
 }
 
-// 2. 幾何関数 G (SmithのSchlick-GGX近似)
 // 微小面自身による光の遮蔽（シャドウイング・マスキング）を計算します
 float GeometrySchlickGGX(float NdotV, float roughness)
 {
@@ -113,14 +112,12 @@ float GeometrySmith(float3 N, float3 V, float3 L, float roughness)
     return ggx2 * ggx1;
 }
 
-// 3. フレネル項 F (Schlickの近似式)
 // 視野角（視線と法線の角度）に応じた反射率の変化を計算します
 float3 FresnelSchlick(float cosTheta, float3 F0)
 {
     return F0 + (1.0 - F0) * pow(max(1.0 - cosTheta, 0.0), 5.0);
 }
 
-// 4. 最終的なCook-Torrance BRDFの計算関数
 // 戻り値は「光の反射量」です。メインのライティング計算で「光の色 * NdotL」を掛けて使います
 float3 ComputeBRDF(float3 N, float3 V, float3 L, float3 albedo, float metallic, float roughness)
 {
