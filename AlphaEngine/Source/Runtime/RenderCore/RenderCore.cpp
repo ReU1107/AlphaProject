@@ -25,6 +25,7 @@
 
 #include "GPUDataTransfer.h"
 #include "ASBuilder.h"
+#include "FrameDataUploader.h"
 
 #include "CommandListPool.h"
 
@@ -100,6 +101,15 @@ namespace Alpha
 			};
 			m_gpu_data_transfer->Initialize(desc);
 		}
+		m_frame_data_uploader = std::make_unique<FrameDataUploader>();
+		{
+			FrameDataUploader::Args desc = {
+				.render_core = this,
+				.buffer_size = 32_MB,
+			};
+			m_frame_data_uploader->Initialize(desc);
+		}
+		
 
 		m_resource_heap = CreateDescriptorHeap(args.max_resource_num, ERHIDescriptorType::SRV_UAV_CBV);
 		m_sampler_heap = CreateDescriptorHeap(args.max_sampler_num, ERHIDescriptorType::Sampler);
@@ -792,6 +802,17 @@ namespace Alpha
 		return list;
 	}
 
+	RenderKit RenderCore::AcquireRenderKit() const
+	{
+		return RenderKit{
+			.command_list = AcquireCommandList(),
+			.transient_buffer = m_transient_allocator.get(),
+			.frame_data_uploader = m_frame_data_uploader.get(),
+			.profiler = m_profiler.get(),
+			.current_frame_index = m_swap_chain->GetCurrentBackBufferIndex(),
+		};
+	}
+
 	void RenderCore::BeginFrame()
 	{
 		// 今はリクエストをメインスレッドで監視してるけどマルチスレッドが追加されたら変える
@@ -812,6 +833,7 @@ namespace Alpha
 		m_sampler_heap->Reclaim(current_buffer_index);
 
 		m_transient_allocator->Reset(current_buffer_index);
+		m_frame_data_uploader->Reset(current_buffer_index);
 
 		m_direct_pool->Reset();
 

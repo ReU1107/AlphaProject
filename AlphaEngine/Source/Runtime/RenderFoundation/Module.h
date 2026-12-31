@@ -2,9 +2,7 @@
 
 #include "CameraComponent.h"
 
-#include "GUISystem.h"
-#include "GUIVisitor.h"
-#include "DebugRenderer.h"
+#include "DebugDraw.h"
 #include "RenderResourceManager.h"
 
 #include "MeshComponent.h"
@@ -16,9 +14,6 @@
 #include "RenderGraph.h"
 #include "RenderGraphBuilder.h"
 
+#include "VertexDeformer.h"
+
 #include "Definitions.h"
-#include "RenderSettings.h"
-
-#include "PassResources.h"
-
-#include "RenderSystem.h"

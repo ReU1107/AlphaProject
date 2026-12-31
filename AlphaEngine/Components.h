@@ -2,9 +2,9 @@
 
 #include "Runtime/Spatial/TransformComponent.h"
 
-#include "Source/Runtime/Renderer/CameraComponent.h"
-#include "Source/Runtime/Renderer/MeshComponent.h"
-#include "Source/Runtime/Renderer/LightComponent.h"
-#include "Source/Runtime/Renderer/MaterialOverrideComponent.h"
-#include "Source/Runtime/Renderer/FogVolumeComponent.h"
+#include "Source/Runtime/RenderFoundation/CameraComponent.h"
+#include "Source/Runtime/RenderFoundation/MeshComponent.h"
+#include "Source/Runtime/RenderFoundation/LightComponent.h"
+#include "Source/Runtime/RenderFoundation/MaterialOverrideComponent.h"
+#include "Source/Runtime/RenderFoundation/FogVolumeComponent.h"
 

@@ -1,6 +1,6 @@
 ﻿#pragma once
 #include "AssetHandle.h"
-#include "Renderer/Definitions.h"
+#include "RenderFoundation/Definitions.h"
 
 namespace Alpha
 {
@@ -19,7 +19,7 @@ namespace Alpha
 		};
 
 	private:
-		Renderer::MaterialProperties m_props{};
+		RenderFoundation::MaterialProperties m_props{};
 		TArray<TextureInfo> m_referenced_textures{};
 
 	public:
@@ -29,8 +29,8 @@ namespace Alpha
 
 		AssetType GetType() const final { return AssetType::Material; }
 
-		Renderer::MaterialProperties& GetProperties() { return m_props; }
-		const Renderer::MaterialProperties& GetProperties() const { return m_props; }
+		RenderFoundation::MaterialProperties& GetProperties() { return m_props; }
+		const RenderFoundation::MaterialProperties& GetProperties() const { return m_props; }
 
 		void AddTexturePath(ETextureAttribute attribute, StringView path);
 		void AddTexture(ETextureAttribute attribute, TShared<TextureHandle> handle, ESamplerPresetType sampler = ESamplerPresetType::LinearClamp);

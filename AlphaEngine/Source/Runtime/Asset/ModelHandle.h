@@ -1,6 +1,6 @@
 ﻿#pragma once
 #include "AssetHandle.h"
-#include "Renderer/Definitions.h"
+#include "RenderFoundation/Definitions.h"
 
 
 namespace Alpha
@@ -35,7 +35,7 @@ namespace Alpha
 		TArray<SubMeshHandle> m_sub_meshes{};
 
 		TUnique<Animation::Skeleton> m_skeleton{};
-		TArray<Renderer::Meshlet> m_meshlets{};
+		TArray<RenderFoundation::Meshlet> m_meshlets{};
 		TArray<UInt32> m_vertex_indices{};
 		TArray<UInt32> m_triangle_indices{};
 
@@ -78,7 +78,7 @@ namespace Alpha
 
 		Animation::Skeleton* GetSkeleton() const;
 
-		const TArray<Renderer::Meshlet>& GetMeshlets() const { return m_meshlets; }
+		const TArray<RenderFoundation::Meshlet>& GetMeshlets() const { return m_meshlets; }
 		const TArray<UInt32>& GetVertexIndices() const { return m_vertex_indices; }
 		const TArray<UInt32>& GetTriangleIndices() const { return m_triangle_indices; }
 

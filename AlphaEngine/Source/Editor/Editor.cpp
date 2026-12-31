@@ -4,7 +4,8 @@
 #include "ViewportPanel.h"
 #include "Core/Reflection.h"
 
-#include "Renderer/Module.h"
+#include "RenderFoundation/Module.h"
+#include "Renderer/RenderSystem.h"
 
 namespace Alpha
 {
@@ -481,7 +482,7 @@ namespace Alpha
         if (ImGui::BeginTable("Textures", 1, ImGuiTableFlags_RowBg))
         {
             graph->GetTextureResources().ForEach(
-                [&](const Renderer::RGTextureResource& resource)
+                [&](const RenderFoundation::RGTextureResource& resource)
             {
                 if (!resource.target)
                     return;

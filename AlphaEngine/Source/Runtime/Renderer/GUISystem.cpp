@@ -1,13 +1,10 @@
 ﻿#include "GUISystem.h"
 #include "RenderCore/Module.h"
+#include "RenderFoundation/Module.h"
 
-#include "Definitions.h"
 
 #include "Core/Math/MathF.h"
 #include "Core/Window/WindowSystem.h"
-
-#include "RenderGraph.h"
-#include "RenderGraphBuilder.h"
 
 #include <imgui/imgui.h>
 #include <imguizmo/ImGuizmo.h>
@@ -126,6 +123,8 @@ namespace
 	}
 }
 
+using namespace Alpha::RenderFoundation;
+
 namespace Alpha::Renderer
 {
 	GUISystem::GUISystem()
@@ -229,6 +228,9 @@ namespace Alpha::Renderer
 				if (!draw_data)
 					return;
 
+				auto command_list = ctx.kit.command_list;
+
+
 				ALPHA_CHECK_ERROR(
 					static_cast<UInt64>(draw_data->TotalVtxCount) * sizeof(ImDrawVert)
 					<= m_vertex_buffer->GetCapacity(),
@@ -239,18 +241,18 @@ namespace Alpha::Renderer
 					<= m_index_buffer->GetCapacity(),
 					"ImGui index buffer capacity exceeded.");
 
-				ctx.command_list->Transition(ctx.current_back_buffer, ERHIResourceState::RenderTarget);
+				command_list->Transition(ctx.current_back_buffer, ERHIResourceState::RenderTarget);
 
 
-				ctx.command_list->SetRenderTarget(ctx.current_back_buffer, nullptr);
-				ctx.command_list->ClearRenderTarget(ctx.current_back_buffer, Rect2D(0, 0, 1920, 1080), Color4::Gray);
+				command_list->SetRenderTarget(ctx.current_back_buffer, nullptr);
+				command_list->ClearRenderTarget(ctx.current_back_buffer, Rect2D(0, 0, 1920, 1080), Color4::Gray);
 
-				ctx.command_list->SetViewport(Viewport(0, 0, (float)1920, (float)1080, 0.0f, 1.0f));
+				command_list->SetViewport(Viewport(0, 0, (float)1920, (float)1080, 0.0f, 1.0f));
 
-				ctx.command_list->SetScissorRect(0, 0, 1920, 1080);
+				command_list->SetScissorRect(0, 0, 1920, 1080);
 
-				m_vertex_buffer->Reset(ctx.current_frame_index);
-				m_index_buffer->Reset(ctx.current_frame_index);
+				m_vertex_buffer->Reset(ctx.kit.current_frame_index);
+				m_index_buffer->Reset(ctx.kit.current_frame_index);
 
 				float L = draw_data->DisplayPos.x;
 				float R = draw_data->DisplayPos.x + draw_data->DisplaySize.x;
@@ -262,11 +264,11 @@ namespace Alpha::Renderer
 
 				auto offset = RenderCore::Get().GetTransientAllocator()->WriteData(&projection);
 
-				ctx.command_list->SetGraphicsCBV(RenderCore::Get().GetTransientAllocator()->GetBuffer(), offset, 0);
+				command_list->SetGraphicsCBV(RenderCore::Get().GetTransientAllocator()->GetBuffer(), offset, 0);
 
 				auto* sampler_sate = RenderCore::Get().GetPresetSampler(ESamplerPresetType::LinearClamp);
 
-				ctx.command_list->SetGraphicsSamplerState(sampler_sate, 1);
+				command_list->SetGraphicsSamplerState(sampler_sate, 1);
 
 				for (int n = 0; n < draw_data->CmdListsCount; n++)
 				{
@@ -290,28 +292,28 @@ namespace Alpha::Renderer
 						ImTextureID tex_id = cmd->GetTexID();
 						auto tex = (Texture*)(uintptr_t)tex_id;
 
-						ctx.command_list->Transition(tex, ERHIResourceState::AllShaderResource);
+						command_list->Transition(tex, ERHIResourceState::AllShaderResource);
 
-						ctx.command_list->SetGraphicsTexture(tex, 2);
+						command_list->SetGraphicsTexture(tex, 2);
 
-						ctx.command_list->SetVertexBuffer(m_vertex_buffer->GetBuffer(), 0);
-						ctx.command_list->SetIndexBuffer(m_index_buffer->GetBuffer(), ERHIIndexFormat::UInt16);
+						command_list->SetVertexBuffer(m_vertex_buffer->GetBuffer(), 0);
+						command_list->SetIndexBuffer(m_index_buffer->GetBuffer(), ERHIIndexFormat::UInt16);
 
 						float clip_min_x = cmd->ClipRect.x - clip_off.x;
 						float clip_min_y = cmd->ClipRect.y - clip_off.y;
 						float clip_max_x = cmd->ClipRect.z - clip_off.x;
 						float clip_max_y = cmd->ClipRect.w - clip_off.y;
 
-						ctx.command_list->SetScissorRect(
-							static_cast<int32_t>(clip_min_x),
-							static_cast<int32_t>(clip_min_y),
+						command_list->SetScissorRect(
+							static_cast<Int32>(clip_min_x),
+							static_cast<Int32>(clip_min_y),
 							static_cast<UInt32>(clip_max_x - clip_min_x),
 							static_cast<UInt32>(clip_max_y - clip_min_y));
 
-						ctx.command_list->DrawIndexed(cmd->ElemCount, (index_offset / sizeof(ImDrawIdx)) + cmd->IdxOffset, (vertex_offset / sizeof(ImDrawVert)) + cmd->VtxOffset);
+						command_list->DrawIndexed(cmd->ElemCount, (index_offset / sizeof(ImDrawIdx)) + cmd->IdxOffset, (vertex_offset / sizeof(ImDrawVert)) + cmd->VtxOffset);
 					}
 				}
-				ctx.command_list->SetScissorRect(0, 0, 1920, 1080);
+				command_list->SetScissorRect(0, 0, 1920, 1080);
 			}
 		);
 

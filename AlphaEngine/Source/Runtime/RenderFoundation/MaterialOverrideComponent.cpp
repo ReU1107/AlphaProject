@@ -1,6 +1,6 @@
 ﻿#include "MaterialOverrideComponent.h"
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
     bool MaterialOverrideComponent::IsValidIndex(UInt32 index) const
     {

@@ -8,7 +8,7 @@
 
 #include "RenderCore/Module.h"
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 	RenderResourceManager::~RenderResourceManager() = default;
 
@@ -460,14 +460,14 @@ namespace Alpha::Renderer
         return palette_index;
     }
 
-    const Renderer::Mesh& RenderResourceManager::GetMeshByHandle(TShared<ModelHandle> handle)
+    const Mesh& RenderResourceManager::GetMeshByHandle(TShared<ModelHandle> handle)
     {
         UInt64 handle_id = handle->GetID();
 
         return GetMeshByHandle(handle_id);
     }
 
-    const Renderer::Mesh& RenderResourceManager::GetMeshByHandle(UInt64 handle_id)
+    const Mesh& RenderResourceManager::GetMeshByHandle(UInt64 handle_id)
     {
         UInt32 palette_index = 0;
 
@@ -485,7 +485,7 @@ namespace Alpha::Renderer
         return m_mesh_palette.GetAt(index);
     }
 
-    TArray<Renderer::MaterialData> RenderResourceManager::GetDefaultMaterials(UInt64 mesh_index)
+    TArray<MaterialData> RenderResourceManager::GetDefaultMaterials(UInt64 mesh_index)
     {
         auto& mesh = GetMeshByIndex(mesh_index);
         
@@ -500,17 +500,17 @@ namespace Alpha::Renderer
         return result;
     }
 
-    const Renderer::Material& RenderResourceManager::GetMaterialByIndex(UInt64 index)
+    const Material& RenderResourceManager::GetMaterialByIndex(UInt64 index)
     {
         return m_material_palette.GetAt(index);
     }
 
-    const Renderer::MaterialTable& RenderResourceManager::GetMaterialTableByIndex(UInt64 index)
+    const MaterialTable& RenderResourceManager::GetMaterialTableByIndex(UInt64 index)
     {
         return m_material_table_palette.GetAt(index);
     }
 
-    const Renderer::MaterialTable& RenderResourceManager::GetMaterialTableByMeshIndex(UInt64 index)
+    const MaterialTable& RenderResourceManager::GetMaterialTableByMeshIndex(UInt64 index)
     {
         auto& mesh = GetMeshByIndex(index);
 

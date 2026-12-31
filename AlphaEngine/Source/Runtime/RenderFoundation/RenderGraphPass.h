@@ -4,7 +4,7 @@
 
 #include <functional>
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 
 	using PassExecuteFunc = std::function<void(RenderGraphContext&)>;

@@ -6,6 +6,10 @@
 #include "Resource.hlsli"
 #include "Particle.hlsli"
 
+/*
+不透明以外のメッシュパーティクル描画
+*/
+
 [numthreads(1, 1, 1)]
 void main(uint gid : SV_GroupID)
 {

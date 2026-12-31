@@ -1,9 +1,10 @@
 ﻿#include "CompositePass.h"
 #include "RenderCore/Module.h"
-#include "../RenderGraph.h"
-#include "../RenderGraphBuilder.h"
+#include "RenderFoundation/Module.h"
 
 #include "Core/Math/MathUtil.h"
+
+using namespace Alpha::RenderFoundation;
 
 namespace Alpha::Renderer
 {
@@ -72,10 +73,12 @@ namespace Alpha::Renderer
 			},
 			[=](RenderGraphContext& ctx)
 			{
-				Texture* result_tex = ctx.graph->GetTexture(lit_scene_color);
-				Texture* radiance_tex = ctx.graph->GetTexture(radiance);
-				Texture* transmittance_tex = ctx.graph->GetTexture(transmittance);
-				Texture* scene_color_tex = ctx.graph->GetTexture(scene_color);
+				auto* command_list = ctx.kit.command_list;
+
+				auto* result_tex = ctx.graph->GetTexture(lit_scene_color);
+				auto* radiance_tex = ctx.graph->GetTexture(radiance);
+				auto* transmittance_tex = ctx.graph->GetTexture(transmittance);
+				auto* scene_color_tex = ctx.graph->GetTexture(scene_color);
 
 				CompositePassConstants constants = {};
 				constants.result_index = result_tex->GetUAVHandle().index;
@@ -84,11 +87,11 @@ namespace Alpha::Renderer
 				constants.scene_base = scene_color_tex->GetSRVHandle().index;
 
 				auto offset = RenderCore::Get().GetTransientAllocator()->WriteData(&constants);
-				ctx.command_list->SetComputeCBV(RenderCore::Get().GetTransientAllocator()->GetBuffer(), offset, 2);
+				command_list->SetComputeCBV(RenderCore::Get().GetTransientAllocator()->GetBuffer(), offset, 2);
 
 				UInt32 group_x = RoundUp(1920, 8);
 				UInt32 group_y = RoundUp(1080, 8);
-				ctx.command_list->Dispatch(group_x, group_y, 1);
+				command_list->Dispatch(group_x, group_y, 1);
 			}
 		);
 

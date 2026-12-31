@@ -2,8 +2,8 @@
 #include "Core/Common.h"
 #include "Core/Subsystem.h"
 #include "Core/Container/SlotPalette.h"
-#include "Definitions.h"
 #include "RenderCore/Definitions.h"
+#include "Definitions.h"
 
 namespace Alpha
 {
@@ -19,7 +19,7 @@ namespace Alpha
     class PersistentBufferAllocator;
 }
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 
     class RenderResourceManager : public Subsystem<RenderResourceManager>

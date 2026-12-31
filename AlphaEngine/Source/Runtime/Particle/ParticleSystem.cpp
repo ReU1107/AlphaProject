@@ -3,12 +3,13 @@
 #include "ParticleEmitterComponent.h"
 
 #include "RenderCore/Module.h"
-#include "Renderer/MeshComponent.h"
-#include "Renderer/RenderResourceManager.h"
+#include "RenderFoundation/Module.h"
 
 #include "Spatial/TransformComponent.h"
 
 #include "Core/Math/MathUtil.h"
+
+using namespace Alpha::RenderFoundation;
 
 namespace Alpha::Particle
 {
@@ -34,14 +35,16 @@ namespace Alpha::Particle
 			}
 		);
 
-		auto emit_cs = args.render_core->CreateShader("Asset/Shader/ParticleEmitCS.hlsl", ERHIShaderType::Compute);
-		auto update_cs = args.render_core->CreateShader("Asset/Shader/ParticleUpdateCS.hlsl", ERHIShaderType::Compute);
 		auto reset_cs = args.render_core->CreateShader("Asset/Shader/ParticleResetCS.hlsl", ERHIShaderType::Compute);
+		auto update_cs = args.render_core->CreateShader("Asset/Shader/ParticleUpdateCS.hlsl", ERHIShaderType::Compute);
+		auto emit_cs = args.render_core->CreateShader("Asset/Shader/ParticleEmitCS.hlsl", ERHIShaderType::Compute);
+		auto classify_cs = args.render_core->CreateShader("Asset/Shader/ParticleClassifyCS.hlsl", ERHIShaderType::Compute);
+		auto export_cs = args.render_core->CreateShader("Asset/Shader/ParticleExportCS.hlsl", ERHIShaderType::Compute);
 
-		m_emit_pipeline = args.render_core->CreateComputePipeline(
+		m_reset_pipeline = args.render_core->CreateComputePipeline(
 			{
 				.pipeline_layout = m_pipeline_layout,
-				.compute_shader = emit_cs,
+				.compute_shader = reset_cs,
 			}
 		);
 
@@ -52,12 +55,27 @@ namespace Alpha::Particle
 			}
 		);
 
-		m_reset_pipeline = args.render_core->CreateComputePipeline(
+		m_emit_pipeline = args.render_core->CreateComputePipeline(
 			{
 				.pipeline_layout = m_pipeline_layout,
-				.compute_shader = reset_cs,
+				.compute_shader = emit_cs,
 			}
 		);
+
+		m_classify_pipeline = args.render_core->CreateComputePipeline(
+			{
+				.pipeline_layout = m_pipeline_layout,
+				.compute_shader = classify_cs,
+			}
+		);
+
+		m_export_pipeline = args.render_core->CreateComputePipeline(
+			{
+				.pipeline_layout = m_pipeline_layout,
+				.compute_shader = export_cs,
+			}
+		);
+
 
 		m_max_particle_count = args.max_particle_count;
 
@@ -69,10 +87,13 @@ namespace Alpha::Particle
 	{
 	}
 
-
 	void ParticleSystem::Update(entt::registry& registry, ParticleContext& ctx)
 	{
-		m_emit_command_allocator->Reset(ctx.current_frame_index);
+		auto command_list = ctx.kit.command_list;
+		auto transient_buffer = ctx.kit.transient_buffer;
+		auto profiler = ctx.kit.profiler;
+
+		m_emit_command_allocator->Reset(ctx.kit.current_frame_index);
 		m_emit_commands.clear();
 
 		UInt32 read_index = m_counter_index;
@@ -81,7 +102,7 @@ namespace Alpha::Particle
 		auto read_allocator = m_particle_allocator[read_index].get();
 		auto write_allocator = m_particle_allocator[write_index].get();
 
-		ctx.command_list->SetPipelineLayout(m_pipeline_layout);
+		command_list->SetPipelineLayout(m_pipeline_layout);
 
 
 		ParticleBufferIndices buffer_indices = {};
@@ -92,8 +113,8 @@ namespace Alpha::Particle
 		buffer_indices.render_particle = write_allocator->GetSRVIndex();
 
 		{
-			auto offset = RenderCore::Get().GetTransientAllocator()->WriteData(&buffer_indices);
-			ctx.command_list->SetComputeCBV(RenderCore::Get().GetTransientAllocator()->GetBuffer(), offset, 2);
+			auto offset = transient_buffer->WriteData(&buffer_indices);
+			command_list->SetComputeCBV(transient_buffer->GetBuffer(), offset, 2);
 
 			m_buffer_indices_offset = offset;
 		}
@@ -138,11 +159,11 @@ namespace Alpha::Particle
 			command.flags = 0;
 			command.mass = emitter.mass;
 			command.render_shape = 0; // 後で設定する
-			command.render_mesh_index = Renderer::RenderResourceManager::Get().GetGPUMeshOffset(emitter.mesh_index);
+			command.render_mesh_index = RenderResourceManager::Get().GetGPUMeshOffset(emitter.mesh_index);
 
 			if (emitter.source_shape == SourceShape::Mesh)
 			{
-				const auto* mesh = registry.try_get<Renderer::MeshComponent>(entity);
+				const auto* mesh = registry.try_get<MeshComponent>(entity);
 
 				// このフレームの生成元インスタンスがない場合は生成しない。
 				if (!mesh || mesh->render_instance_index == invalid_index)
@@ -168,61 +189,99 @@ namespace Alpha::Particle
 		constants.force_field = ctx.force_field;
 
 		// カウントリセット
-		ctx.command_list->SetComputePipeline(m_reset_pipeline);
+		command_list->SetComputePipeline(m_reset_pipeline);
 
 
 		{
-			auto offset = RenderCore::Get().GetTransientAllocator()->WriteData(&constants);
-			ctx.command_list->SetComputeCBV(RenderCore::Get().GetTransientAllocator()->GetBuffer(), offset, 3);
+			auto offset = transient_buffer->WriteData(&constants);
+			command_list->SetComputeCBV(transient_buffer->GetBuffer(), offset, 3);
 
 			m_update_constants_offset = offset;
 		}
 
-		ctx.command_list->Transition(write_allocator->GetBuffer(), ERHIResourceState::UnorderedAccess);
-		ctx.command_list->Transition(m_particle_counter.get(), ERHIResourceState::UnorderedAccess);
+		command_list->Transition(write_allocator->GetBuffer(), ERHIResourceState::UnorderedAccess);
+		command_list->Transition(m_particle_counter.get(), ERHIResourceState::UnorderedAccess);
 
-		ctx.command_list->Dispatch(1, 1, 1);
+		command_list->Dispatch(1, 1, 1);
 
-		ctx.command_list->UAVBarrier(write_allocator->GetBuffer());
-		ctx.command_list->UAVBarrier(m_particle_counter.get());
+		command_list->UAVBarrier(write_allocator->GetBuffer());
+		command_list->UAVBarrier(m_particle_counter.get());
 
 		{
-			auto handle = ctx.profiler->Begin("ParticleUpdate", ctx.command_list);
+			auto handle = profiler->Begin("ParticleUpdate", command_list);
 
 			// 生存中のパーティクル更新
-			ctx.command_list->SetComputePipeline(m_update_pipeline);
+			command_list->SetComputePipeline(m_update_pipeline);
 
 			// 更新パス(パーティクル単位)
 			const UInt32 update_groups = RoundUp(constants.max_particle_count, 64);
 
-			ctx.command_list->Dispatch(update_groups, 1, 1);
+			command_list->Dispatch(update_groups, 1, 1);
 
-			ctx.command_list->UAVBarrier(write_allocator->GetBuffer());
-			ctx.command_list->UAVBarrier(m_particle_counter.get());
+			command_list->UAVBarrier(write_allocator->GetBuffer());
+			command_list->UAVBarrier(m_particle_counter.get());
 
 
-			ctx.profiler->End(handle, ctx.command_list);
+			profiler->End(handle, command_list);
 		}
 
 
 		// 生成パス
 		if (constants.emit_command_count > 0)
 		{
-			auto handle = ctx.profiler->Begin("ParticleEmit", ctx.command_list);
-			ctx.command_list->SetComputePipeline(m_emit_pipeline);
+			auto handle = profiler->Begin("ParticleEmit", command_list);
+			command_list->SetComputePipeline(m_emit_pipeline);
 
 			const UInt32 dispatch_x = RoundUp(m_emit_commands.size(), 64);
 
-			ctx.command_list->Dispatch(dispatch_x, 1, 1);
+			command_list->Dispatch(dispatch_x, 1, 1);
 
-			ctx.command_list->UAVBarrier(write_allocator->GetBuffer());
-			ctx.command_list->UAVBarrier(m_particle_counter.get());
+			command_list->UAVBarrier(write_allocator->GetBuffer());
+			command_list->UAVBarrier(m_particle_counter.get());
 
-			ctx.profiler->End(handle, ctx.command_list);
+			profiler->End(handle, command_list);
 		}
 
 		// 描画用、かつ次のフレームのreadになる
-		ctx.command_list->Transition(write_allocator->GetBuffer(), ERHIResourceState::NonPixelShaderResource);
+		command_list->Transition(write_allocator->GetBuffer(), ERHIResourceState::NonPixelShaderResource);
+
+
+		// 
+		{
+			auto handle = profiler->Begin("ParticleExport", command_list);
+
+			command_list->SetComputePipeline(m_export_pipeline);
+
+			auto* instance_buffer = ctx.render_scene->GetInstanceAllocator()->GetBuffer();
+
+			auto* instance_counter = ctx.render_scene->GetInstanceCounter()->GetBuffer();
+
+			command_list->Transition(instance_buffer, ERHIResourceState::UnorderedAccess);
+
+			command_list->Transition(instance_counter, ERHIResourceState::UnorderedAccess);
+
+			{
+				SystemBufferIndices indices =
+				{
+					.static_res = RenderResourceManager::Get().GetBufferIndices(),
+					.dynamic_res = ctx.render_scene->GetBufferIndices(),
+				};
+
+				UInt64 offset = transient_buffer->WriteData(&indices);
+
+				command_list->SetComputeCBV(transient_buffer->GetBuffer(), offset, 0);
+
+				command_list->SetGraphicsCBV(transient_buffer->GetBuffer(), offset, 0);
+			}
+
+			const UInt32 update_groups = RoundUp(constants.max_particle_count, 64);
+
+			command_list->Dispatch(update_groups, 1, 1);
+
+			profiler->End(handle, command_list);
+
+		}
+
 
 	}
 }

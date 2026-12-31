@@ -7,7 +7,7 @@
 namespace
 {
     using namespace Alpha;
-    using namespace Alpha::Renderer;
+    using namespace Alpha::RenderFoundation;
 
     const bool registered_mesh_component = []()
     {

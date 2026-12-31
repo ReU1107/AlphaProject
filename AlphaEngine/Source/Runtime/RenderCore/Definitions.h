@@ -13,6 +13,10 @@ namespace Alpha
 	class PipelineLayout;
 	class Buffer;
 	class RayTracePipeline;
+	class TransientBufferAllocator;
+	class FrameDataUploader;
+	class GPUProfiler;
+	class CommandList;
 
 
 	struct GraphicsPipelineArgs
@@ -212,6 +216,19 @@ namespace Alpha
 		{
 			return capacity > 0 ? static_cast<float>(used_size) / static_cast<float>(capacity) : 0.0f;
 		}
+	};
+
+	struct RenderKit
+	{
+		CommandList* command_list{ nullptr };
+
+		TransientBufferAllocator* transient_buffer{ nullptr };	// 定数バッファを設定するよう
+
+		FrameDataUploader* frame_data_uploader{ nullptr };		// DefaultHeapのバッファにコピーするときに使用する一時バッファ
+
+		GPUProfiler* profiler{ nullptr };
+
+		UInt32 current_frame_index{ 0 };
 	};
 
 }

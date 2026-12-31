@@ -2,7 +2,7 @@
 #include "Core/Common.h"
 #include "Definitions.h"
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 	struct MaterialOverrideComponent
 	{

@@ -8,7 +8,7 @@
 namespace
 {
 	using namespace Alpha;
-	using namespace Alpha::Renderer;
+	using namespace Alpha::RenderFoundation;
 
 	inline UInt64 GetHash(const RGTextureDesc& desc)
 	{
@@ -23,7 +23,7 @@ namespace
 	}
 }
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 	RenderGraph::~RenderGraph() = default;
 
@@ -198,12 +198,14 @@ namespace Alpha::Renderer
 
 	void RenderGraph::Execute(RenderContext& ctx)
 	{
+		auto command_list = ctx.kit.command_list;
+		auto transient_buffer = ctx.kit.transient_buffer;
+		auto profiler = ctx.kit.profiler;
+
 		RenderGraphContext graph_ctx = {};
-		graph_ctx.command_list = ctx.command_list;
-		graph_ctx.instance_count = ctx.instance_count;
+		graph_ctx.kit = ctx.kit;
 		graph_ctx.graph = this;
 		graph_ctx.current_back_buffer = ctx.current_back_buffer;
-		graph_ctx.current_frame_index = ctx.current_frame_index;
 
 
 		for (auto& pass : m_passes)
@@ -212,13 +214,13 @@ namespace Alpha::Renderer
 			{
 				const RGTextureResource& resource = m_texture_palette.GetAt(texture.handle.index);
 
-				ctx.command_list->Transition(resource.target, texture.state);
+				command_list->Transition(resource.target, texture.state);
 			}
 			for (auto& buffer : pass.buffers)
 			{
 				const RGBufferResource& resource = m_buffer_palette.GetAt(buffer.handle.index);
 
-				ctx.command_list->Transition(resource.target, buffer.state);
+				command_list->Transition(resource.target, buffer.state);
 			}
 
 			std::visit([&](auto&& val) -> void {
@@ -230,19 +232,19 @@ namespace Alpha::Renderer
 				else {
 					if (!val) return;
 					if constexpr (std::is_same_v<T, GraphicsPipeline*>)
-						ctx.command_list->SetGraphicsPipeline(val);
+						command_list->SetGraphicsPipeline(val);
 					else if constexpr (std::is_same_v<T, ComputePipeline*>)
-						ctx.command_list->SetComputePipeline(val);
+						command_list->SetComputePipeline(val);
 					else if constexpr (std::is_same_v<T, RayTracePipeline*>)
-						ctx.command_list->SetRayTracePipeline(val);
+						command_list->SetRayTracePipeline(val);
 				}
 			}, pass.pipeline.handle);
 
-			auto handle = ctx.profiler->Begin(pass.name, ctx.command_list);
+			auto handle = profiler->Begin(pass.name, command_list);
 
 			pass.execute(graph_ctx);
 
-			ctx.profiler->End(handle, ctx.command_list);
+			profiler->End(handle, command_list);
 		}
 
 	}

@@ -2,7 +2,7 @@
 #include "Definitions.h"
 
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
     class RenderGraph;
     struct RenderGraphPass;

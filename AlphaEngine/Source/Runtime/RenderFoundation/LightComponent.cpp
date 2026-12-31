@@ -9,7 +9,7 @@ namespace
 {
 
 	using namespace Alpha;
-	using namespace Alpha::Renderer;
+	using namespace Alpha::RenderFoundation;
 
     const bool registered_light_component = []()
     {
@@ -74,7 +74,7 @@ namespace
     }();
 }
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
     void LightComponent::SetSpotAngleDegree(float inner_cone, float outer_cone)
     {

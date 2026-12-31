@@ -2,7 +2,7 @@
 #include "Core/Common.h"
 #include "Core/Component.h"
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 	struct MeshComponent
 	{

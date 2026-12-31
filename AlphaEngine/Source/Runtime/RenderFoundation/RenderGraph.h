@@ -14,7 +14,7 @@ namespace Alpha
     class Texture;
 }
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
     struct RenderGraphBuilder;
 

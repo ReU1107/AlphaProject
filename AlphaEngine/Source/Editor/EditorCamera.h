@@ -1,6 +1,6 @@
 ﻿#pragma once
 #include "Core/Common.h"
-#include "Renderer/CameraComponent.h"
+#include "RenderFoundation/CameraComponent.h"
 #include "Spatial/TransformComponent.h"
 
 namespace Alpha
@@ -15,7 +15,7 @@ namespace Alpha
         float m_move_speed{ 10.0f };
         float m_rotation_speed{ 2.5f };
 		TransformComponent m_transform{};
-		Renderer::CameraComponent m_component{};
+        RenderFoundation::CameraComponent m_component{};
 
     public:
         void Update(float dt);

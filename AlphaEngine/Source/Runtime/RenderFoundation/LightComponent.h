@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include "Core/Common.h"
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 	enum class ELightType : UInt32
 	{

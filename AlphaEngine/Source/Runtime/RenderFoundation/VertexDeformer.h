@@ -10,11 +10,11 @@ namespace Alpha
 	class Buffer;
 }
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
-	struct RenderContext;
+	struct SceneBuildContext;
 
-	class VertexComputePass
+	class VertexDeformer
 	{
 	private:
 		ComputePipeline* m_align_vertex_pipeline{ nullptr };
@@ -22,7 +22,7 @@ namespace Alpha::Renderer
 
 
 	public:
-		~VertexComputePass();
+		~VertexDeformer();
 		struct Args
 		{
 			RenderCore* render_core{ nullptr };
@@ -31,7 +31,7 @@ namespace Alpha::Renderer
 		bool Initialize(const Args& args);
 		void Finalize();
 
-		void Execute(RenderContext& ctx, Buffer* dynamic_vertex_buffer, UInt64 vertex_count);
+		void Execute(SceneBuildContext& ctx, Buffer* dynamic_vertex_buffer, UInt64 vertex_count);
 	};
 
 }

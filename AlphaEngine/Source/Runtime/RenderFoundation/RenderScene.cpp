@@ -1,6 +1,5 @@
 ﻿#include "RenderScene.h"
 #include "RenderCore/Module.h"
-#include "Renderer/Module.h"
 
 #include "Spatial/TransformComponent.h"
 
@@ -8,23 +7,23 @@
 #include "Core/Math/MathF.h"
 #include "Core/Math/GeometryUtil.h"
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 	RenderScene::~RenderScene() = default;
 
 	bool RenderScene::Initialize(const Args& args)
 	{
-		m_instance_allocator = CreateTransientAllocator(args.render_core, sizeof(InstanceData), 16_MB, EBufferPresetType::UploadStructured, "Instance");
+		m_instance_allocator = CreateTransientAllocator(args.render_core, sizeof(InstanceData), 16_MB, EBufferPresetType::RWStructured, "Instance");
 		m_vert_to_inst_allocator = CreateTransientAllocator(args.render_core, sizeof(UInt32), 32_MB, EBufferPresetType::UploadStructured, "VertexToInstance");
 
 		// 暫定
 		TLASRequest request = {
-			.instance_count = 2496
+			.instance_count = 10000
 		};
 
 		ASBuildSize build_size = args.render_core->PreBuildTLAS(request);
 
-		m_instance_tlas_allocator = CreateTransientAllocator(args.render_core, sizeof(ASInstanceData), 16_MB, EBufferPresetType::UploadStructured, "TLASInstance");
+		m_instance_tlas_allocator = CreateTransientAllocator(args.render_core, sizeof(ASInstanceData), 16_MB, EBufferPresetType::RWStructured, "TLASInstance");
 
 		m_scratch_tlas_allocator = CreateTransientAllocator(args.render_core, 256, build_size.scratch, EBufferPresetType::RWByteAddress, "TLASScratch");
 
@@ -38,6 +37,9 @@ namespace Alpha::Renderer
 		m_procedural_primitive_allocator = CreateTransientAllocator(args.render_core, sizeof(AxisAlignedBoundingBox), 4_MB, EBufferPresetType::UploadStructured, "ProceduralPrimitive");
 		m_fog_volume_allocator = CreateTransientAllocator(args.render_core, sizeof(FogVolumeData), 4_MB, EBufferPresetType::UploadStructured, "FogVolume");
 		
+
+		m_instance_counter = CreateTransientAllocator(args.render_core, sizeof(UInt32), sizeof(UInt32), EBufferPresetType::RWStructured, "InstanceCount");
+
 		
 		m_matrix_palette_allocator = CreateTransientAllocator(args.render_core, sizeof(Matrix4x4), 12_MB, EBufferPresetType::UploadStructured, "MatrixPalette");
 
@@ -68,6 +70,13 @@ namespace Alpha::Renderer
 		m_instance_tlas_allocator->Reset(frame_index);
 
 		m_matrix_palette_allocator->Reset(frame_index);
+
+		m_instance_counter->Reset(frame_index);
+	}
+
+	TransientBufferAllocator* RenderScene::GetInstanceAllocator()
+	{
+		return m_instance_allocator.get();
 	}
 
 	void RenderScene::WriteInstances(const InstanceData* data, UInt32 count)
@@ -94,7 +103,10 @@ namespace Alpha::Renderer
 	DynamicBufferIndices RenderScene::GetBufferIndices() const
 	{
 		return DynamicBufferIndices{
-			.instance = m_instance_allocator->GetSRVIndex(),
+			.read_instance = m_instance_allocator->GetSRVIndex(),
+			.write_instance = m_instance_allocator->GetUAVIndex(),
+			.write_as_instance = m_instance_tlas_allocator->GetUAVIndex(),
+			.instance_counter = m_instance_counter->GetUAVIndex(),
 			.vertex_to_instance = m_vert_to_inst_allocator->GetSRVIndex(),
 			.position_srv = m_dynamic_vertex_allocator->GetSRVIndex(),
 			.position_uav = m_dynamic_vertex_allocator->GetUAVIndex(),
@@ -146,9 +158,19 @@ namespace Alpha::Renderer
 		return m_matrix_palette_allocator.get();
 	}
 
+	TransientBufferAllocator* RenderScene::GetInstanceCounter()
+	{
+		return m_instance_counter.get();
+	}
+
 	UInt32 RenderScene::GetInstanceCount() const
 	{
-		return m_instance_allocator->GetUsedSize() / sizeof(InstanceData);
+		return m_in;
+	}
+
+	UInt32 RenderScene::GetASInstanceCount() const
+	{
+		return m_as_in;
 	}
 
 	UInt32 RenderScene::GetLightCount() const

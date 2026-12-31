@@ -2,7 +2,7 @@
 #include "RenderGraph.h"
 #include "RenderGraphPass.h"
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 	void RenderGraphBuilder::UsePipeline(RGPipelineHandle handle, ERHIPipelineType type)
 	{

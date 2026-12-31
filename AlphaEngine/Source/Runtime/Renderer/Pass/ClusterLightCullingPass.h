@@ -8,11 +8,16 @@ namespace Alpha
 	class PipelineLayout;
 }
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 	class RenderGraph;
+}
+
+
+namespace Alpha::Renderer
+{
 	struct ClusterGridSettings;
 
-	ClusterLightResources AddClusterLightCullingPass(RenderCore* render_core, PipelineLayout* layout, RenderGraph* graph, const ClusterGridSettings& cluster_settings);
+	ClusterLightResources AddClusterLightCullingPass(RenderCore* render_core, PipelineLayout* layout, RenderFoundation::RenderGraph* graph, const ClusterGridSettings& cluster_settings);
 
 }

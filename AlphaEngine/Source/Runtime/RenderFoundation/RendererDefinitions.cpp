@@ -1,7 +1,7 @@
 ﻿#include "Definitions.h"
 #include "RenderCore/Texture.h"
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
     TextureResource::~TextureResource() = default;
 

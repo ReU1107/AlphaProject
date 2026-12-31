@@ -1,4 +1,4 @@
-﻿#include "Resource.hlsli"
+﻿#include "RenderPass.hlsli"
 #include "Lighting.hlsli"
 
 // 空のPayload（テスト用）

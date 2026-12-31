@@ -3,7 +3,7 @@
 #include "Core/Math/MathF.h"
 
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 	void CameraComponent::SetFOV(float fov)
 	{

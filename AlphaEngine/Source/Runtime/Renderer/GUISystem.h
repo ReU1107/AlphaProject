@@ -12,11 +12,14 @@ namespace Alpha
 	class GraphicsPipeline;
 }
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 	struct RenderContext;
 	class RenderGraph;
+}
 
+namespace Alpha::Renderer
+{
 	class GUISystem : public Subsystem<GUISystem>
 	{
 	private:
@@ -31,7 +34,7 @@ namespace Alpha::Renderer
 		struct Args
 		{
 			RenderCore* render_core{ nullptr };
-			RenderGraph* graph{ nullptr };
+			RenderFoundation::RenderGraph* graph{ nullptr };
 			uint32_t max_vertex_num{ 4096 };
 
 		};

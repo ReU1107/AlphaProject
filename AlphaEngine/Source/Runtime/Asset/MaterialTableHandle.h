@@ -1,6 +1,6 @@
 ﻿#pragma once
 #include "AssetHandle.h"
-#include "Renderer/Definitions.h"
+#include "RenderFoundation/Definitions.h"
 
 namespace Alpha
 {

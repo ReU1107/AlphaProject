@@ -20,8 +20,9 @@
 
 #include "Source/Runtime/Asset/Module.h"
 #include "Source/Runtime/Animation/Module.h"
-#include "Source/Runtime/Renderer/Module.h"
-#include "Source/Runtime/Renderer/Pass/VertexComputePass.h"
+#include "Source/Runtime/RenderFoundation/Module.h"
+#include "Source/Runtime/Renderer/RenderSystem.h"
+#include "Source/Runtime/Renderer/GUISystem.h"
 
 #include "Source/Runtime/Scene/Module.h"
 
@@ -55,12 +56,13 @@
 
 using Microsoft::WRL::ComPtr;
 using namespace Alpha;
+using namespace Alpha::RenderFoundation;
 using namespace Alpha::Renderer;
 using namespace Alpha::Particle;
 using namespace Alpha::Animation;
 using namespace Alpha::Spatial;
 
-#if 0
+#if 1
 #include "BistroLocalLights_Alpha.inl"
 
 struct FBXImportContext
@@ -907,13 +909,13 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
     m_particle_system = std::make_unique<ParticleSystem>();
     m_particle_system->Initialize(ps_args);
 
-
-    RenderSystem::Args rs_args = {
-        .render_core = RenderCore::GetPtr(),
-        .particle = m_particle_system.get(),
+    DebugDraw::Args debug_args = {
+        .max_line_num = 1024 * 2,
     };
-    RenderSystem render_system;
-    render_system.Initialize(rs_args);
+    DebugDraw::Startup(debug_args);
+
+
+    //auto ha = AssetManager::Get().Load<ModelHandle>("C:/Users/owner/Desktop/AlphaLeaf_AlphaEngine/AlphaLeaf.pmx");
 
 
     VectorFieldSystem::Args vf_args = {
@@ -928,6 +930,14 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
     };
     RenderSceneBuilder render_scene;
     render_scene.Initialize(rc_args);
+
+    RenderSystem::Args rs_args = {
+        .render_core = RenderCore::GetPtr(),
+        .render_scene = render_scene.GetScene(),
+        .particle = m_particle_system.get(),
+    };
+    RenderSystem render_system;
+    render_system.Initialize(rs_args);
 
     Scene scene;
     scene.Initialize();
@@ -994,19 +1004,9 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
         auto main_light_entity = registry.view<MainLight>().front();
         auto& maint_light = registry.get<MainLight>(main_light_entity);
 
-        RenderContext ctx = {};
-        ctx.command_list = RenderCore::Get().AcquireCommandList();
-        ctx.transient_buffer = RenderCore::Get().GetTransientAllocator();
-        ctx.profiler = RenderCore::Get().GetGPUProfiler();
-        ctx.current_frame_index = RenderCore::Get().GetCurrentBackBufferIndex();
-        ctx.current_back_buffer = RenderCore::Get().GetCurrentRenderTarget();
-        ctx.debug_value = 0;
-        ctx.main_light_index = maint_light.index;
-
-        render_scene.Build(registry, ctx);
-
-        ctx.scene = render_scene.GetScene();
-
+        SceneBuildContext build_ctx = {};
+        build_ctx.kit = RenderCore::Get().AcquireRenderKit();
+        render_scene.Build(registry, build_ctx);
 
         t+= 1.0f / 60;
         const float3 origin = float3(0.0f, 0.0f, 0.0f);
@@ -1034,18 +1034,14 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
         );
 
         FieldContext field_ctx = {};
-        field_ctx.command_list = RenderCore::Get().AcquireCommandList();
-        field_ctx.transient_buffer = RenderCore::Get().GetTransientAllocator();
-        field_ctx.current_frame_index = RenderCore::Get().GetCurrentBackBufferIndex();
+        field_ctx.kit = RenderCore::Get().AcquireRenderKit();
         field_ctx.delta_time = 1.0f / 60.0f;
 
         field_system.Update(field_ctx);
 
         ParticleContext pctx = {};
-        pctx.command_list = RenderCore::Get().AcquireCommandList();
-        pctx.current_frame_index = RenderCore::Get().GetCurrentBackBufferIndex();
-        pctx.transient_buffer = RenderCore::Get().GetTransientAllocator();
-        pctx.profiler = RenderCore::Get().GetGPUProfiler();
+        pctx.kit = RenderCore::Get().AcquireRenderKit();
+        pctx.render_scene = render_scene.GetScene();
         pctx.delta_time = 1.0f / 60;
         pctx.force_field = field_system.GetBufferIndices().read_force_field;
 
@@ -1069,11 +1065,14 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
 
         GUISystem::Get().EndFrame();
 
-        ctx.command_list = RenderCore::Get().AcquireCommandList();
+        RenderContext ctx = {};
+        ctx.kit = RenderCore::Get().AcquireRenderKit();
+        ctx.current_back_buffer = RenderCore::Get().GetCurrentRenderTarget();
+        ctx.debug_value = 0;
+        ctx.main_light_index = maint_light.index;
+        ctx.render_scene = render_scene.GetScene();
 
         render_system.Render(ctx, view);
-
-        ctx.profiler->Flush(ctx.command_list);
 
         RenderCore::Get().EndFrame();
 

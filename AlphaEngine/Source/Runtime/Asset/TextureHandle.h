@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include "AssetHandle.h"
 #include "RHI/Types.h"
-#include "Renderer/Types.h"
+#include "RenderFoundation/Types.h"
 
 #include <span>
 

@@ -10,7 +10,7 @@ namespace
 {
 
     using namespace Alpha;
-    using namespace Alpha::Renderer;
+    using namespace Alpha::RenderFoundation;
 
     const bool registered_fog_volume_component = []()
     {
@@ -109,7 +109,7 @@ namespace
     }();
 }
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 	AxisAlignedBoundingBox FogVolumeComponent::GetAABB() const
 	{

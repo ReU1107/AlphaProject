@@ -10,10 +10,14 @@ namespace Alpha
 
 }
 
-namespace Alpha::Renderer
+namespace Alpha::RenderFoundation
 {
 	class RenderGraph;
-	VolumetricResources AddVolumetricPass(RenderCore* render_core, PipelineLayout* layout, RenderGraph* graph, 
+}
+
+namespace Alpha::Renderer
+{
+	VolumetricResources AddVolumetricPass(RenderCore* render_core, PipelineLayout* layout, RenderFoundation::RenderGraph* graph,
 		const VBufferResources& vbuffer_resources, const FroxelLightingResources& froxel_resources);
 
 }

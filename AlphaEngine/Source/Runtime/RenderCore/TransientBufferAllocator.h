@@ -41,6 +41,8 @@ namespace Alpha
 		};
 
 		void Initialize(const Args& args);
+		void Finalize();
+
 		/*
 		* WriteDataはBufferTypeがUpload
 		*/

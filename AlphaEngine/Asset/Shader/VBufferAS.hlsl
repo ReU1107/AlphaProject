@@ -1,4 +1,5 @@
-﻿#include "Resource.hlsli"
+﻿#include "RenderPass.hlsli"
+
 // 最大16KBまで
 struct ASPayload
 {
@@ -11,7 +12,7 @@ void main(uint gid : SV_GroupID)
     ASPayload payload;
     payload.instance_id = gid;
     
-    StructuredBuffer<InstanceData> instance_buffer = ResourceDescriptorHeap[render_buffers.instance];
+    StructuredBuffer<InstanceData> instance_buffer = ResourceDescriptorHeap[render_buffers.read_instance];
     StructuredBuffer<MeshData> mesh_buffer = ResourceDescriptorHeap[render_buffers.mesh];
 
     

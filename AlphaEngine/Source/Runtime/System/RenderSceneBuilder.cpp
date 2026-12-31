@@ -1,13 +1,9 @@
 ﻿#include "RenderSceneBuilder.h"
 
-#include "Renderer/RenderScene.h"
-
 #include "RenderCore/Module.h"
-#include "Renderer/Module.h"
+#include "RenderFoundation/Module.h"
 
 #include "Animation/Module.h"
-
-#include "Renderer/Pass/VertexComputePass.h"
 
 #include "Spatial/TransformComponent.h"
 
@@ -17,7 +13,7 @@
 
 namespace Alpha
 {
-	using namespace Renderer;
+	using namespace RenderFoundation;
     using namespace Animation;
 
     RenderSceneBuilder::~RenderSceneBuilder() = default;
@@ -28,6 +24,7 @@ namespace Alpha
         m_render_core = args.render_core;
 
         m_instances.reserve(10000);
+        m_as_instances.reserve(10000);
         m_lights.reserve(150);
         m_fog_volumes.reserve(100);
         m_procedural_primitives.reserve(1000);
@@ -40,7 +37,7 @@ namespace Alpha
             }
         );
 
-        m_vertex_compute_pass = std::make_unique<VertexComputePass>();
+        m_vertex_compute_pass = std::make_unique<VertexDeformer>();
 
         m_vertex_compute_pass->Initialize(
             {
@@ -59,14 +56,22 @@ namespace Alpha
     {
     }
 
-    void RenderSceneBuilder::Build(entt::registry& registry, RenderContext& ctx)
+    void RenderSceneBuilder::Build(entt::registry& registry, SceneBuildContext& ctx)
     {
-        // シーン構築前に読み込みによるモデルリソースのAS構築
-        RenderCore::Get().GetASBuilder()->RecordBuildCommands(ctx.command_list);
 
-        m_scene->Reset(ctx.current_frame_index);
+        auto command_list = ctx.kit.command_list;
+        auto transient_buffer = ctx.kit.transient_buffer;
+        auto frame_data_uploader = ctx.kit.frame_data_uploader;
+        auto profiler = ctx.kit.profiler;
+
+
+        // シーン構築前に読み込みによるモデルリソースのAS構築
+        RenderCore::Get().GetASBuilder()->RecordBuildCommands(command_list);
+
+        m_scene->Reset(ctx.kit.current_frame_index);
 
         m_instances.clear();
+        m_as_instances.clear();
         m_lights.clear();
         m_fog_volumes.clear();
         m_procedural_primitives.clear();
@@ -86,7 +91,44 @@ namespace Alpha
 
         if (!m_instances.empty())
         {
-            render_scene->WriteInstances(m_instances.data(), static_cast<UInt32>(m_instances.size()));
+            //render_scene->WriteInstances(m_instances.data(), static_cast<UInt32>(m_instances.size()));
+            auto buffer = render_scene->GetInstanceAllocator()->GetBuffer();
+
+            UInt32 instance_count = m_instances.size();
+
+            frame_data_uploader->UploadBuffer(command_list, buffer, 0, m_instances.data(), sizeof(InstanceData) * instance_count);
+
+            command_list->Transition(buffer, ERHIResourceState::AllShaderResource);
+
+
+            render_scene->SetInstanceCount(instance_count);
+
+            frame_data_uploader->UploadBuffer(
+                command_list, 
+                render_scene->GetInstanceCounter()->GetBuffer(), 
+                0, 
+                &instance_count,
+                sizeof(UInt32)
+            );
+
+            command_list->Transition(buffer, ERHIResourceState::UnorderedAccess);
+
+        }
+        if (!m_as_instances.empty())
+        {
+            auto buffer = render_scene->GetTLASInstanceAllocator()->GetBuffer();
+
+            frame_data_uploader->UploadBuffer(
+                command_list,
+                buffer,
+                0,
+                m_as_instances.data(),
+                sizeof(ASInstanceData) * m_as_instances.size()
+            );
+
+            command_list->Transition(buffer, ERHIResourceState::AllShaderResource);
+
+            render_scene->SetASInstanceCount(m_as_instances.size());
         }
         if (!m_lights.empty())
         {
@@ -103,7 +145,7 @@ namespace Alpha
 			render_scene->WriteProceduralPrimitives(m_procedural_primitives.data(), static_cast<UInt32>(m_procedural_primitives.size()));
         }
 
-        ctx.command_list->SetPipelineLayout(m_pipeline_layout);
+        command_list->SetPipelineLayout(m_pipeline_layout);
 
         SystemBufferIndices indices =
         {
@@ -111,40 +153,38 @@ namespace Alpha
             .dynamic_res = m_scene->GetBufferIndices(),
         };
 
-        auto* transient = ctx.transient_buffer;
-
         {
-            UInt64 offset = transient->WriteData(&indices);
+            UInt64 offset = transient_buffer->WriteData(&indices);
 
-            ctx.command_list->SetComputeCBV(transient->GetBuffer(), offset, 0);
+            command_list->SetComputeCBV(transient_buffer->GetBuffer(), offset, 0);
 
-            ctx.command_list->SetGraphicsCBV(transient->GetBuffer(), offset, 0);
+            command_list->SetGraphicsCBV(transient_buffer->GetBuffer(), offset, 0);
         }
 
         {
-            auto handle = ctx.profiler->Begin("VertexComputePass", ctx.command_list);
+            auto handle = profiler->Begin("VertexComputePass", command_list);
 
             m_vertex_compute_pass->Execute(ctx, render_scene->GetDynamicVertexAllocator()->GetBuffer(), vertex_count);
 
-            ctx.profiler->End(handle, ctx.command_list);
+            profiler->End(handle, command_list);
         }
 
         {
-            auto handle = ctx.profiler->Begin("BuildAccelerationStructures", ctx.command_list);
+            auto handle = profiler->Begin("BuildAccelerationStructures", command_list);
 
             BuildAccelerationStructures(ctx, render_scene);
 
-            ctx.profiler->End(handle, ctx.command_list);
+            profiler->End(handle, command_list);
         }
 
     }
 
-    Renderer::RenderScene* RenderSceneBuilder::GetScene() const
+    RenderFoundation::RenderScene* RenderSceneBuilder::GetScene() const
     {
         return m_scene.get();
     }
 
-    UInt64 RenderSceneBuilder::BuildMeshes(entt::registry& registry, RenderContext& ctx, RenderScene* render_scene)
+    UInt64 RenderSceneBuilder::BuildMeshes(entt::registry& registry, SceneBuildContext& ctx, RenderScene* render_scene)
     {
         auto& resource_manager = RenderResourceManager::Get();
 
@@ -265,10 +305,10 @@ namespace Alpha
             }
             // Dynamic実装したらASの再構築
 
-            render_scene->GetTLASInstanceAllocator()->WriteData(&as_instance);
-
 
             m_instances.push_back(instance);
+            m_as_instances.push_back(as_instance);
+
             mesh_com.render_instance_index = current_instance_id;
 
         }
@@ -370,7 +410,7 @@ namespace Alpha
 
             OrientedBoundingBox obb = CreateOBBFromAABB(aabb, transform.GetWorldMatrix());
 #if _DEBUG
-            DebugRenderer::Get().DrawBox(obb, Color4::Red, 2.0f);
+            //DebugRenderer::Get().DrawBox(obb, Color4::Red, 2.0f);
 #endif
 
             FogVolumeData volume{};
@@ -403,24 +443,28 @@ namespace Alpha
         );
     }
 
-    void RenderSceneBuilder::BuildAccelerationStructures(RenderContext& ctx, RenderScene* render_scene)
+    void RenderSceneBuilder::BuildAccelerationStructures(SceneBuildContext& ctx, RenderScene* render_scene)
     {
-        // BLASの更新
-        m_render_core->GetASBuilder()->RecordUpdateCommands(ctx.command_list);
+        auto command_list = ctx.kit.command_list;
+        auto transient_buffer = ctx.kit.transient_buffer;
+        auto profiler = ctx.kit.profiler;
 
-        ctx.command_list->UAVBarrier(render_scene->GetBLASAllocator()->GetBuffer());
+        // BLASの更新
+        m_render_core->GetASBuilder()->RecordUpdateCommands(command_list);
+
+        command_list->UAVBarrier(render_scene->GetBLASAllocator()->GetBuffer());
 
 
         RHIBuildTLASDesc desc{};
-        desc.instance_count = render_scene->GetTLASInstanceAllocator()->GetUsedSize() / sizeof(ASInstanceData);
+        desc.instance_count = render_scene->GetASInstanceCount();
         desc.instance_desc_buffer = render_scene->GetTLASInstanceAllocator()->GetBuffer()->GetRHI();
         desc.result_as_buffer = render_scene->GetTLASAllocator()->GetBuffer()->GetRHI();
         desc.scratch_as_buffer = render_scene->GetTLASScratchAllocator()->GetBuffer()->GetRHI();
 
 
-        ctx.command_list->BuildRaytracingAccelerationStructure(desc);
+        command_list->BuildRaytracingAccelerationStructure(desc);
 
-        ctx.command_list->UAVBarrier(render_scene->GetTLASAllocator()->GetBuffer());
+        command_list->UAVBarrier(render_scene->GetTLASAllocator()->GetBuffer());
 
     }
 
