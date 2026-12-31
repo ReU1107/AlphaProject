@@ -581,6 +581,7 @@
     <None Include="Asset\Particle.hlsli" />
     <None Include="Asset\Resource.hlsli" />
     <None Include="Asset\Shader\Geometry.hlsli" />
+    <None Include="Asset\Shader\RenderPass.hlsli" />
     <None Include="Asset\Shader\TestField.hlsli" />
     <None Include="Asset\Utility.hlsli" />
     <None Include="packages.config" />

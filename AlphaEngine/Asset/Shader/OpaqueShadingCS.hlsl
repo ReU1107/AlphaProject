@@ -1,4 +1,4 @@
-﻿#include "Resource.hlsli"
+﻿#include "RenderPass.hlsli"
 #include "Lighting.hlsli"
 
 struct PassConstants
@@ -286,7 +286,7 @@ void main(uint3 dispatch_index : SV_DispatchThreadID)
     Texture2D<float> depth_tex = ResourceDescriptorHeap[pass_info.depth];
     
     
-    StructuredBuffer<InstanceData> instance_buffer = ResourceDescriptorHeap[render_buffers.instance];
+    StructuredBuffer<InstanceData> instance_buffer = ResourceDescriptorHeap[render_buffers.read_instance];
     
     StructuredBuffer<MeshData> mesh_buffer = ResourceDescriptorHeap[render_buffers.mesh];
     

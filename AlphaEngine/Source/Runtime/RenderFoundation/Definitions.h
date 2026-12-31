@@ -241,34 +241,40 @@ namespace Alpha::RenderFoundation
 
 	struct StaticBufferIndices
 	{
-		UInt32 position{};
-		UInt32 attribute{};
-		UInt32 index{};
-		UInt32 vertex_indices{};
-		UInt32 triangle_indices{};
-		UInt32 meshlet{};
-		UInt32 mesh{};
-		UInt32 submesh{};
-		UInt32 material{};
-		UInt32 material_table{};
+		uint position;
+		uint attribute;
+		uint index;
+		uint vertex_indices;
+		uint triangle_indices;
+		uint meshlet;
+		uint mesh;
+		uint submesh;
+		uint material;
+		uint material_table;
 	};
 
 	struct DynamicBufferIndices
 	{
-		UInt32 instance{};
-		UInt32 vertex_to_instance{};
+		uint read_instance;
+		uint write_instance;
 
-		UInt32 position_srv{};      // 動的に動く頂点
-		UInt32 position_uav{};      // 
+		uint write_as_instance;
 
-		UInt32 matrix_palette{};
+		uint instance_counter;
 
-		UInt32 override_material{};
+		uint vertex_to_instance;
 
-		UInt32 light{};
-		UInt32 fog_volume{};
+		uint position_srv;      // 動的に動く頂点
+		uint position_uav;      // 
 
-		UInt32 rt_structure{};		// TLASのSRV
+		uint matrix_palette;
+
+		uint override_material;
+
+		uint light;
+		uint fog_volume;
+
+		uint rt_structure;		// TLASのSRV
 	};
 
 	struct SystemBufferIndices
@@ -368,12 +374,8 @@ namespace Alpha::RenderFoundation
 
 	struct RenderGraphContext
 	{
-		CommandList* command_list{ nullptr };
+		RenderKit kit{};
 		Texture* current_back_buffer{ nullptr };
-
-		UInt32 instance_count{ 0 };
-		UInt32 current_frame_index{ 0 };
-		// 一旦ね
 		RenderGraph* graph{ nullptr };
 	};
 
@@ -444,7 +446,7 @@ namespace Alpha::RenderFoundation
 		RenderKit kit{};
 		Texture* current_back_buffer{ nullptr };
 
-		RenderScene* scene{ nullptr };
+		RenderScene* render_scene{ nullptr };
 
 		UInt32 main_light_index{ 0 };
 		UInt32 instance_count{ 0 };

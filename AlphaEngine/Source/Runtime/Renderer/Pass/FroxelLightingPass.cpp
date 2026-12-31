@@ -79,6 +79,8 @@ namespace Alpha::Renderer
 			},
 			[=](RenderGraphContext& ctx)
 			{
+				auto* command_list = ctx.kit.command_list;
+
 				auto* froxel_radiance_tex = ctx.graph->GetTexture(froxel_radiance);
 				auto* froxel_scattering_tex = ctx.graph->GetTexture(froxel_scattering);
 				auto* froxel_absorption_tex = ctx.graph->GetTexture(froxel_absorption);
@@ -98,12 +100,12 @@ namespace Alpha::Renderer
 				constants.light_indices = light_indices_buffer->GetSRVHandle().index;
 
 				auto offset = RenderCore::Get().GetTransientAllocator()->WriteData(&constants);
-				ctx.command_list->SetComputeCBV(RenderCore::Get().GetTransientAllocator()->GetBuffer(), offset, 2);
+				command_list->SetComputeCBV(RenderCore::Get().GetTransientAllocator()->GetBuffer(), offset, 2);
 
 				UInt32 group_x = RoundUp(dimension_x, 8);
 				UInt32 group_y = RoundUp(dimension_y, 8);
 				UInt32 group_z = RoundUp(dimension_z, 4);
-				ctx.command_list->Dispatch(group_x, group_y, group_z);
+				command_list->Dispatch(group_x, group_y, group_z);
 			}
 		);
 

@@ -1,4 +1,4 @@
-﻿#include "Resource.hlsli"
+﻿#include "RenderPass.hlsli"
 
 
 
@@ -13,10 +13,10 @@ void main(uint3 id : SV_DispatchThreadID)
 
     
     StructuredBuffer<uint> vertex_to_instance_buffer  = ResourceDescriptorHeap[render_buffers.vertex_to_instance];
-    StructuredBuffer<InstanceData> instance_buffer    = ResourceDescriptorHeap[render_buffers.instance];
+    StructuredBuffer<InstanceData> instance_buffer    = ResourceDescriptorHeap[render_buffers.read_instance];
     StructuredBuffer<float3> position_buffer          = ResourceDescriptorHeap[render_buffers.position];
     ByteAddressBuffer attribute_buffer                = ResourceDescriptorHeap[render_buffers.attribute];
-    RWStructuredBuffer<float3> output_position_buffer = ResourceDescriptorHeap[render_buffers.current_position_uav];
+    RWStructuredBuffer<float3> output_position_buffer = ResourceDescriptorHeap[render_buffers.position_uav];
     StructuredBuffer<MeshData> mesh_buffer            = ResourceDescriptorHeap[render_buffers.mesh];
     StructuredBuffer<float4x4> matrix_palette_buffer  = ResourceDescriptorHeap[render_buffers.matrix_palette];
     

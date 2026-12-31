@@ -46,6 +46,7 @@ namespace Alpha::Renderer
 	};
 
 	static DebugRenderer debug_renderer;
+	static RGBufferHandle instance_counter;
 
 	bool RenderSystem::Initialize(const Args& args)
 	{
@@ -66,6 +67,10 @@ namespace Alpha::Renderer
 
 		auto cluster_resources = AddClusterLightCullingPass(args.render_core, m_pipeline_layout, m_graph.get(), render_settings.cluster);
 		
+		instance_counter = m_graph->ImportBuffer("InstanceCounter", args.render_scene->GetInstanceCounter()->GetBuffer());
+
+		AddVBufferPrePass(args.render_core, m_pipeline_layout, instance_counter, m_graph.get());
+
 		auto vbuffer_resources = AddVBufferPass(args.render_core, m_pipeline_layout, m_graph.get());
 		
 		auto froxel_resources = AddFroxelLightingPass(args.render_core, m_pipeline_layout, m_graph.get(), render_settings.froxel, cluster_resources);
@@ -74,8 +79,8 @@ namespace Alpha::Renderer
 		
 		AddOpaqueShadingPass(args.render_core, m_pipeline_layout, m_graph.get(), cluster_resources, vbuffer_resources);
 		
-		AddParticlePreRenderPass(args.render_core, m_pipeline_layout, args.particle, m_graph.get());
-		AddParticleMeshRenderPass(args.render_core, m_pipeline_layout, args.particle, m_graph.get());
+		//AddParticlePreRenderPass(args.render_core, m_pipeline_layout, args.particle, m_graph.get());
+		//AddParticleMeshRenderPass(args.render_core, m_pipeline_layout, args.particle, m_graph.get());
 		//AddParticleRenderPass(args.render_core, m_pipeline_layout, args.particle, m_graph.get());
 		
 		AddCompositePass(args.render_core, m_pipeline_layout, m_graph.get());
@@ -114,7 +119,7 @@ namespace Alpha::Renderer
 		SystemBufferIndices indices =
 		{
 			.static_res = RenderResourceManager::Get().GetBufferIndices(),
-			.dynamic_res = ctx.scene->GetBufferIndices(),
+			.dynamic_res = ctx.render_scene->GetBufferIndices(),
 		};
 
 		{
@@ -136,9 +141,9 @@ namespace Alpha::Renderer
 		constants.debug_value = ctx.debug_value;
 		constants.main_light = ctx.main_light_index;
 
-		constants.instance_count = ctx.scene->GetInstanceCount();
-		constants.light_count = ctx.scene->GetLightCount();
-		constants.fog_volume_count = ctx.scene->GetFogVolumeCount();
+		constants.instance_count = ctx.render_scene->GetInstanceCount();
+		constants.light_count = ctx.render_scene->GetLightCount();
+		constants.fog_volume_count = ctx.render_scene->GetFogVolumeCount();
 
 		{
 			auto offset = transient_buffer->WriteData(&constants);
@@ -149,6 +154,7 @@ namespace Alpha::Renderer
 		}
 		ctx.instance_count = constants.instance_count;
 
+		m_graph->UpdateImportedBuffer(instance_counter, ctx.render_scene->GetInstanceCounter()->GetBuffer());
 
 		m_graph->Execute(ctx);
 

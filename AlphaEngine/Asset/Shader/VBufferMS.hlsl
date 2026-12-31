@@ -16,10 +16,10 @@ struct PrimitiveAttribute
     uint primitive_id : SV_PrimitiveID;
 
     uint instance_id : CV_InstanceID;
-    uint meshlet_id : CV_MeshletID;        // グローバルメッシュレットにする
+    uint meshlet_id : CV_MeshletID;
 };
 
-#include "Resource.hlsli"
+#include "RenderPass.hlsli"
 
 
 
@@ -34,7 +34,7 @@ void main(
     out primitives PrimitiveAttribute prims[MAX_PRIMITIVES]
 )
 {
-    StructuredBuffer<InstanceData> instance_buffer = ResourceDescriptorHeap[render_buffers.instance];
+    StructuredBuffer<InstanceData> instance_buffer = ResourceDescriptorHeap[render_buffers.read_instance];
     
     uint instance_id = payload.instance_id;
 

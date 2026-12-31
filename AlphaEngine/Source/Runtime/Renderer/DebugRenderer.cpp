@@ -70,8 +70,9 @@ namespace Alpha::Renderer
 				auto& lines = DebugDraw::Get().GetLines();
 				if (lines.empty())
 					return;
+				auto command_list = ctx.kit.command_list;
 
-				m_line_buffer->Reset(ctx.current_frame_index);
+				m_line_buffer->Reset(ctx.kit.current_frame_index);
 
 				UInt64 vertex_num = lines.size() * 2;
 				UInt64 vertex_size = sizeof(LineVertex) * vertex_num;
@@ -92,10 +93,10 @@ namespace Alpha::Renderer
 				}
 				Texture* result_tex = ctx.graph->GetTexture(lit_scene_color);
 
-				ctx.command_list->SetRenderTarget(result_tex, nullptr);
+				command_list->SetRenderTarget(result_tex, nullptr);
 
-				ctx.command_list->SetVertexBuffer(m_line_buffer->GetBuffer(), 0);
-				ctx.command_list->Draw(static_cast<uint32_t>(vertex_num), 1, 0, 0);
+				command_list->SetVertexBuffer(m_line_buffer->GetBuffer(), 0);
+				command_list->Draw(static_cast<uint32_t>(vertex_num), 1, 0, 0);
 
 
 				lines.clear();

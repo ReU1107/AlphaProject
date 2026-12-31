@@ -63,6 +63,8 @@ namespace Alpha::Renderer
 			},
 			[=](RenderGraphContext& ctx)
 			{
+				auto* command_list = ctx.kit.command_list;
+
 				auto* result_tex = ctx.graph->GetTexture(cluster);
 				auto* light_cluster_buffer = ctx.graph->GetBuffer(light_cluster);
 				auto* light_indices_buffer = ctx.graph->GetBuffer(light_indices);
@@ -73,12 +75,12 @@ namespace Alpha::Renderer
 				constants.light_indices = light_indices_buffer->GetUAVHandle().index;
 
 				auto offset = RenderCore::Get().GetTransientAllocator()->WriteData(&constants);
-				ctx.command_list->SetComputeCBV(RenderCore::Get().GetTransientAllocator()->GetBuffer(), offset, 2);
+				command_list->SetComputeCBV(RenderCore::Get().GetTransientAllocator()->GetBuffer(), offset, 2);
 
 				UInt32 group_x = RoundUp(dimension_x, 8);
 				UInt32 group_y = RoundUp(dimension_y, 8);
 				UInt32 group_z = RoundUp(dimension_z, 4);
-				ctx.command_list->Dispatch(group_x, group_y, group_z);
+				command_list->Dispatch(group_x, group_y, group_z);
 			}
 		);
 

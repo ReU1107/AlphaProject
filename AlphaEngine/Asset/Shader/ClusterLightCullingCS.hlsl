@@ -1,4 +1,4 @@
-﻿#include "Resource.hlsli"
+﻿#include "RenderPass.hlsli"
 #include "Geometry.hlsli"
 
 struct PassConstants

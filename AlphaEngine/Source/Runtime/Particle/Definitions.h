@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "Core/Common.h"
 #include "RenderCore/Definitions.h"
+#include "RenderFoundation/Definitions.h"
 
 namespace Alpha::Particle
 {
@@ -87,6 +88,8 @@ namespace Alpha::Particle
     struct ParticleContext
     {
         RenderKit kit;
+        RenderFoundation::RenderScene* render_scene{ nullptr };
+        
         uint force_field;
 
         float delta_time{ 0.0f };

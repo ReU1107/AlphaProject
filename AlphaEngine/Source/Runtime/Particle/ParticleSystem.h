@@ -33,11 +33,12 @@ namespace Alpha::Particle
 		TArray<ParticleEmitCommand> m_emit_commands{};
 
 		PipelineLayout* m_pipeline_layout{ nullptr };
-		ComputePipeline* m_emit_pipeline{ nullptr };
-
-		ComputePipeline* m_update_pipeline{ nullptr };
 
 		ComputePipeline* m_reset_pipeline{ nullptr };
+		ComputePipeline* m_update_pipeline{ nullptr };
+		ComputePipeline* m_emit_pipeline{ nullptr };
+		ComputePipeline* m_classify_pipeline{ nullptr };
+		ComputePipeline* m_export_pipeline{ nullptr };
 
 		UInt32 m_buffer_indices_offset{ 0 };
 		UInt32 m_update_constants_offset{ 0 };

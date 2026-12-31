@@ -92,6 +92,8 @@ namespace Alpha::Renderer
 			},
 			[=](RenderGraphContext& ctx)
 			{
+				auto* command_list = ctx.kit.command_list;
+
 				auto* froxel_radiance_tex = ctx.graph->GetTexture(froxel_radiance);
 				auto* froxel_scattering_tex = ctx.graph->GetTexture(froxel_scattering);
 				auto* froxel_absorption_tex = ctx.graph->GetTexture(froxel_absorption);
@@ -111,7 +113,7 @@ namespace Alpha::Renderer
 				constants.transmittance = transmittance_tex->GetUAVHandle().index;
 
 				auto offset = RenderCore::Get().GetTransientAllocator()->WriteData(&constants);
-				ctx.command_list->SetComputeCBV(RenderCore::Get().GetTransientAllocator()->GetBuffer(), offset, 2);
+				command_list->SetComputeCBV(RenderCore::Get().GetTransientAllocator()->GetBuffer(), offset, 2);
 
 				RayTraceDispatchArgs desc = {
 					.pipeline = rtpso,
@@ -120,7 +122,7 @@ namespace Alpha::Renderer
 					.depth = 1,
 				};
 
-				ctx.command_list->DispatchRayTrace(desc);
+				command_list->DispatchRayTrace(desc);
 			}
 		);
 

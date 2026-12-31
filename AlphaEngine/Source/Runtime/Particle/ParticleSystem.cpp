@@ -35,14 +35,16 @@ namespace Alpha::Particle
 			}
 		);
 
-		auto emit_cs = args.render_core->CreateShader("Asset/Shader/ParticleEmitCS.hlsl", ERHIShaderType::Compute);
-		auto update_cs = args.render_core->CreateShader("Asset/Shader/ParticleUpdateCS.hlsl", ERHIShaderType::Compute);
 		auto reset_cs = args.render_core->CreateShader("Asset/Shader/ParticleResetCS.hlsl", ERHIShaderType::Compute);
+		auto update_cs = args.render_core->CreateShader("Asset/Shader/ParticleUpdateCS.hlsl", ERHIShaderType::Compute);
+		auto emit_cs = args.render_core->CreateShader("Asset/Shader/ParticleEmitCS.hlsl", ERHIShaderType::Compute);
+		auto classify_cs = args.render_core->CreateShader("Asset/Shader/ParticleClassifyCS.hlsl", ERHIShaderType::Compute);
+		auto export_cs = args.render_core->CreateShader("Asset/Shader/ParticleExportCS.hlsl", ERHIShaderType::Compute);
 
-		m_emit_pipeline = args.render_core->CreateComputePipeline(
+		m_reset_pipeline = args.render_core->CreateComputePipeline(
 			{
 				.pipeline_layout = m_pipeline_layout,
-				.compute_shader = emit_cs,
+				.compute_shader = reset_cs,
 			}
 		);
 
@@ -53,12 +55,27 @@ namespace Alpha::Particle
 			}
 		);
 
-		m_reset_pipeline = args.render_core->CreateComputePipeline(
+		m_emit_pipeline = args.render_core->CreateComputePipeline(
 			{
 				.pipeline_layout = m_pipeline_layout,
-				.compute_shader = reset_cs,
+				.compute_shader = emit_cs,
 			}
 		);
+
+		m_classify_pipeline = args.render_core->CreateComputePipeline(
+			{
+				.pipeline_layout = m_pipeline_layout,
+				.compute_shader = classify_cs,
+			}
+		);
+
+		m_export_pipeline = args.render_core->CreateComputePipeline(
+			{
+				.pipeline_layout = m_pipeline_layout,
+				.compute_shader = export_cs,
+			}
+		);
+
 
 		m_max_particle_count = args.max_particle_count;
 
@@ -69,7 +86,6 @@ namespace Alpha::Particle
 	void ParticleSystem::Finalize()
 	{
 	}
-
 
 	void ParticleSystem::Update(entt::registry& registry, ParticleContext& ctx)
 	{
@@ -228,6 +244,44 @@ namespace Alpha::Particle
 
 		// 描画用、かつ次のフレームのreadになる
 		command_list->Transition(write_allocator->GetBuffer(), ERHIResourceState::NonPixelShaderResource);
+
+
+		// 
+		{
+			auto handle = profiler->Begin("ParticleExport", command_list);
+
+			command_list->SetComputePipeline(m_export_pipeline);
+
+			auto* instance_buffer = ctx.render_scene->GetInstanceAllocator()->GetBuffer();
+
+			auto* instance_counter = ctx.render_scene->GetInstanceCounter()->GetBuffer();
+
+			command_list->Transition(instance_buffer, ERHIResourceState::UnorderedAccess);
+
+			command_list->Transition(instance_counter, ERHIResourceState::UnorderedAccess);
+
+			{
+				SystemBufferIndices indices =
+				{
+					.static_res = RenderResourceManager::Get().GetBufferIndices(),
+					.dynamic_res = ctx.render_scene->GetBufferIndices(),
+				};
+
+				UInt64 offset = transient_buffer->WriteData(&indices);
+
+				command_list->SetComputeCBV(transient_buffer->GetBuffer(), offset, 0);
+
+				command_list->SetGraphicsCBV(transient_buffer->GetBuffer(), offset, 0);
+			}
+
+			const UInt32 update_groups = RoundUp(constants.max_particle_count, 64);
+
+			command_list->Dispatch(update_groups, 1, 1);
+
+			profiler->End(handle, command_list);
+
+		}
+
 
 	}
 }

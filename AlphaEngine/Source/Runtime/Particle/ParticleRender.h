@@ -23,12 +23,12 @@ namespace Alpha::RenderFoundation
 namespace Alpha::Particle
 {
 	class ParticleSystem;
-	void AddParticlePreRenderPass(RenderCore* render_core, PipelineLayout* layout, ParticleSystem* system, RenderFoundation::RenderGraph* graph);
+	//void AddParticlePreRenderPass(RenderCore* render_core, PipelineLayout* layout, ParticleSystem* system, RenderFoundation::RenderGraph* graph);
 
-	void AddParticleMeshRenderPass(RenderCore* render_core, PipelineLayout* layout, ParticleSystem* system, RenderFoundation::RenderGraph* graph);
+	//void AddParticleMeshRenderPass(RenderCore* render_core, PipelineLayout* layout, ParticleSystem* system, RenderFoundation::RenderGraph* graph);
 
 
-	void AddParticleRenderPass(RenderCore* render_core, PipelineLayout* layout, ParticleSystem* system, RenderFoundation::RenderGraph* graph);
+	//void AddParticleRenderPass(RenderCore* render_core, PipelineLayout* layout, ParticleSystem* system, RenderFoundation::RenderGraph* graph);
 
 
 }

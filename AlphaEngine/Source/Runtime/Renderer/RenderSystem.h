@@ -43,7 +43,7 @@ namespace Alpha::Renderer
 		struct Args
 		{
 			RenderCore* render_core{ nullptr };
-
+			RenderFoundation::RenderScene* render_scene{ nullptr };
 			// 仮置き
 			Particle::ParticleSystem* particle{ nullptr };
 		};

@@ -203,11 +203,9 @@ namespace Alpha::RenderFoundation
 		auto profiler = ctx.kit.profiler;
 
 		RenderGraphContext graph_ctx = {};
-		graph_ctx.command_list = command_list;
-		graph_ctx.instance_count = ctx.instance_count;
+		graph_ctx.kit = ctx.kit;
 		graph_ctx.graph = this;
 		graph_ctx.current_back_buffer = ctx.current_back_buffer;
-		graph_ctx.current_frame_index = ctx.kit.current_frame_index;
 
 
 		for (auto& pass : m_passes)

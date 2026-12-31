@@ -146,19 +146,26 @@ struct RenderBufferIndices
     
     
     // Dynamic
-    uint instance;
+    uint read_instance;
+    uint write_instance;
+
+    uint write_as_instance;
+
+    uint instance_counter;
+
     uint vertex_to_instance;
-    uint current_position_srv;  // 描画時に使用するのはこっち
-    uint current_position_uav;  // csから書き込む時用
-    
+
+    uint position_srv; // 動的に動く頂点
+    uint position_uav; // 
+
     uint matrix_palette;
-    
+
     uint override_material;
-    
+
     uint light;
     uint fog_volume;
-    
-    uint rt_structure;
+
+    uint rt_structure; // TLASのSRV
 };
 
 struct FrameRenderConstants
@@ -246,9 +253,5 @@ static const uint LIGHT_DIRECTIONAL = 2;
 static const uint FOG_VOLUME_BLEND_MODE_ADD = 0;
 static const uint FOG_VOLUME_BLEND_MODE_SUBTRACT = 1;
 static const uint FOG_VOLUME_BLEND_MODE_OVERRIDE = 2;
-
-ConstantBuffer<RenderBufferIndices> render_buffers : register(b0);
-ConstantBuffer<FrameRenderConstants> render_frame : register(b1);
-
 
 #endif

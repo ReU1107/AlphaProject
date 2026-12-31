@@ -914,12 +914,8 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
     };
     DebugDraw::Startup(debug_args);
 
-    RenderSystem::Args rs_args = {
-        .render_core = RenderCore::GetPtr(),
-        .particle = m_particle_system.get(),
-    };
-    RenderSystem render_system;
-    render_system.Initialize(rs_args);
+
+    //auto ha = AssetManager::Get().Load<ModelHandle>("C:/Users/owner/Desktop/AlphaLeaf_AlphaEngine/AlphaLeaf.pmx");
 
 
     VectorFieldSystem::Args vf_args = {
@@ -935,13 +931,21 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
     RenderSceneBuilder render_scene;
     render_scene.Initialize(rc_args);
 
+    RenderSystem::Args rs_args = {
+        .render_core = RenderCore::GetPtr(),
+        .render_scene = render_scene.GetScene(),
+        .particle = m_particle_system.get(),
+    };
+    RenderSystem render_system;
+    render_system.Initialize(rs_args);
+
     Scene scene;
     scene.Initialize();
 
     auto& registry = scene.GetRegistry();
 
     CreateParticleTestScene(scene);
-    RunBistroDemo(scene);
+    //RunBistroDemo(scene);
 
     {
         auto& object = scene.CreateObject("AA");
@@ -1037,6 +1041,7 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
 
         ParticleContext pctx = {};
         pctx.kit = RenderCore::Get().AcquireRenderKit();
+        pctx.render_scene = render_scene.GetScene();
         pctx.delta_time = 1.0f / 60;
         pctx.force_field = field_system.GetBufferIndices().read_force_field;
 
@@ -1065,7 +1070,7 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
         ctx.current_back_buffer = RenderCore::Get().GetCurrentRenderTarget();
         ctx.debug_value = 0;
         ctx.main_light_index = maint_light.index;
-        ctx.scene = render_scene.GetScene();
+        ctx.render_scene = render_scene.GetScene();
 
         render_system.Render(ctx, view);
 

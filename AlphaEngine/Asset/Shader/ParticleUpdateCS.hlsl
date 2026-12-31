@@ -1,4 +1,4 @@
-﻿#include "Resource.hlsli"
+﻿#include "RenderPass.hlsli"
 #include "Particle.hlsli"
 #include "Sample.hlsli"
 
@@ -14,6 +14,7 @@ void main(uint3 id : SV_DispatchThreadID)
     RWStructuredBuffer<ParticleData> write_particle_buffer = ResourceDescriptorHeap[particle_buffers.write_particle];
     RWStructuredBuffer<uint> particle_counter = ResourceDescriptorHeap[particle_buffers.particle_counter];
     
+
     Texture3D<float4> force_field_tex = ResourceDescriptorHeap[particle_constants.force_field];
     
     SamplerState linear_sampler = SamplerDescriptorHeap[SAMPLER_PRESET_LINEAR_CLAMP];
@@ -48,9 +49,7 @@ void main(uint3 id : SV_DispatchThreadID)
 
     particle.velocity += force * (1 / 2.0f) * delta_time;
     particle.position += particle.velocity * delta_time;
-    
-    
-    
+
     uint write_index;
     InterlockedAdd(particle_counter[particle_constants.write_counter_index], 1, write_index);
     

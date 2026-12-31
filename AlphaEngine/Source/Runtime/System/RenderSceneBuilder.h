@@ -29,6 +29,7 @@ namespace Alpha
 
 
         TArray<RenderFoundation::InstanceData> m_instances{};
+        TArray<RenderFoundation::ASInstanceData> m_as_instances{};
         TArray<RenderFoundation::LightData> m_lights{};
         TArray<RenderFoundation::FogVolumeData> m_fog_volumes{};
         TArray<AxisAlignedBoundingBox> m_procedural_primitives{};

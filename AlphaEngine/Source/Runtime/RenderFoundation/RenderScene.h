@@ -35,6 +35,11 @@ namespace Alpha::RenderFoundation
 
         TUnique<TransientBufferAllocator> m_matrix_palette_allocator{ nullptr };
 
+        TUnique<TransientBufferAllocator> m_instance_counter{ nullptr };
+
+        UInt32 m_in;
+        UInt32 m_as_in;
+
     public:
 
         ~RenderScene();
@@ -48,6 +53,11 @@ namespace Alpha::RenderFoundation
         void Finalize();
 
         void Reset(UInt32 frame_index);
+
+        TransientBufferAllocator* GetInstanceAllocator();
+
+        void SetInstanceCount(UInt32 count) { m_in = count; }
+        void SetASInstanceCount(UInt32 count) { m_as_in = count; }
 
         void WriteInstances(const InstanceData* data, UInt32 count);
 
@@ -69,8 +79,11 @@ namespace Alpha::RenderFoundation
 
         TransientBufferAllocator* GetMatrixPaletteAllocator();
 
+        TransientBufferAllocator* GetInstanceCounter();
+
 
         UInt32 GetInstanceCount() const;
+        UInt32 GetASInstanceCount() const;
         UInt32 GetLightCount() const;
         UInt32 GetFogVolumeCount() const;
 

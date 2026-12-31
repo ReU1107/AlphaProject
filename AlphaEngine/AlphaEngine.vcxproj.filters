@@ -1309,5 +1309,6 @@
     <None Include="Asset\Utility.hlsli" />
     <None Include="Asset\Shader\Geometry.hlsli" />
     <None Include="Asset\Shader\TestField.hlsli" />
+    <None Include="Asset\Shader\RenderPass.hlsli" />
   </ItemGroup>
 </Project>

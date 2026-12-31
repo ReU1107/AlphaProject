@@ -10,11 +10,15 @@ namespace Alpha
 
 namespace Alpha::RenderFoundation
 {
+	class RenderScene;
 	class RenderGraph;
 }
 
 namespace Alpha::Renderer
 {
+
+	void AddVBufferPrePass(RenderCore* render_core, PipelineLayout* layout, RenderFoundation::RGBufferHandle instance_counter, RenderFoundation::RenderGraph* graph);
+
 	VBufferResources AddVBufferPass(RenderCore* render_core, PipelineLayout* layout, RenderFoundation::RenderGraph* graph);
 
 }
