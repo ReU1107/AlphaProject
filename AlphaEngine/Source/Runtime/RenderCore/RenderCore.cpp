@@ -163,6 +163,7 @@ namespace Alpha
 		{
 			CommandListPool::Args desc = {
 				.render_core = this,
+				.count = 6,
 				.type = ERHICommandType::Direct,
 			};
 			m_direct_pool->Initialize(desc);
@@ -844,6 +845,8 @@ namespace Alpha
 
 	void RenderCore::EndFrame()
 	{
+		m_profiler->Flush(AcquireCommandList());
+
 		auto active_lists = m_direct_pool->GetActiveCommandLists();
 
 		for (CommandList* list : active_lists)

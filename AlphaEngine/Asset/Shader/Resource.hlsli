@@ -56,20 +56,21 @@ struct MeshData
     uint vertex_position_element_offset;   // 位置（XYZ）のオフセット
     uint vertex_attribute_byte_offset;     // 属性（UV/Normal等）オフセット
 
-    uint index_element_offset;      // index
-    uint submesh_element_offset;    // サブメッシュ
+    uint index_element_offset;              // index
+    uint submesh_element_offset;            // サブメッシュ
     
-    uint meshlet_element_offset;    // メッシュレット
-    uint meshlet_count;             // メッシュレット数
+    uint meshlet_element_offset;            // メッシュレット
+    uint meshlet_count;                     // メッシュレット数
     
-    uint vertex_element_offset;     // メッシュレット頂点インデックスのオフセット
-    uint triangle_element_offset;   // メッシュレット三角形インデックスのオフセット
+    uint vertex_element_offset;             // メッシュレット頂点インデックスのオフセット
+    uint triangle_element_offset;           // メッシュレット三角形インデックスのオフセット
     
-    uint material_table_index;      // 使用するマテリアルテーブルのインデックス
+    uint material_table_index;              // 使用するマテリアルテーブルのインデックス
     
-    uint attribute_flags;           // 頂点属性フラグ
-    uint vertex_stride;             // 頂点属性ストライド
-    uint index_count;               // 頂点
+    uint attribute_flags;                   // 頂点属性フラグ
+    uint vertex_stride;                     // 頂点属性ストライド
+    uint index_count;                       // 頂点
+    uint64_t blas_gpu_address_offset;       // 
 };
 
 struct InstanceData
@@ -130,6 +131,19 @@ struct Cluster
     uint count;
 };
 
+struct ASInstanceData
+{
+    row_major float3x4 transform;
+
+    uint instance_id: 24;
+    uint instance_mask: 8;
+
+    uint hit_group_offset: 24;
+    uint flags: 8;
+
+    uint64_t blas_gpu_address;
+};
+
 struct RenderBufferIndices
 {
     // Static
@@ -143,7 +157,8 @@ struct RenderBufferIndices
     uint submesh;
     uint material;
     uint material_table;
-    
+    uint64_t blas_gpu_address;
+
     
     // Dynamic
     uint read_instance;
@@ -183,6 +198,7 @@ struct FrameRenderConstants
     uint light_count;
     float3 camera_forward;
     uint main_light;
+    
     uint fog_volume_count;
 
     uint debug_value;

@@ -24,6 +24,7 @@ namespace Alpha
 		static const Color3 Fawn;
 		static const Color3 MellowApricot;
 		static const Color3 NavajoWhite;
+		static const Color3 SkyBlue;
 
 		Color3() = default;
 

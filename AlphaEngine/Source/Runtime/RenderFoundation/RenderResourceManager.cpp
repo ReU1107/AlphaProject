@@ -216,36 +216,6 @@ namespace Alpha::RenderFoundation
             mesh.meshlet_alloc = alloc;
         }
 
-        // メッシュデータ
-        {
-            mesh.data.vertex_position_element_offset = mesh.vertex_position_alloc.offset / sizeof(Vector3);
-            mesh.data.vertex_attribute_byte_offset = mesh.vertex_attribute_alloc.offset;  // ByteAddressBufferだからそのまま
-
-            mesh.data.index_element_offset = mesh.index_alloc.offset / sizeof(UInt32);
-            mesh.data.submesh_element_offset = mesh.submesh_alloc.offset / sizeof(Submesh);
-
-            mesh.data.meshlet_element_offset = mesh.meshlet_alloc.offset / sizeof(Meshlet);
-            mesh.data.meshlet_count = handle->GetMeshlets().size();
-            mesh.data.vertex_element_offset = mesh.vertex_inidices_alloc.offset / sizeof(UInt32);
-            mesh.data.triangle_element_offset = mesh.triangle_indices_alloc.offset / sizeof(UInt32);
-
-            mesh.data.vertex_stride = handle->GetVertexAttributeStride();
-            mesh.data.attribute_flags = handle->GetVertexAttributeFlags().GetValue();
-            mesh.data.index_count = handle->GetIndices().size();
-
-            Allocation alloc{};
-            m_mesh_allocator->AllocateByNum(1, &alloc);
-
-            RenderCore::Get().UploadBuffer(m_mesh_allocator->GetBuffer(), alloc.offset, &mesh.data, alloc.size);
-
-            mesh.data_alloc = alloc;
-        }
-        // マテリアルテーブルの登録
-        {
-            mesh.default_table_index = RegisterMaterialTable(handle->GetMaterialTableHandle());
-            mesh.data.material_table_element_offset = m_material_table_palette[mesh.default_table_index].alloc.offset / sizeof(UInt32);
-        }
-
         // レイトレ用のAS作成
         {
             BLASRequest request = {
@@ -294,6 +264,38 @@ namespace Alpha::RenderFoundation
             RenderCore::Get().GetASBuilder()->AddBuildRequest(request);
 
         }
+        // メッシュデータ
+        {
+            mesh.data.vertex_position_element_offset = mesh.vertex_position_alloc.offset / sizeof(Vector3);
+            mesh.data.vertex_attribute_byte_offset = mesh.vertex_attribute_alloc.offset;  // ByteAddressBufferだからそのまま
+
+            mesh.data.index_element_offset = mesh.index_alloc.offset / sizeof(UInt32);
+            mesh.data.submesh_element_offset = mesh.submesh_alloc.offset / sizeof(Submesh);
+
+            mesh.data.meshlet_element_offset = mesh.meshlet_alloc.offset / sizeof(Meshlet);
+            mesh.data.meshlet_count = handle->GetMeshlets().size();
+            mesh.data.vertex_element_offset = mesh.vertex_inidices_alloc.offset / sizeof(UInt32);
+            mesh.data.triangle_element_offset = mesh.triangle_indices_alloc.offset / sizeof(UInt32);
+
+            mesh.data.vertex_stride = handle->GetVertexAttributeStride();
+            mesh.data.attribute_flags = handle->GetVertexAttributeFlags().GetValue();
+            mesh.data.index_count = handle->GetIndices().size();
+
+            mesh.data.blas_gpu_address_offset = mesh.as.source_alloc.offset;
+
+            Allocation alloc{};
+            m_mesh_allocator->AllocateByNum(1, &alloc);
+
+            RenderCore::Get().UploadBuffer(m_mesh_allocator->GetBuffer(), alloc.offset, &mesh.data, alloc.size);
+
+            mesh.data_alloc = alloc;
+        }
+        // マテリアルテーブルの登録
+        {
+            mesh.default_table_index = RegisterMaterialTable(handle->GetMaterialTableHandle());
+            mesh.data.material_table_element_offset = m_material_table_palette[mesh.default_table_index].alloc.offset / sizeof(UInt32);
+        }
+
         return palette_index;
 	}
 
@@ -551,9 +553,9 @@ namespace Alpha::RenderFoundation
         };
     }
 
-    StaticBufferIndices RenderResourceManager::GetBufferIndices() const
+    StaticResourceBindingData RenderResourceManager::GetBufferIndices() const
     {
-        return StaticBufferIndices{
+        return StaticResourceBindingData{
             .position = m_vertex_position_allocator->GetSRVIndex(),
             .attribute = m_vertex_attribute_allocator->GetSRVIndex(),
             .index = m_index_allocator->GetSRVIndex(),
@@ -563,7 +565,8 @@ namespace Alpha::RenderFoundation
             .mesh = m_mesh_allocator->GetSRVIndex(),
             .submesh = m_submesh_allocator->GetSRVIndex(),
             .material = m_material_allocator->GetSRVIndex(),
-            .material_table = m_material_table_allocator->GetSRVIndex()
+            .material_table = m_material_table_allocator->GetSRVIndex(),
+			.blas_gpu_address = m_source_as_allocator->GetBuffer()->GetGPUAddress(),
         };
     }
 

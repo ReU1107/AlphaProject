@@ -99,6 +99,7 @@ namespace Alpha::RenderFoundation
 		uint attribute_flags{};	// このモデルが持つ頂点属性のフラグ
 		uint vertex_stride{};	// 頂点属性のバイト数
 		uint index_count{};
+		uint64_t blas_gpu_address_offset{}; //
 	};
 
 	// ラスタライズ用
@@ -239,7 +240,7 @@ namespace Alpha::RenderFoundation
 		UInt64 blas_gpu_address{ 0 };
 	};
 
-	struct StaticBufferIndices
+	struct StaticResourceBindingData
 	{
 		uint position;
 		uint attribute;
@@ -251,9 +252,11 @@ namespace Alpha::RenderFoundation
 		uint submesh;
 		uint material;
 		uint material_table;
+
+		uint64_t blas_gpu_address;
 	};
 
-	struct DynamicBufferIndices
+	struct DynamicResourceBindingData
 	{
 		uint read_instance;
 		uint write_instance;
@@ -277,11 +280,10 @@ namespace Alpha::RenderFoundation
 		uint rt_structure;		// TLASのSRV
 	};
 
-	struct SystemBufferIndices
+	struct SystemResourceBindingData
 	{
-		StaticBufferIndices static_res{};
-		DynamicBufferIndices dynamic_res{};
-
+		StaticResourceBindingData static_res;
+		DynamicResourceBindingData dynamic_res;
 	};
 
 	struct RGTextureDesc
@@ -432,8 +434,10 @@ namespace Alpha::RenderFoundation
 
 		float3 camera_right;
 		uint light_count;
+		
 		float3 camera_forward;
 		uint main_light;
+
 		uint fog_volume_count;
 
 		uint debug_value{ 0 };

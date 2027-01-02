@@ -1,6 +1,7 @@
 ﻿#include "RenderPass.hlsli"
 #include "Particle.hlsli"
 
+
 [numthreads(64, 1, 1)]
 void main(uint3 id : SV_DispatchThreadID)
 {
@@ -16,6 +17,7 @@ void main(uint3 id : SV_DispatchThreadID)
         return;
     // 
     RWStructuredBuffer<InstanceData> instance_buffer = ResourceDescriptorHeap[render_buffers.write_instance];
+    RWStructuredBuffer<ASInstanceData> as_instance_buffer = ResourceDescriptorHeap[render_buffers.write_as_instance];
     RWStructuredBuffer<uint> instance_counter = ResourceDescriptorHeap[render_buffers.instance_counter];
     
     StructuredBuffer<MeshData> mesh_buffer = ResourceDescriptorHeap[render_buffers.mesh];
@@ -48,9 +50,18 @@ void main(uint3 id : SV_DispatchThreadID)
     instance.override_material_table_offset = INVALID_INDEX;
     instance.visible = 1;
     
-    
     uint instance_index;
     InterlockedAdd(instance_counter[0], 1, instance_index);
     
-    instance_buffer[instance_index] = instance;    
+    ASInstanceData as_instance = (ASInstanceData) 0;
+    as_instance.instance_id = instance_index;
+    as_instance.instance_mask = 0xff;
+    as_instance.transform = (float3x4)instance.world_matrix;
+    as_instance.hit_group_offset = 0;
+    as_instance.blas_gpu_address = render_buffers.blas_gpu_address + mesh.blas_gpu_address_offset;
+
+    // とりあえずASInstanceとInstanceデータを1:1にしとく
+    
+    instance_buffer[instance_index] = instance;
+    as_instance_buffer[instance_index] = as_instance;
 }

@@ -100,9 +100,9 @@ namespace Alpha::RenderFoundation
 
 	}
 
-	DynamicBufferIndices RenderScene::GetBufferIndices() const
+	DynamicResourceBindingData RenderScene::GetBufferIndices() const
 	{
-		return DynamicBufferIndices{
+		return DynamicResourceBindingData{
 			.read_instance = m_instance_allocator->GetSRVIndex(),
 			.write_instance = m_instance_allocator->GetUAVIndex(),
 			.write_as_instance = m_instance_tlas_allocator->GetUAVIndex(),

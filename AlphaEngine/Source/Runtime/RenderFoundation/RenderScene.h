@@ -67,7 +67,7 @@ namespace Alpha::RenderFoundation
 
         void WriteProceduralPrimitives(const AxisAlignedBoundingBox* data, UInt32 count);
 
-        DynamicBufferIndices GetBufferIndices() const;
+        DynamicResourceBindingData GetBufferIndices() const;
 
         TransientBufferAllocator* GetDynamicVertexAllocator();
         TransientBufferAllocator* GetOverrideMaterialAllocator();

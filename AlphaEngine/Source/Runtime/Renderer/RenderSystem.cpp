@@ -47,6 +47,7 @@ namespace Alpha::Renderer
 
 	static DebugRenderer debug_renderer;
 	static RGBufferHandle instance_counter;
+	static ComputePipeline* as_reset_pipeline{ nullptr };
 
 	bool RenderSystem::Initialize(const Args& args)
 	{
@@ -99,6 +100,14 @@ namespace Alpha::Renderer
 		};
 		GUISystem::Startup(gui_args);
 
+		// 仮置き
+		auto shader = RenderCore::Get().CreateShader("Asset/Shader/ASInstanceResetCS.hlsl", ERHIShaderType::Compute);
+
+		as_reset_pipeline = RenderCore::Get().CreateComputePipeline({
+			.pipeline_layout = m_pipeline_layout,
+			.compute_shader = shader
+			}
+		);
 
 		return true;
 	}
@@ -108,7 +117,7 @@ namespace Alpha::Renderer
 
 	}
 
-	void RenderSystem::Render(RenderContext& ctx, RenderView& view)
+	void RenderSystem::PreRender(RenderFoundation::RenderContext& ctx, RenderFoundation::RenderView& view)
 	{
 		auto command_list = ctx.kit.command_list;
 		auto transient_buffer = ctx.kit.transient_buffer;
@@ -116,7 +125,7 @@ namespace Alpha::Renderer
 
 		command_list->SetPipelineLayout(m_pipeline_layout);
 
-		SystemBufferIndices indices =
+		SystemResourceBindingData indices =
 		{
 			.static_res = RenderResourceManager::Get().GetBufferIndices(),
 			.dynamic_res = ctx.render_scene->GetBufferIndices(),
@@ -155,6 +164,48 @@ namespace Alpha::Renderer
 		ctx.instance_count = constants.instance_count;
 
 		m_graph->UpdateImportedBuffer(instance_counter, ctx.render_scene->GetInstanceCounter()->GetBuffer());
+
+		{
+			auto* tlas_instance_buffer = ctx.render_scene->GetTLASInstanceAllocator()->GetBuffer();
+			command_list->SetComputePipeline(as_reset_pipeline);
+
+			command_list->Dispatch(10000, 1, 1);
+
+			command_list->Transition(tlas_instance_buffer, ERHIResourceState::NonPixelShaderResource);
+
+		}
+
+		{
+			auto handle = profiler->Begin("BuildAccelerationStructures", command_list);
+
+			// BLASの更新
+			RenderCore::Get().GetASBuilder()->RecordUpdateCommands(command_list);
+
+			command_list->UAVBarrier(ctx.render_scene->GetBLASAllocator()->GetBuffer());
+
+
+			RHIBuildTLASDesc desc{};
+			desc.instance_count = 10000;
+			desc.instance_desc_buffer = ctx.render_scene->GetTLASInstanceAllocator()->GetBuffer()->GetRHI();
+			desc.result_as_buffer = ctx.render_scene->GetTLASAllocator()->GetBuffer()->GetRHI();
+			desc.scratch_as_buffer = ctx.render_scene->GetTLASScratchAllocator()->GetBuffer()->GetRHI();
+
+
+			command_list->BuildRaytracingAccelerationStructure(desc);
+
+			command_list->UAVBarrier(ctx.render_scene->GetTLASAllocator()->GetBuffer());
+
+			profiler->End(handle, command_list);
+		}
+
+	}
+
+	void RenderSystem::Render(RenderContext& ctx, RenderView& view)
+	{
+		auto command_list = ctx.kit.command_list;
+		auto transient_buffer = ctx.kit.transient_buffer;
+		auto profiler = ctx.kit.profiler;
+
 
 		m_graph->Execute(ctx);
 

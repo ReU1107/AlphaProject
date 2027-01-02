@@ -810,40 +810,40 @@ void CreateParticleTestScene(Scene& scene)
         transform.SetLocalScale(float3(50.0f, 1.0f, 50.0f));
     }
 
-    auto create_emitter = [&](
-        const char* name,
-        const float3& pos,
-        const float4& color)
-    {
-        auto& object = scene.CreateObject(name);
+    //auto create_emitter = [&](
+    //    const char* name,
+    //    const float3& pos,
+    //    const float4& color)
+    //{
+    //    auto& object = scene.CreateObject(name);
 
-        auto& transform = object.GetComponent<TransformComponent>();
-        transform.SetLocalPosition(pos);
+    //    auto& transform = object.GetComponent<TransformComponent>();
+    //    transform.SetLocalPosition(pos);
 
-        auto& emitter = object.AddComponent<ParticleEmitterComponent>();
+    //    auto& emitter = object.AddComponent<ParticleEmitterComponent>();
 
-        emitter.SetShapeSphereSurface(1.0f);
-        emitter.start_color = color;
-        emitter.end_color = float4(color.XYZ(), 0.0f);
-    };
+    //    emitter.SetShapeSphereSurface(1.0f);
+    //    emitter.start_color = color;
+    //    emitter.end_color = float4(color.XYZ(), 0.0f);
+    //};
    
-    create_emitter(
-        "RedEmitter",
-        float3(8.0f, 5.0f, 0.0f),
-        float4(1, 0.05f, 0.05f, 1)
-    );
+    //create_emitter(
+    //    "RedEmitter",
+    //    float3(8.0f, 5.0f, 0.0f),
+    //    float4(1, 0.05f, 0.05f, 1)
+    //);
 
-    create_emitter(
-        "GreenEmitter",
-        float3(-4.0f, 5.0f, 6.928f),
-        float4(0.05f, 1, 0.05f, 1)
-    );
+    //create_emitter(
+    //    "GreenEmitter",
+    //    float3(-4.0f, 5.0f, 6.928f),
+    //    float4(0.05f, 1, 0.05f, 1)
+    //);
 
-    create_emitter(
-        "BlueEmitter",
-        float3(-4.0f, 5.0f, -6.928f),
-        float4(0.05f, 0.2f, 1, 1)
-    );
+    //create_emitter(
+    //    "BlueEmitter",
+    //    float3(-4.0f, 5.0f, -6.928f),
+    //    float4(0.05f, 0.2f, 1, 1)
+    //);
     {
         auto& object = scene.CreateObject("Light");
 
@@ -857,8 +857,8 @@ void CreateParticleTestScene(Scene& scene)
         ));
 
         auto& emitter = object.AddComponent<LightComponent>();
-        emitter.SetIntensity(.5f);
-        emitter.SetColor(Color3::NavajoWhite);
+        emitter.SetIntensity(2.f);
+        emitter.SetColor(Color3::White);
         emitter.type = ELightType::Directional;
         object.AddComponent<MainLight>();
     }
@@ -947,28 +947,50 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
     CreateParticleTestScene(scene);
     //RunBistroDemo(scene);
 
+    //{
+    //    auto& object = scene.CreateObject("AA");
+
+    //    auto& transform = object.GetComponent<TransformComponent>();
+    //    transform.SetLocalPosition(float3(0.0f, 1.0f, 0.0f));
+
+    //    auto& emitter = object.AddComponent<ParticleEmitterComponent>();
+
+    //    emitter.SetShapeCircleEdge(5.0f);
+
+    //    emitter.initial_velocity = float3(0.0f, 3.0f, 0.0f);
+    //    emitter.emission_rate = 500.0f;
+    //    emitter.lifetime = 5.0f;
+    //    emitter.max_particle_count = 3000; // 500 * 5 = 2500個以上になるよう調整
+
+    //    //emitter.mesh_index = RenderResourceManager::Get().RegisterMesh(ha);
+
+    //    // サイズ設定
+    //    emitter.start_size = 0.5f;
+    //    emitter.end_size = 0.0f;
+
+    //    // 色設定（元のコードの変数をそのまま利用）
+    //    emitter.start_color = Color4::Silver;
+    //    emitter.end_color = float4(emitter.start_color.XYZ(), 0.0f);
+    //}
+
     {
-        auto& object = scene.CreateObject("AA");
+        auto& object = scene.CreateObject("FieldTestEmitter");
 
         auto& transform = object.GetComponent<TransformComponent>();
         transform.SetLocalPosition(float3(0.0f, 1.0f, 0.0f));
 
         auto& emitter = object.AddComponent<ParticleEmitterComponent>();
 
-        emitter.SetShapeCircleEdge(5.0f);
+        emitter.SetShapeCircleEdge(3.0f);
 
         emitter.initial_velocity = float3(0.0f, 3.0f, 0.0f);
         emitter.emission_rate = 500.0f;
         emitter.lifetime = 5.0f;
-        emitter.max_particle_count = 3000; // 500 * 5 = 2500個以上になるよう調整
+        emitter.max_particle_count = 3000;
 
-        //emitter.mesh_index = RenderResourceManager::Get().RegisterMesh(ha);
+        emitter.start_size = 0.25f;
+        emitter.end_size = 0.1f;
 
-        // サイズ設定
-        emitter.start_size = 0.5f;
-        emitter.end_size = 0.0f;
-
-        // 色設定（元のコードの変数をそのまま利用）
         emitter.start_color = Color4::Silver;
         emitter.end_color = float4(emitter.start_color.XYZ(), 0.0f);
     }
@@ -1010,29 +1032,42 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
 
         t+= 1.0f / 60;
         const float3 origin = float3(0.0f, 0.0f, 0.0f);
+        const float3 center = float3(0.0f, 8.0f, 0.0f);
         const float3 axis = float3(0.0f, 1.0f, 0.0f);
 
-        // 軸への吸引
-        field_system.AddAxialField(origin, axis, 10.0f, 20.0f, -5.0f);
-
-        // 回転
-        field_system.AddVortexField(float3(0.0f, 10.0f, 0.0f), axis, 20.0f, 3.0f);
-
-        field_system.AddDirectionalField(
-            float3(0.0f, 5.0f, 0.0f),
-            float3(1.0f, 0.0f, 0.0f),
-            20.0f,
-            15.0f
+        // 中心軸への引き寄せ
+        field_system.AddAxialField(
+            origin,
+            axis,
+            14.0f,
+            24.0f,
+            -6.0f
         );
 
+        // 旋回
+        field_system.AddVortexField(
+            center,
+            axis,
+            18.0f,
+            1.5f
+        );
+
+        // 上昇気流
+        field_system.AddDirectionalField(
+            center,
+            axis,
+            18.0f,
+            3.0f
+        );
+
+        // 不規則な揺らぎ
         field_system.AddNoiseField(
-            float3(0.0f, 5.0f, 0.0f),
-            20.0f,
+            center,
+            18.0f,
             1.0f,
-            30.0f,
+            1.5f,
             12345u
         );
-
         FieldContext field_ctx = {};
         field_ctx.kit = RenderCore::Get().AcquireRenderKit();
         field_ctx.delta_time = 1.0f / 60.0f;
@@ -1072,7 +1107,12 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
         ctx.main_light_index = maint_light.index;
         ctx.render_scene = render_scene.GetScene();
 
-        render_system.Render(ctx, view);
+        auto command_list = ctx.kit.command_list;
+        auto transient_buffer = ctx.kit.transient_buffer;
+        auto profiler = ctx.kit.profiler;
+
+		render_system.PreRender(ctx, view);
+        render_system.Render(ctx, view);        
 
         RenderCore::Get().EndFrame();
 
