@@ -4,6 +4,7 @@
 #include "ViewportPanel.h"
 #include "Core/Reflection.h"
 
+#include "RenderCore/Module.h"
 #include "RenderFoundation/Module.h"
 #include "Renderer/RenderSystem.h"
 
@@ -317,7 +318,7 @@ namespace Alpha
 
     bool Editor::Initialize()
     {
-        m_camera.m_transform.SetLocalPosition(Vector3(-10.0f, 5.f, -10.0f));
+        m_camera.m_transform.SetLocalPosition(Vector3(0.0f, 5.f, -10.0f));
 
         
         return true;
@@ -334,7 +335,7 @@ namespace Alpha
         m_camera.Update(dt);
     }
 
-   /* void DrawApplicationInfo()
+    void DrawApplicationInfo()
     {
         ImGui::Begin("Application Info");
 
@@ -396,68 +397,63 @@ namespace Alpha
         {
             ImGui::Text("GPU Headroom:     %.3f ms @60Hz", headroom_ms);
         }
-        auto scene_stats = render_system.GetSceneStats();
-        ImGui::Text("Instance Count: %u", scene_stats.instance_count);
-        ImGui::Text("Light Count: %u", scene_stats.light_count);
 
+        //auto draw_allocator_stats = [](const char* table_name, const auto& stats)
+        //{
+        //    if (ImGui::BeginTable(table_name, 5, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg))
+        //    {
+        //        ImGui::TableSetupColumn("Allocator", ImGuiTableColumnFlags_WidthStretch);
+        //        ImGui::TableSetupColumn("Used", ImGuiTableColumnFlags_WidthFixed, 90.0f);
+        //        ImGui::TableSetupColumn("Capacity", ImGuiTableColumnFlags_WidthFixed, 90.0f);
+        //        ImGui::TableSetupColumn("Remaining", ImGuiTableColumnFlags_WidthFixed, 90.0f);
+        //        ImGui::TableSetupColumn("Usage", ImGuiTableColumnFlags_WidthFixed, 80.0f);
+        //        ImGui::TableHeadersRow();
 
+        //        for (const auto& stat : stats)
+        //        {
+        //            const float usage =
+        //                stat.capacity > 0
+        //                ? static_cast<float>(stat.used_size) / static_cast<float>(stat.capacity)
+        //                : 0.0f;
 
-        auto draw_allocator_stats = [](const char* table_name, const auto& stats)
-        {
-            if (ImGui::BeginTable(table_name, 5, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg))
-            {
-                ImGui::TableSetupColumn("Allocator", ImGuiTableColumnFlags_WidthStretch);
-                ImGui::TableSetupColumn("Used", ImGuiTableColumnFlags_WidthFixed, 90.0f);
-                ImGui::TableSetupColumn("Capacity", ImGuiTableColumnFlags_WidthFixed, 90.0f);
-                ImGui::TableSetupColumn("Remaining", ImGuiTableColumnFlags_WidthFixed, 90.0f);
-                ImGui::TableSetupColumn("Usage", ImGuiTableColumnFlags_WidthFixed, 80.0f);
-                ImGui::TableHeadersRow();
+        //            ImGui::TableNextRow();
 
-                for (const auto& stat : stats)
-                {
-                    const float usage =
-                        stat.capacity > 0
-                        ? static_cast<float>(stat.used_size) / static_cast<float>(stat.capacity)
-                        : 0.0f;
+        //            ImGui::TableSetColumnIndex(0);
+        //            ImGui::Text("%s", stat.name.c_str());
 
-                    ImGui::TableNextRow();
+        //            ImGui::TableSetColumnIndex(1);
+        //            ImGui::Text("%.2f MiB", static_cast<double>(stat.used_size) / (1024.0 * 1024.0));
 
-                    ImGui::TableSetColumnIndex(0);
-                    ImGui::Text("%s", stat.name.c_str());
+        //            ImGui::TableSetColumnIndex(2);
+        //            ImGui::Text("%.2f MiB", static_cast<double>(stat.capacity) / (1024.0 * 1024.0));
 
-                    ImGui::TableSetColumnIndex(1);
-                    ImGui::Text("%.2f MiB", static_cast<double>(stat.used_size) / (1024.0 * 1024.0));
+        //            ImGui::TableSetColumnIndex(3);
+        //            ImGui::Text("%.2f MiB", static_cast<double>(stat.remaining_size) / (1024.0 * 1024.0));
 
-                    ImGui::TableSetColumnIndex(2);
-                    ImGui::Text("%.2f MiB", static_cast<double>(stat.capacity) / (1024.0 * 1024.0));
+        //            ImGui::TableSetColumnIndex(4);
+        //            ImGui::ProgressBar(usage, ImVec2(-FLT_MIN, 0.0f));
+        //        }
 
-                    ImGui::TableSetColumnIndex(3);
-                    ImGui::Text("%.2f MiB", static_cast<double>(stat.remaining_size) / (1024.0 * 1024.0));
+        //        ImGui::EndTable();
+        //    }
+        //};
 
-                    ImGui::TableSetColumnIndex(4);
-                    ImGui::ProgressBar(usage, ImVec2(-FLT_MIN, 0.0f));
-                }
+        //ImGui::Spacing();
+        //ImGui::Separator();
+        //ImGui::Text("Resource Allocators");
 
-                ImGui::EndTable();
-            }
-        };
+        //const auto resource_alloc_stats = render_system.GetResourceAllocatorStats();
+        //draw_allocator_stats("Resource_Allocator_Table", resource_alloc_stats);
 
-        ImGui::Spacing();
-        ImGui::Separator();
-        ImGui::Text("Resource Allocators");
+        //ImGui::Spacing();
+        //ImGui::Separator();
+        //ImGui::Text("Scene Allocators");
 
-        const auto resource_alloc_stats = render_system.GetResourceAllocatorStats();
-        draw_allocator_stats("Resource_Allocator_Table", resource_alloc_stats);
-
-        ImGui::Spacing();
-        ImGui::Separator();
-        ImGui::Text("Scene Allocators");
-
-        const auto scene_alloc_stats = render_system.GetSceneAllocatorStats();
-        draw_allocator_stats("Scene_Allocator_Table", scene_alloc_stats);
+        //const auto scene_alloc_stats = render_system.GetSceneAllocatorStats();
+        //draw_allocator_stats("Scene_Allocator_Table", scene_alloc_stats);
 
         ImGui::End();
-    }*/
+    }
 
     void Editor::Draw(Scene& scene, Renderer::RenderSystem& render_system)
     {
@@ -470,7 +466,7 @@ namespace Alpha
             ImGui::EndMainMenuBar();
         }
 
-
+        DrawApplicationInfo();
 
         DrawHierarchy(scene);
         DrawInspector(scene);

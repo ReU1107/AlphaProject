@@ -255,13 +255,15 @@ namespace Alpha::Particle
 			auto* instance_buffer = ctx.render_scene->GetInstanceAllocator()->GetBuffer();
 
 			auto* instance_counter = ctx.render_scene->GetInstanceCounter()->GetBuffer();
+			auto* tlas_instance_buffer = ctx.render_scene->GetTLASInstanceAllocator()->GetBuffer();
 
 			command_list->Transition(instance_buffer, ERHIResourceState::UnorderedAccess);
+			command_list->Transition(tlas_instance_buffer, ERHIResourceState::UnorderedAccess);
 
 			command_list->Transition(instance_counter, ERHIResourceState::UnorderedAccess);
 
 			{
-				SystemBufferIndices indices =
+				SystemResourceBindingData indices =
 				{
 					.static_res = RenderResourceManager::Get().GetBufferIndices(),
 					.dynamic_res = ctx.render_scene->GetBufferIndices(),
@@ -277,6 +279,11 @@ namespace Alpha::Particle
 			const UInt32 update_groups = RoundUp(constants.max_particle_count, 64);
 
 			command_list->Dispatch(update_groups, 1, 1);
+
+			command_list->UAVBarrier(instance_buffer);
+			command_list->UAVBarrier(tlas_instance_buffer);
+			command_list->UAVBarrier(instance_counter);
+
 
 			profiler->End(handle, command_list);
 

@@ -374,9 +374,11 @@
     <ClInclude Include="Source\Runtime\Spatial\AxialFieldInjector.h" />
     <ClInclude Include="Source\Runtime\Spatial\Definitions.h" />
     <ClInclude Include="Source\Runtime\Spatial\DirectionalFieldInjector.h" />
+    <ClInclude Include="Source\Runtime\Spatial\MediumField.h" />
     <ClInclude Include="Source\Runtime\Spatial\Module.h" />
     <ClInclude Include="Source\Runtime\Spatial\NoiseFieldInjector.h" />
     <ClInclude Include="Source\Runtime\Spatial\RadialFieldInjector.h" />
+    <ClInclude Include="Source\Runtime\Spatial\RadianceField.h" />
     <ClInclude Include="Source\Runtime\Spatial\VortexFieldInjector.h" />
     <ClInclude Include="Source\Runtime\Particle\Definitions.h" />
     <ClInclude Include="Source\Runtime\Particle\Module.h" />

@@ -147,11 +147,12 @@ namespace Alpha
 
         command_list->SetPipelineLayout(m_pipeline_layout);
 
-        SystemBufferIndices indices =
+        SystemResourceBindingData indices =
         {
             .static_res = RenderResourceManager::Get().GetBufferIndices(),
-            .dynamic_res = m_scene->GetBufferIndices(),
+            .dynamic_res = render_scene->GetBufferIndices(),
         };
+
 
         {
             UInt64 offset = transient_buffer->WriteData(&indices);
@@ -169,13 +170,13 @@ namespace Alpha
             profiler->End(handle, command_list);
         }
 
-        {
-            auto handle = profiler->Begin("BuildAccelerationStructures", command_list);
+        //{
+        //    auto handle = profiler->Begin("BuildAccelerationStructures", command_list);
 
-            BuildAccelerationStructures(ctx, render_scene);
+        //    BuildAccelerationStructures(ctx, render_scene);
 
-            profiler->End(handle, command_list);
-        }
+        //    profiler->End(handle, command_list);
+        //}
 
     }
 

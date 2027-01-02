@@ -95,7 +95,7 @@ namespace Alpha::RenderFoundation
 
         Buffers GetBuffers() const;
 
-        StaticBufferIndices GetBufferIndices() const;
+        StaticResourceBindingData GetBufferIndices() const;
 
         TArray<AllocatorStats> GetAllocatorStats() const;
 

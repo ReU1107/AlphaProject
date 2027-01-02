@@ -50,6 +50,7 @@ namespace Alpha::Renderer
 		bool Initialize(const Args& args);
 		void Finalize();
 
+		void PreRender(RenderFoundation::RenderContext& ctx, RenderFoundation::RenderView& view);
 		void Render(RenderFoundation::RenderContext& ctx, RenderFoundation::RenderView& view);
 
 		RenderFoundation::RenderGraph* GetGraph() const;

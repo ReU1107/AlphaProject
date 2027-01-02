@@ -20,6 +20,7 @@ namespace Alpha
 	const Color3 Color3::Fawn = Color3(0xE0AC6900);					// RGB(224, 172, 105)
 	const Color3 Color3::MellowApricot = Color3(0xF1C27D00);		// RGB(241, 194, 125)
 	const Color3 Color3::NavajoWhite = Color3(0xFFDBAC00);			// RGB(255, 219, 172)
+	const Color3 Color3::SkyBlue = Color3(0.53f, 0.81f, 0.92f);
 
 	const Color4 Color4::Black = Color4(0.0f, 0.0f, 0.0f, 1.0f);
 	const Color4 Color4::Gray = Color4(0.5f, 0.5f, 0.5f, 1.0f);

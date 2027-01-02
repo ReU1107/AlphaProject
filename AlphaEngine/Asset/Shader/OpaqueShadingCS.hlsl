@@ -153,6 +153,32 @@ float3 ComputeBRDF(float3 N, float3 V, float3 L, float3 albedo, float metallic, 
     return kD * diffuseBRDF + specularBRDF;
 }
 
+float TraceShadow(float3 world_pos, float3 normal, float3 light_dir, float max_distance)
+{
+    RaytracingAccelerationStructure tlas = ResourceDescriptorHeap[render_buffers.rt_structure];
+
+    const float bias = 0.001f;
+
+    RayDesc ray;
+    ray.Origin = world_pos + normal * bias;
+    ray.Direction = light_dir;
+    ray.TMin = bias;
+    ray.TMax = max_distance;
+
+    RayQuery < RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES > query;
+
+    query.TraceRayInline(
+        tlas,
+        RAY_FLAG_NONE,
+        0xFF,
+        ray
+    );
+
+    query.Proceed();
+
+    return query.CommittedStatus() == COMMITTED_NOTHING ? 1.0f : 0.0f;
+}
+
 float3 DI(SurfaceData surface_data)
 {
     StructuredBuffer<LightData> light_buffer = ResourceDescriptorHeap[render_buffers.light];
@@ -272,7 +298,9 @@ float3 DI(SurfaceData surface_data)
     float3 brdf = ComputeBRDF(N, V, L, surface_data.base_color, surface_data.metallic, surface_data.roughness);
     float NdotL = max(dot(N, L), 0.0);
 
-    radiance += brdf * light_color * NdotL;
+    float visibility = TraceShadow(surface_data.world_position, N, L, 1000.0f);
+    
+    radiance += brdf * light_color * NdotL * visibility;
     
     return surface_data.emissive + radiance;
     
